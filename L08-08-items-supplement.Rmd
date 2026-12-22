@@ -1,0 +1,1495 @@
+## Items: Supplement {#items-supplement}
+
+::: {.analysis-subtitle}
+Background, depth and the full argument
+:::
+
+Section \@ref(items) does one thing: the Rasch model, computed once on one class.
+This supplement holds everything that was taken out to keep that path short — where
+item response theory sits among latent-variable models and which relatives the Rasch
+model has, where the idea came from, the logit in more depth, a complete Rasch
+analysis with pencil and paper, the full case for Rasch, the estimation methods, and
+the checks a model has to pass before its scores are trusted. The parts can be read
+in any order.
+
+### Where IRT Sits, and Its Family of Models {#irt-latent-map}
+
+A first map distinguishes the measurement level of the **observed** indicators
+from the form of the **latent** variable behind them.
+
+```{r irt-map-table, echo=FALSE}
+knitr::kable(
+  data.frame(
+    `Observed indicators` = c("Continuous", "Categorical"),
+    `Continuous latent variable` = c("factor analysis", "item response theory / categorical factor analysis"),
+    `Categorical latent variable` = c("latent profile analysis", "latent class analysis"),
+    check.names = FALSE
+  ),
+  caption = "Four cells, two questions: what kind of data did you observe, and what kind of thing do you believe is behind it? Item response theory lives in the bottom-left cell."
+)
+```
+
+Item response theory is therefore **not one isolated model** in one cell. It is
+the main family of latent-trait models for categorical item responses.
+Categorical confirmatory factor analysis (Section \@ref(confirmatory-factors))
+occupies almost the same mathematical territory but speaks a different dialect:
+loadings and thresholds rather than discrimination and difficulty.
+
+The table is a map, not a taxonomy. Real models mix several continuous and
+categorical latent variables, several item formats, repeated measurements,
+multilevel structure, testlets, response times, or latent classes of response
+process.
+
+:::: {.defbox}
+::: {.titeldefbox}
+<h2>Definition</h2>
+:::
+An **item response model** states the probability of each possible answer to each
+item as a function of (i) one or more latent person variables and (ii) one or
+more item parameters. The **Rasch model** is the member of that family in which
+the only item parameter is a difficulty, and in which competence and difficulty
+enter only through their difference.
+::::
+
+#### The family {#irt-model-family -}
+
+
+Different item formats and different response processes need different response
+functions. The catalogue below is the map most people actually want when they ask
+"what is the difference between IRT and the Rasch model".
+
+```{r irt-family-table, echo=FALSE}
+irt_family <- data.frame(
+  Model = c(
+    "Rasch model", "1PL model", "2PL model", "3PL model", "4PL model",
+    "Partial credit model (PCM)", "Rating scale model (RSM)",
+    "Generalised partial credit model (GPCM)", "Graded response model (GRM)",
+    "Nominal response model (NRM)", "Many-facet Rasch model (MFRM)",
+    "Linear logistic test model (LLTM)", "Multidimensional IRT (MIRT)",
+    "Testlet / bifactor model", "Mixture IRT", "Latent class analysis"
+  ),
+  Family = c(
+    "Rasch", "Rasch", "Birnbaum", "Birnbaum", "Birnbaum",
+    "Rasch", "Rasch", "Birnbaum", "Birnbaum", "Birnbaum",
+    "Rasch", "Rasch", "either", "either", "either", "categorical latent"
+  ),
+  Data = c(
+    "0/1", "0/1", "0/1", "0/1 multiple choice", "0/1 multiple choice",
+    "ordered 0,1,2,...", "ordered, same categories for all items",
+    "ordered 0,1,2,...", "ordered 0,1,2,...", "unordered categories",
+    "0/1 with raters or occasions", "0/1 with known item features",
+    "any", "0/1 nested in shared stimuli", "any", "categorical"
+  ),
+  `Free per item` = c(
+    "difficulty", "difficulty (one shared slope)", "difficulty, discrimination",
+    "difficulty, discrimination, guessing", "difficulty, discrimination, guessing, slipping",
+    "one step difficulty per category boundary", "location only; steps shared",
+    "step difficulties and discrimination", "thresholds and discrimination",
+    "one slope and intercept per category", "difficulty plus rater and facet effects",
+    "weights of item features", "difficulties on several dimensions",
+    "difficulty plus a testlet effect", "parameters within each latent class",
+    "response probability within each class"
+  ),
+  Year = c(1960, 1968, 1968, 1968, 1981, 1982, 1978, 1992, 1969, 1972, 1989, 1973, 1985, 1999, 1990, 1950),
+  `R package` = c(
+    "eRm, TAM, mirt", "TAM, mirt", "mirt, ltm, TAM", "mirt, ltm", "mirt",
+    "eRm, TAM, mirt", "eRm, TAM", "mirt, TAM", "mirt, ltm", "mirt",
+    "TAM, immer", "eRm", "mirt, TAM", "mirt", "mirt, psychomix", "poLCA, mclust"
+  ),
+  check.names = FALSE
+)
+
+DT::datatable(
+  irt_family,
+  rownames = FALSE,
+  filter = "top",
+  caption = "Sixteen models, one question each. Sort by Family to see the two traditions of the previous section; sort by Year to watch the family grow; filter Data by '0/1' to see how many models compete for the simplest case.",
+  options = list(pageLength = 8, dom = "tip")
+)
+```
+
+Two clarifications that save a lot of confusion later.
+
+**Rasch versus 1PL.** Both impose equal discrimination, so as response models
+they are the same thing. They differ in how the scale is fixed: a Rasch
+parameterisation sets all slopes to exactly 1 and lets the latent variance be
+estimated, while a 1PL parameterisation estimates one common slope and fixes the
+latent variance to 1. After rescaling, the fitted probabilities are identical.
+The names carry a cultural difference, not a mathematical one.
+
+**Partial credit versus graded response.** These two look interchangeable and are
+not, and the difference is worth ten minutes once rather than a decade of vague
+unease. Both take an item scored 0, 1, 2. Both produce thresholds. Both usually
+rank people almost identically. What differs is the question each threshold
+answers.
+
+```{r irt-pcm-grm-table, echo=FALSE}
+knitr::kable(
+  data.frame(
+    ` ` = c("The question a threshold answers", "Kind of comparison",
+            "Discrimination", "Is the raw score sufficient?",
+            "Can a category be 'squeezed out'?", "Estimated by"),
+    `Partial credit model` = c(
+      "given that you scored 1 or 2, how likely is 2?",
+      "adjacent categories, one step at a time",
+      "equal for all items, by construction",
+      "yes - it is a Rasch model",
+      "yes: disordered thresholds are possible and informative",
+      "eRm, TAM, mirt"
+    ),
+    `Graded response model` = c(
+      "how likely are you to score at least 2?",
+      "cumulative: everything at or above a category",
+      "one per item, freely estimated",
+      "no",
+      "no: the thresholds are ordered by construction",
+      "mirt, ltm"
+    ),
+    check.names = FALSE
+  ),
+  caption = "The two standard models for an item scored 0, 1, 2. The first row is the whole difference; everything below it follows from that one choice."
+)
+```
+
+The last row is the practical one. Because the partial credit model compares
+*adjacent* categories, it can report that a middle category is never the most
+likely answer for anybody — a message about the response format that a graded
+response model, whose thresholds are ordered by construction, cannot send.
+
+::: {.analysis-note}
+A useful way to read the catalogue: everything in the *Rasch* family keeps the
+raw score (or the weighted raw score) sufficient and therefore keeps specific
+objectivity. Everything in the *Birnbaum* family trades that away for a better
+description of the data.
+:::
+
+#### Inside the Rasch family {#rasch-family -}
+
+Every extension of the binary Rasch model keeps the additive structure —
+something minus something on a logit scale — and adds a further term, never a
+further multiplier. That is what keeps them Rasch models.
+
+```{r irt-rasch-family-table, echo=FALSE}
+knitr::kable(
+  data.frame(
+    Model = c("Dichotomous Rasch", "Partial credit (Masters 1982)",
+              "Rating scale (Andrich 1978)", "Many-facet (Linacre 1989)",
+              "Multidimensional Rasch", "Linear logistic test model (Fischer 1973)"),
+    `What it adds` = c(
+      "one difficulty per item",
+      "one threshold for each step between adjacent scores",
+      "the same threshold spacing for every item",
+      "a severity term for each rater: theta - b - s",
+      "several competences; each item uses the ones it needs",
+      "difficulty written as a weighted sum of item features"
+    ),
+    `Typical use` = c(
+      "right/wrong tasks, as in VERA",
+      "tasks worth 0, 1 or 2 points, as in PISA",
+      "questionnaires with the same answer boxes throughout",
+      "essays, oral exams, diving competitions",
+      "reading and listening measured together",
+      "testing why a task is hard"
+    ),
+    check.names = FALSE
+  ),
+  caption = "The Rasch family in six lines. Each row is the binary model plus one idea."
+)
+```
+
+The partial credit model is worth one calculation by hand, because it is the
+binary model applied twice. An item scored 0, 1, 2 has two **thresholds**,
+$\tau_1$ and $\tau_2$, and
+
+$$
+P(X_{pi} = k) \propto \exp\Big( k\,\theta_p - \sum_{j \le k} \tau_j \Big),
+\qquad k = 0, 1, 2 .
+$$
+
+Take $\tau_1 = -\ln 2$ and $\tau_2 = +\ln 2$ and a child at $\theta = 0$. The three
+terms are $e^{0} = 1$, $e^{0 + \ln 2} = 2$ and $e^{0 + \ln 2 - \ln 2} = 1$, so the
+probabilities are $1/4$, $1/2$ and $1/4$. Move the child up to $\theta = \ln 2$ and
+the terms become $1$, $4$ and $4$: now "1 point" and "2 points" are equally likely
+at $4/9$ each. That is what a threshold is — the place on the scale where two
+neighbouring scores are equally likely, here $\tau_2 = \ln 2$.
+
+:::: {.challenge}
+::: {.titelchallenge}
+<h2>Your Turn</h2>
+:::
+A questionnaire uses the same five-point agreement scale for all twenty
+statements. The model that assumes the five categories are spaced the same way on
+every statement is the `r mcq(c("partial credit model", answer = "rating scale model", "graded response model", "nominal response model"))`.
+
+An oral examination is marked by four different examiners, and you suspect one of
+them is systematically harsher. The model that turns that suspicion into a
+parameter is the `r mcq(c("linear logistic test model", answer = "many-facet Rasch model", "testlet model", "3PL model"))`.
+
+True or false: the partial credit model allows the gap between "0 and 1" to be
+larger than the gap between "1 and 2" for one item and smaller for another.
+`r torf(TRUE)`
+::::
+
+### A Short History of the Idea {#irt-history}
+
+The idea did not arrive fully formed. It was assembled over sixty years, twice
+independently, in two intellectual traditions that still argue with each other.
+
+```{r irt-history-table, echo=FALSE}
+knitr::kable(
+  data.frame(
+    Year = c(1925, 1952, 1960, 1968, 1969, 1972, 1973, 1978, 1979, 1981, 1982, 1989, 1991, 2000, 2015),
+    Who = c("Thurstone", "Lord", "Rasch", "Birnbaum", "Samejima", "Bock", "Fischer / Andersen",
+            "Andrich", "Wright & Stone", "Bock & Aitkin", "Masters", "Warm", "Mislevy",
+            "OECD", "OECD"),
+    `What arrived` = c(
+      "persons and items scaled onto one continuum",
+      "the item characteristic curve as the object of a theory of testing",
+      "the one-parameter model, and specific objectivity as a requirement",
+      "discrimination and guessing parameters: the 2PL and 3PL",
+      "the graded response model, for ordered categories",
+      "the nominal response model, for unordered ones",
+      "item difficulty explained by item features; a conditional test of the model",
+      "the rating scale model",
+      "the person-item map, and Rasch measurement as a movement",
+      "marginal maximum likelihood made practical by an EM algorithm",
+      "the partial credit model",
+      "weighted likelihood estimation",
+      "plausible values, so a survey can report a population correctly",
+      "PISA scales its items with a Rasch and partial credit model",
+      "PISA switches to a 2PL and generalised partial credit model"
+    ),
+    check.names = FALSE
+  ),
+  caption = "Sixty years of item response theory in fifteen lines. The left half of the table is a disagreement about what a measurement model is for; the right half is the machinery that made large-scale assessment possible."
+)
+```
+
+**Two traditions, two problems.** The American line begins with Louis Leon
+Thurstone's absolute scaling of the Binet-Simon tasks[^irt-thurstone] and matures
+in Frederic Lord's monograph and Ledyard Tucker's *item characteristic
+curve*.[^irt-lord] Its motive is practical: the Educational Testing Service has to
+equate test forms that are not identical. Allan Birnbaum then replaces the normal
+ogive with the logistic function and adds a discrimination parameter, and after it
+a lower asymptote for guessing.[^irt-birnbaum] More parameters, better description.
+
+**Rasch came the other way round.** Georg Rasch was a Danish mathematician who had
+spent 1935 in London with R. A. Fisher and absorbed Fisher's ideas about
+sufficiency. After the war he was handed two very concrete jobs: analyse the Danish
+military's intelligence tests, and evaluate reading tests for children whose
+schooling had been interrupted. Those children had been tested at different ages
+with different tests, and he had to compare them anyway. Out of that came
+*Probabilistic Models for Some Intelligence and Attainment Tests*.[^irt-rasch] His
+motive was not fit but a philosophical requirement he later called **specific
+objectivity**: a comparison between two persons must not depend on which items were
+used, and a comparison between two items must not depend on which persons answered
+them.[^irt-berkeley] The whole disagreement in this section grows from that one
+sentence.
+
+:::: {.dedicated}
+::: {.titeldedicated}
+<h2>Truly Dedicated: the normal ogive and the logistic curve</h2>
+:::
+Every IRT model needs an S-shaped curve that turns "how far is the person above the
+item" into a probability between 0 and 1. Two curves have competed for that job.
+
+**The normal ogive came first.** *Ogive* is an old word for an S-shaped cumulative
+curve, and the normal ogive is the cumulative normal distribution: the share of a
+bell curve that lies below a given point. Thurstone's scaling of 1925 assumed that
+ability is normally distributed within each age group, so the share of children
+passing a task rises along exactly this curve. Lord's theory of 1952 made the same
+curve the item characteristic curve of every item. It is natural if one thinks of
+many small influences adding up to a normally distributed ability.
+
+**The logistic curve replaced it** in Birnbaum's chapters of 1968, and data cannot
+tell the two apart:
+
+```{r irt-history-ogive, echo=FALSE}
+x <- c(0, 0.5, 1, 1.5, 2, 3)
+knitr::kable(
+  data.frame(
+    x = x,
+    `normal ogive` = round(pnorm(x), 3),
+    `logistic, stretched by 1.7` = round(plogis(1.7 * x), 3),
+    check.names = FALSE
+  ),
+  caption = "Stretch the logistic curve by a factor of 1.7 and it never differs from the normal ogive by more than 0.01 anywhere on the scale. No realistic test could tell which of the two generated its data. Negative values of x mirror the positive ones."
+)
+```
+
+The factor 1.7 (more precisely 1.702) is simply the stretch that makes the largest
+gap between the two curves as small as possible; it is why older software prints a
+"scaling constant D = 1.7". It also explains a puzzle in the literature: the same
+item can carry a discrimination of 1.0 in one paper and 1.7 in another, because
+one reports it on the normal metric and the other on the logistic.
+
+**So the choice is not empirical.** Birnbaum took the logistic curve because it is
+easier to compute with: the normal ogive is an integral without a closed form, the
+logistic curve is one line, $e^{x}/(1 + e^{x})$, and its logarithm of the odds is
+simply $x$. Rasch took it for a deeper reason. Only under the logistic curve is the
+raw score *sufficient* — it carries everything the responses say about a person —
+and only then does the person cancel out of every comparison between two items
+(Section \@ref(why-rasch)). With the normal ogive, two children with the same raw
+score but different patterns would get different estimates, and counting would no
+longer be legitimate. The convenience was Birnbaum's argument; the cancellation was
+Rasch's.
+::::
+
+**Then the machinery.** Erling Andersen showed how to eliminate the person
+parameters by conditioning on the raw score, and turned the resulting conditional
+likelihood into a formal test of the model; Gerhard Fischer decomposed item
+difficulty into item features.[^irt-andersen] [^irt-fischer] Benjamin Wright turned
+Rasch measurement into a movement, a software package and a picture — the
+person-item map this section draws in Figure
+\@ref(fig:irt-wright-map).[^irt-wright] Fumiko Samejima[^irt-samejima] and Darrell
+Bock[^irt-bock] handled ordered and unordered categories, and David
+Andrich[^irt-andrich] and Geoff Masters[^irt-masters] extended the Rasch model
+itself to items worth 0, 1 or 2 points — where
+[the Rasch family](items-supplement.html#rasch-family) picks it up. Bock and Aitkin made marginal maximum likelihood practical;[^irt-bockaitkin]
+Thomas Warm removed the bias from likelihood scoring; and Robert
+Mislevy, working on the American NAEP survey, invented **plausible values**, without
+which PISA could not exist.[^irt-mislevy] The models went to school from 2000
+onwards[^irt-pisa] — and in Germany, VERA was developed at Koblenz-Landau in 2002,
+first written in 2003, and extended to all sixteen *Länder* by 2007/08.[^irt-vera]
+
+**Where the two big programmes stand today.** They have parted company on both of
+the questions the history turns on. PISA scaled with a Rasch model from the start,
+used the partial credit model for answers worth 0, 1 or 2 from the start, and in
+2015 moved to a two-parameter model with free discriminations. VERA-8 is scaled
+with the one-dimensional *dichotomous* Rasch model, and partial credit is aggregated
+away before scaling: in mathematics an item with several parts scores a point only
+if every required part is right, and in English a true/false item made of two or
+three statements scores only if all of them are judged correctly — a rule against
+guessing, since a single true/false statement is right half the time by chance (VERA-8 technical reports, see the Readings). So PISA has chosen description
+and VERA comparability: one estimates what the items do, the other insists they all
+do the same thing.
+
+
+:::: {.amazing}
+::: {.titelamazing}
+<h2>The most demanding model is the oldest and the smallest</h2>
+:::
+Normally a field starts simple and adds parameters. Here the opposite happened:
+Birnbaum's more flexible 2PL and 3PL models came *after* Rasch's one-parameter
+model and were seen as progress, while the Rasch community regarded the extra
+parameters as a retreat. The argument is not statistical but philosophical. If a
+model with a free discrimination per item always fits better, then no item can
+ever fail — and a measuring instrument that can never fail a test is not being
+tested. Rasch's model is the restrictive one on purpose.
+::::
+
+:::: {.challenge}
+::: {.titelchallenge}
+<h2>Your Turn</h2>
+:::
+The person who introduced a discrimination parameter for each item, and thereby
+created the 2PL model, was `r mcq(c("Georg Rasch", answer = "Allan Birnbaum", "Frederic Lord", "Benjamin Wright"))`.
+
+The trick that lets a survey report a correct population mean even though every
+individual score is uncertain is called `r fitb(c("plausible values", "plausible value"), ignore_case = TRUE)`.
+
+PISA changed its scaling model in `r fitb(2015, num = TRUE, tol = 0.5)`, moving
+from a one-parameter to a two-parameter model.
+
+True or false: Rasch developed his model as a simplification of Lord's earlier
+work. `r torf(FALSE)` `r hide("Why?")` The two traditions grew up independently
+and for different reasons. Lord's problem was equating test forms at an American
+testing agency; Rasch's problem was comparing Danish children who had been given
+different reading tests at different ages. Rasch's route to the model ran through
+Fisher's sufficiency, not through Lord's normal ogive. `r unhide()`
+::::
+
+### More on the Logit {#irt-logit-more}
+
+The main section used the logit as briefly as possible. Here is the rest: why
+percentages are the wrong scale, where one logit comes from, and the algebra that
+turns the Rasch formula into a subtraction.
+
+#### Why a logit, and where one logit comes from {#irt-why-logit -}
+
+The [hand table](items.html#irt-whole-logits) shows *what* a logit is. Two questions remain, and they are exactly
+the right ones. Why measure on this scale and not in percentages? And what does one
+logit correspond to in competence — where does a distance of 1 or 2 come from?
+
+**Why not simply percentages.** Percent correct is squashed at both ends. Each
+logit in the next table is computed exactly as in the hand table, only backwards:
+turn both percentages into odds, and take the logarithm of their ratio.
+
+```{r irt-why-logit-steps, echo=FALSE}
+knitr::kable(
+  data.frame(
+    `from` = c("50%", "50%", "90%"),
+    `to`   = c("60%", "90%", "99%"),
+    `points on the percentage scale` = c(10, 40, 9),
+    `odds before and after` = c("1 → 1.5", "1 → 9", "9 → 99"),
+    `logits` = c("ln 1.5 = 0.41", "ln 9 = 2.20", "ln 11 = 2.40"),
+    check.names = FALSE
+  ),
+  caption = "Three steps on two scales. On the percentage scale the last step looks smallest; on the logit scale it is the largest. A child who goes from 90 to 99 per cent has stopped making nine of every ten mistakes she was still making."
+)
+```
+
+The odds column is where the squashing is undone. Going from 90 to 99 per cent
+takes the odds from 9 to 99, an eleven-fold rise, which is more than the nine-fold
+rise from 50 to 90 per cent. A scale on which "one step" means the same thing at
+the bottom and at the top has to count those multiplications, and counting
+multiplications is what a logarithm does. That is what makes it legitimate to add
+and subtract on the logit scale — and to subtract a task from a person.
+
+**Why this S-curve.** Other S-shaped curves would also keep probabilities between
+0 and 1, and for a long time a different one was standard; the story is told in the
+Truly Dedicated box of [the history section](items-supplement.html#irt-history). For reading
+this section one fact is enough: Rasch chose the logistic curve because it is the
+only one under which the raw score carries all the information about a person and
+the person cancels out of every comparison between items (Section
+\@ref(why-rasch)). The logit is not a cosmetic transformation; it is the one that
+makes counting legitimate.
+
+**Where one logit comes from.** This is the part that is rarely said out loud. A
+logit is not a natural unit of competence, the way a metre is a unit of length. It
+is defined by the model: one logit is the distance over which the odds of success
+multiply by $e$. How much *competence* that corresponds to depends on how sharply
+the items separate stronger from weaker people — the steepness of their curves. The
+Rasch model fixes that steepness to exactly 1 for every item, and so **the items
+define the unit**.
+
+The consequence is that the width of a population in logits is an empirical
+finding, not a convention. German ninth-graders spread over a standard deviation of
+1.105 logits on the VERA mathematics items and 1.219 on the English reading items,
+according to the IQB technical reports; the class of the main section has 1.1
+because we chose it. The
+1PL parametrisation turns this round: it fixes the population's standard deviation
+at 1 and lets a common slope absorb the rest, so there the *people* define the unit
+(the "Rasch versus 1PL" note in [the model family](items-supplement.html#irt-model-family)).
+
+**Which scale, then?** An interval scale. Distances mean something — "two logits
+apart" is always odds of $e^2 \approx 7.4$ to 1, anywhere on the scale. Positions do
+not, until somebody fixes a zero — the average of the tasks, or the average child
+of a reference population.
+
+::: {.analysis-takeaway}
+One logit is the distance that multiplies the odds of success by $e$. Its size in
+competence is set by the items, because the Rasch model fixes their steepness to 1.
+In a German school year group it comes out at roughly one standard deviation —
+about 90 Bildungsstandards points in mathematics — which is why a whole cohort
+fits into some four logits and why half a logit is already a large difference.
+:::
+
+:::: {.dedicated}
+::: {.titeldedicated}
+<h2>Truly Dedicated: the algebra behind the ladder</h2>
+:::
+The main text went from logit to probability. This box goes the other way, and
+explains why a logarithm appears at all.
+
+**Why a logarithm.** Odds *multiply*: one logit further multiplies them by $e$, two
+logits by $e \cdot e$. A logarithm is the tool that turns multiplying into adding,
+
+$$
+\ln(a \cdot b) = \ln a + \ln b,
+$$
+
+and that is the only thing it does here. The natural logarithm is used because its
+inverse, $e^{x}$, undoes it exactly: $\ln(e^{x}) = x$. In R, `log()` already means
+$\ln$; on a calculator the key labelled `log` is usually base 10 and is the wrong one.
+
+**From the formula to the logit, in four lines.** Write $x = \theta_p - b_i$:
+
+$$
+\begin{aligned}
+p &= \frac{e^{x}}{1 + e^{x}} && \text{the model} \\
+p\,(1 + e^{x}) &= e^{x} && \text{clear the denominator} \\
+p &= e^{x}(1 - p) && \text{collect the } e^{x} \text{ terms} \\
+\frac{p}{1-p} &= e^{x} && \text{divide by } (1-p)
+\end{aligned}
+$$
+
+The left-hand side is the odds. Take $\ln$ of both sides and $\ln(e^{x}) = x$
+leaves
+
+$$
+\operatorname{logit}(p) = \theta_p - b_i .
+$$
+
+**Person minus item equals the log-odds of a correct answer.** That is the sentence
+the whole model reduces to.
+
+```{r irt-logit-ladder, echo=TRUE}
+p <- c(0.01, 0.10, 0.20, 0.25, 0.50, 0.667, 0.75, 0.90, 0.99)
+
+knitr::kable(
+  data.frame(
+    probability = p,
+    odds        = round(p / (1 - p), 3),
+    logit       = round(qlogis(p), 3),
+    back        = round(plogis(qlogis(p)), 3)
+  ),
+  caption = "The ladder, in both directions. Notice the symmetry the probability scale hides: .25 and .75 sit at -1.10 and +1.10, .10 and .90 at -2.20 and +2.20. In R, qlogis() is the logit and plogis() is its inverse."
+)
+```
+
+**One logit is not a doubling.** One logit multiplies the odds by
+$e \approx 2.72$. Doubling the odds is $\ln 2 = 0.693$ logits: from evens, that
+takes $p$ from $.50$ to $2/3 = .667$. Halving them is $-0.693$ logits and gives
+$1/3$. These multiples of $\ln 2$ are the numbers that make the napkin in the next
+section possible.
+
+**A complete numerical example.** A person at $\theta = 1.2$ meets an item at
+$b = 0.7$:
+
+```{r irt-logit-example, echo=TRUE}
+theta <- 1.2; b <- 0.7
+
+round(c(logit       = theta - b,
+        odds        = exp(theta - b),
+        probability = plogis(theta - b)), 3)
+```
+
+Half a logit above the item, odds of about 1.65 to 1, a solution probability of
+62.2 per cent.
+
+**And the five misreadings**, which are worth more than the algebra:
+
+```{r irt-logit-mistakes, echo=FALSE}
+knitr::kable(
+  data.frame(
+    `Said` = c(
+      "\"the logit is just $\\log(p)$\"",
+      "\"$\\theta = 2$ is twice as able as $\\theta = 1$\"",
+      "\"$\\theta - b = 2$ means odds of 2 to 1\"",
+      "\"$p = .75$ means odds of 0.75\"",
+      "\"b is the percentage of people who solve the item\""
+    ),
+    `Should be` = c(
+      "the logit is $\\ln\\{p/(1-p)\\}$, the log of the *odds*",
+      "the logit scale has no natural zero and is not a ratio scale; only distances mean anything",
+      "odds of $e^2 = 7.39$ to 1; odds of 2 to 1 is $\\ln 2 = 0.693$ logits",
+      "odds are $.75/.25 = 3$ to 1",
+      "b is a position on the shared logit scale; the percentage also depends on who took the test"
+    ),
+    check.names = FALSE
+  ),
+  caption = "Five things that get said about logits, and what each of them should be. The second is the one that causes real damage in reporting."
+)
+```
+
+The second row is worth dwelling on, because the rest of this section depends on
+it. In the Rasch model the probability depends only on the **difference**
+$\theta - b$, so $\theta = 2$ with $b = 1$ and $\theta = 12$ with $b = 11$ describe
+exactly the same situation. The scale therefore needs a convention fixing where
+zero is, and
+that zero is a reference point, not an origin of ability. Distances are meaningful;
+positions are meaningful only relative to the convention.
+::::
+
+### A Rasch Model on a Napkin {#irt-napkin}
+
+Everything from here on could be left to R, and most of this section will be. But a
+model you can only run is a model you have to trust. So before any package is
+loaded, here is a complete Rasch analysis — probabilities, a likelihood, a person
+estimate, a standard error, a calibration, a link to a reference scale, and a
+number on a VERA report — computed with a pencil and a pocket calculator.
+
+You need exactly two keys besides the four basic operations: $\ln$ and $e^x$ (often
+the second function of $\ln$; the key labelled `log` is usually base 10 and is the
+wrong one). And you need one trick, which makes the whole page possible.
+
+::: {.analysis-note}
+**The trick: work in multiples of $\ln 2 = 0.693$.** Because $e^{\ln 2} = 2$, every
+difference $\theta - b$ that is a multiple of $\ln 2$ turns the odds into a power of
+two, and every probability into a fraction you can write down. The numbers on this
+page are chosen that way on purpose, so that nothing has to be taken on trust.
+:::
+
+```{r irt-napkin-keys, echo=FALSE}
+knitr::kable(
+  data.frame(
+    `theta - b` = c("$-\\ln 3 = -1.099$", "$-\\ln 2 = -0.693$", "$0$",
+                    "$\\ln(5/3) = 0.511$", "$\\ln 2 = 0.693$", "$\\ln 3 = 1.099$",
+                    "$2\\ln 2 = 1.386$"),
+    odds = c("1 : 3", "1 : 2", "1 : 1", "5 : 3", "2 : 1", "3 : 1", "4 : 1"),
+    `P(correct)` = c("1/4 = .250", "1/3 = .333", "1/2 = .500", "5/8 = .625",
+                     "2/3 = .667", "3/4 = .750", "4/5 = .800"),
+    check.names = FALSE
+  ),
+  caption = "The seven values this page needs. The left column is a distance on the logit scale, the middle column is e raised to it, and the right column is odds divided by one plus odds. Every probability is a fraction."
+)
+```
+
+#### Step 1: one item, three children {#irt-napkin-one-item -}
+
+One item with $b = 0$, three children at $\theta = -\ln 2$, $0$ and $+\ln 2$.
+
+$$
+\begin{aligned}
+\theta = -\ln 2: &\quad e^{\theta - b} = \tfrac12, &\quad P &= \frac{1/2}{1 + 1/2} = \frac13 \\
+\theta = 0:      &\quad e^{\theta - b} = 1,          &\quad P &= \frac{1}{1 + 1} = \frac12 \\
+\theta = +\ln 2: &\quad e^{\theta - b} = 2,          &\quad P &= \frac{2}{1 + 2} = \frac23
+\end{aligned}
+$$
+
+Now move everybody: a child at $\theta = 2$ meets an item at $b = 1$, and a child
+at $\theta = 102$ meets an item at $b = 101$. In both cases $\theta - b = 1$ and
+$P = e/(1+e) = 0.731$. The model cannot tell these two situations apart, and
+neither can any data set. **Only the distance exists; the position is a
+convention.** Every later step that fixes a zero — centring the items, anchoring
+to a reference, adding 525 — is a decision forced by this line.
+
+:::: {.challenge}
+::: {.titelchallenge}
+<h2>Your Turn</h2>
+:::
+A child at $\theta = 0$ meets an item at $b = \ln 2$. Without a calculator, the
+probability of a correct answer is `r fitb(c("1/3", "0.333", ".333", "0.33"))`.
+`r hide("How?")` $e^{\theta - b} = e^{-\ln 2} = 1/2$, and $\frac{1/2}{1 + 1/2} = 1/3$. `r unhide()`
+
+Both $\theta$ and $b$ go up by 2. The probability `r mcq(c("rises", "falls", answer = "stays exactly the same", "depends on the starting point"))`.
+::::
+
+#### Step 2: the likelihood of what actually happened {#irt-napkin-likelihood -}
+
+Turn the question round. The item difficulties are known; the answers are known;
+the child is not. One child, two items with $b_1 = b_2 = 0$, and the child got the
+first right and the second wrong — the pattern $(1, 0)$.
+
+The probability of *that exact pattern* is the probability of a correct answer
+times the probability of a wrong one. For a wrong answer it is $1 - P$, never $P$ —
+this is the commonest slip on the napkin.
+
+$$
+L(\theta) = P \cdot (1 - P).
+$$
+
+Try three values of $\theta$:
+
+```{r irt-napkin-likelihood-table, echo=FALSE}
+knitr::kable(
+  data.frame(
+    `trial theta` = c("$-\\ln 2$", "$0$", "$+\\ln 2$"),
+    `P` = c("1/3", "1/2", "2/3"),
+    `L = P(1 - P)` = c("1/3 x 2/3 = 2/9 = 0.222", "1/2 x 1/2 = 1/4 = 0.250",
+                       "2/3 x 1/3 = 2/9 = 0.222"),
+    `ln L` = c("-1.504", "-1.386", "-1.504"),
+    check.names = FALSE
+  ),
+  caption = "The likelihood of the pattern (1, 0) at three trial values. It peaks at theta = 0: that is the value under which what actually happened was most probable. This is maximum likelihood, done by trying."
+)
+```
+
+The peak is at $\theta = 0$, and that is the **maximum likelihood estimate**. It is
+not the probability that the child's competence is 0. It is the competence under
+which the observed answers would have been most probable. Software works with
+$\ln L$ rather than $L$, because a product of fifty probabilities is too small to
+store and a sum of fifty logarithms is not, and since $\ln$ only ever goes up, the
+peak sits in the same place.
+
+:::: {.challenge}
+::: {.titelchallenge}
+<h2>Your Turn</h2>
+:::
+A child answers four equally hard items ($b = 0$) with the pattern $1, 1, 1, 0$.
+The likelihood at $P = 0.5$ is $0.5^4 =$ `r fitb(0.0625, num = TRUE, tol = 0.001)`;
+at $P = 0.75$ it is $0.75^3 \times 0.25 =$ `r fitb(0.105, num = TRUE, tol = 0.002)`.
+The second is larger, and the peak is in fact at $P = 3/4$, so
+$\hat\theta = \ln 3 =$ `r fitb(1.099, num = TRUE, tol = 0.01)`.
+::::
+
+#### Step 3: the score equation, and a shortcut for equal items {#irt-napkin-score-equation -}
+
+Trying values works, but there is a better way to find the peak. Differentiate
+$\ln L$ and set the slope to zero; for a Rasch model the result is strikingly
+simple:
+
+$$
+\frac{d \ln L}{d\theta} = \sum_i \big(x_i - P_i\big) = 0
+\quad\Longleftrightarrow\quad
+\sum_i P_i = r .
+$$
+
+**The estimate is the $\theta$ at which the expected number of correct answers
+equals the observed number.** Everything else about the pattern has dropped out,
+which is sufficiency again (Section \@ref(why-rasch)) seen from the calculus side.
+
+When all items are equally hard, every $P_i$ is the same $P$, so $nP = r$ and
+
+$$
+P = \frac{r}{n},
+\qquad
+\hat\theta = b + \ln\frac{r}{n - r},
+\qquad
+\text{se}(\hat\theta) = \frac{1}{\sqrt{n\,P(1-P)}} .
+$$
+
+Five items with $b = 0$:
+
+```{r irt-napkin-equal-items, echo=FALSE}
+knitr::kable(
+  data.frame(
+    `correct out of 5` = 0:5,
+    `P = r/n` = c("0", "1/5", "2/5", "3/5", "4/5", "1"),
+    `theta = ln(r/(n - r))` = c("$-\\infty$", "$\\ln(1/4) = -1.386$", "$\\ln(2/3) = -0.405$",
+                                "$\\ln(3/2) = +0.405$", "$\\ln 4 = +1.386$", "$+\\infty$"),
+    check.names = FALSE
+  ),
+  caption = "Maximum likelihood on five equally hard items. Three out of five gives P = .6, information 5 x .6 x .4 = 1.2 and a standard error of 0.913 logits. Zero and five out of five have no finite answer, because the likelihood keeps rising for ever."
+)
+```
+
+The standard error for three out of five is $1/\sqrt{1.2} = 0.913$ logits — on a
+scale where the whole population spreads over about four. Five items is a guess
+with a formula attached, which is the story of
+[are five items enough?](items.html#irt-five-items) in one line.
+
+:::: {.challenge}
+::: {.titelchallenge}
+<h2>Your Turn</h2>
+:::
+Five equally hard items with $b = 0$, four of them correct. The ML estimate is
+$\ln(4/1) =$ `r fitb(1.386, num = TRUE, tol = 0.01)` logits.
+`r hide("And if all five items were one logit harder?")` Then $b = 1$ and the
+estimate is $1 + 1.386 = 2.386$. The same four correct answers mean more when the
+items are harder — which is exactly what a percentage cannot express. `r unhide()`
+::::
+
+#### Step 4: unequal items, Newton by hand {#irt-napkin-newton -}
+
+Now the items differ: $b = (-\ln 2,\ 0,\ +\ln 2)$, an easy, a middling and a hard
+one. A child solves the first two and misses the third, $r = 2$. The shortcut no
+longer applies, but the score equation $\sum P_i = 2$ still does, and Newton's
+method solves it in two lines:
+
+$$
+\theta_{\text{new}} = \theta_{\text{old}} + \frac{r - \sum_i P_i}{I(\theta_{\text{old}})},
+\qquad I(\theta) = \sum_i P_i(1 - P_i).
+$$
+
+The numerator is *how many answers short the guess is*; the denominator,
+the **test information**, is *how many extra answers one more logit would buy*.
+Start at $\theta = 0$:
+
+$$
+\begin{aligned}
+P &= \left(\tfrac23,\ \tfrac12,\ \tfrac13\right), \qquad \textstyle\sum P = \tfrac32, \\
+I &= \tfrac29 + \tfrac14 + \tfrac29 = \tfrac{25}{36} = 0.694, \\
+\theta_1 &= 0 + \frac{2 - 3/2}{25/36} = \frac{18}{25} = 0.72 .
+\end{aligned}
+$$
+
+One more step from $\theta_1 = 0.72$ needs the calculator:
+
+```{r irt-napkin-newton-table, echo=FALSE}
+knitr::kable(
+  data.frame(
+    theta = c("0", "0.72", "0.746"),
+    `P easy` = c("0.667", "0.804", "0.808"),
+    `P middle` = c("0.500", "0.673", "0.678"),
+    `P hard` = c("0.333", "0.507", "0.513"),
+    `sum P` = c("1.500", "1.984", "2.000"),
+    `I` = c("0.694", "0.628", "0.623"),
+    `next theta` = c("0 + 0.5/0.694 = 0.720", "0.72 + 0.016/0.628 = 0.746", "converged"),
+    check.names = FALSE
+  ),
+  caption = "Two Newton steps. After the second, the model expects exactly two correct answers, which is what the child produced, so the estimate is 0.746 logits. Its standard error is 1/sqrt(0.623) = 1.27."
+)
+```
+
+Two things to read off. The estimate, $0.746$, is **not** $\ln(2/1) = 0.693$ —
+the shortcut of Step 3 only holds when the items are equally hard. And by symmetry
+of this item set, a child with one correct answer sits at exactly $-0.746$.
+
+:::: {.challenge}
+::: {.titelchallenge}
+<h2>Your Turn</h2>
+:::
+Same three items, $b = (-\ln 2, 0, +\ln 2)$, but the child gets only the easy one
+right. Her ML estimate is `r fitb(-0.746, num = TRUE, tol = 0.01)`.
+`r hide("Why, without another Newton step?")` The item set is symmetric around 0.
+Mirror every $\theta$ and every $b$ and the expected score $\sum P$ becomes
+$3 - \sum P$; so the $\theta$ that expects one correct answer is the mirror image of
+the one that expects two. `r unhide()`
+
+Now use Step 5 on five equally hard items with four correct: the WLE is
+$\ln(4.5/1.5) =$ `r fitb(1.099, num = TRUE, tol = 0.01)`, a little below the ML of
+1.386.
+::::
+
+#### Step 5: a finite answer for zero and full marks {#irt-napkin-wle -}
+
+Maximum likelihood has no answer for $r = 0$ or $r = n$. Warm's weighted
+likelihood estimate (WLE) adds one correction term to the score equation,
+
+$$
+r - \sum_i P_i + \frac{I'(\theta)}{2\,I(\theta)} = 0,
+\qquad I'(\theta) = \sum_i P_i(1 - P_i)(1 - 2P_i),
+$$
+
+and for equally hard items $I'/I = 1 - 2P$, which turns the whole thing into a
+fraction:
+
+$$
+r - nP + \tfrac12 - P = 0
+\quad\Longrightarrow\quad
+P_{\text{WLE}} = \frac{r + \frac12}{n + 1},
+\qquad
+\hat\theta_{\text{WLE}} = b + \ln\frac{r + \frac12}{n - r + \frac12}.
+$$
+
+It is as if every child got half an answer extra on each side. Five equally hard
+items:
+
+```{r irt-napkin-wle-table, echo=FALSE}
+knitr::kable(
+  data.frame(
+    `correct out of 5` = 0:5,
+    ML  = c("$-\\infty$", "-1.386", "-0.405", "+0.405", "+1.386", "$+\\infty$"),
+    WLE = c("$\\ln(0.5/5.5) = -2.398$", "$\\ln(1.5/4.5) = -1.099$", "$\\ln(2.5/3.5) = -0.336$",
+            "$+0.336$", "$+1.099$", "$+2.398$"),
+    check.names = FALSE
+  ),
+  caption = "ML against WLE on five equally hard items. WLE is pulled a little towards the middle everywhere and is finite at both ends. The values at 0 and 5 are numbers produced by the length of the test, not by the child."
+)
+```
+
+For the three unequal items of Step 4 there is no closed form, so you test values
+and narrow the interval in which the left-hand side changes sign. At
+$\theta = 0.572$: $\sum P = 1.889$, $I = 0.651$, $I' = -0.145$, and
+$2 - 1.889 - 0.145/1.302 = 0.000$. So the WLE is $0.572$, against an ML of $0.746$;
+for zero and three correct it is $\mp 2.120$.
+
+#### Step 6: calibrating two items without knowing anyone {#irt-napkin-cml -}
+
+So far the item difficulties were handed to us. Where do they come from, if no
+child's competence is known either? Eight children answer two items, A and B:
+
+```{r irt-napkin-cml-data, echo=FALSE}
+knitr::kable(
+  data.frame(
+    pattern  = c("A right, B wrong (1,0)", "A wrong, B right (0,1)",
+                 "both wrong (0,0)", "both right (1,1)"),
+    children = c(4, 2, 1, 1),
+    check.names = FALSE
+  ),
+  caption = "Eight answer patterns on two items. Only the six children with exactly one correct answer will turn out to carry information about which item is harder."
+)
+```
+
+Take any one child who got exactly one item right. Whoever she is, the ratio of
+"it was A" to "it was B" is
+
+$$
+\frac{P(1,0)}{P(0,1)}
+= \frac{P_A\,(1 - P_B)}{(1 - P_A)\,P_B}
+= \frac{e^{\theta - b_A}}{e^{\theta - b_B}}
+= e^{\,b_B - b_A}.
+$$
+
+**$\theta$ has cancelled.** The ratio depends on the items alone, so it is the same
+for the strongest child in the room and the weakest. Four children chose A and two
+chose B, so the estimated ratio is $4/2 = 2$, and
+
+$$
+b_B - b_A = \ln 2 = 0.693 .
+$$
+
+That is a calibration — conditional maximum likelihood, the estimator `eRm` uses —
+and not a single competence was known. Step 1 said the scale has no zero, so pick
+one: centre the items, $b_A + b_B = 0$, which gives
+$b_A = -0.347$ and $b_B = +0.347$.
+
+The children with $(0,0)$ and $(1,1)$ contributed nothing: they say nothing about
+which of the two is harder. And if all six informative children had chosen A, the
+ratio would be $6/0$ and the difference infinite. A calibration needs both
+patterns, and many of each — which is the whole of
+[can one pupil be enough?](items.html#irt-one-pupil) on a napkin.
+
+:::: {.dedicated}
+::: {.titeldedicated}
+<h2>Truly Dedicated: what "estimated freely with MML" means</h2>
+:::
+The IQB does not calibrate with CML but with marginal maximum likelihood in
+ConQuest. MML does not cancel the children out; it *averages over* them, using an
+assumed distribution of competence. That too fits on a napkin if the distribution
+has only two points.
+
+Assume half the children sit at $-\ln 2$ and half at $+\ln 2$. Item A is an anchor
+with known $b_A = 0$; item B is new. Eight children: $(0,0)$ twice, $(1,0)$ once,
+$(0,1)$ three times, $(1,1)$ twice. For a trial value $b_B = -\ln 2$, a weak child
+solves A with $1/3$ and B with $1/2$; a strong one with $2/3$ and $4/5$. The pattern
+$(0,1)$, for instance, has probability $\tfrac23 \cdot \tfrac12 = \tfrac13$ for a
+weak child and $\tfrac13 \cdot \tfrac45 = \tfrac{4}{15}$ for a strong one, and on
+average $\tfrac12\big(\tfrac13 + \tfrac{4}{15}\big) = 0.30$. Doing that for all
+four patterns and adding the logarithms, weighted by how often each pattern
+occurred:
+
+```{r irt-napkin-mml-table, echo=FALSE}
+knitr::kable(
+  data.frame(
+    `trial b_B` = c("$-\\ln 2 = -0.693$", "$0$", "$+\\ln 2 = +0.693$"),
+    `P(0,0), P(1,0), P(0,1), P(1,1)` = c("0.20, 0.15, 0.30, 0.35",
+                                          "5/18, 2/9, 2/9, 5/18",
+                                          "0.35, 0.30, 0.15, 0.20"),
+    `log-likelihood` = c("-10.828", "-11.140", "-12.214"),
+    check.names = FALSE
+  ),
+  caption = "A two-point MML calibration of one new item against one anchor. The first trial value wins; an optimiser would go on to find the exact maximum at b_B = -0.634."
+)
+```
+
+The ingredients are those of a real pilot study: an anchor that fixes the scale, a
+distribution of competence instead of individual competences, and a search over the
+item parameter. ConQuest uses many more points, estimates the spread of the
+distribution as well, and searches over two hundred items at once. The principle is
+this table.
+::::
+
+:::: {.challenge}
+::: {.titelchallenge}
+<h2>Your Turn</h2>
+:::
+In a larger class, nine children answer $(1, 0)$ and three answer $(0, 1)$. The
+difference $b_B - b_A$ is $\ln(9/3) =$ `r fitb(1.099, num = TRUE, tol = 0.01)`, and
+after centring $b_A =$ `r fitb(-0.549, num = TRUE, tol = 0.01)`.
+
+If all twelve had answered $(1, 0)$, the estimate of $b_B - b_A$ would be
+`r mcq(c("ln 12", "12", answer = "infinite", "zero"))`.
+::::
+
+#### Step 7: a new child meets the calibrated items {#irt-napkin-score -}
+
+A ninth child sits the two items calibrated in Step 6 and answers $(0, 1)$: wrong on
+the easier, right on the harder. Is the score equation satisfied at $\theta = 0$?
+
+$$
+P_A = \frac{1}{1 + e^{-0.347}} = 2 - \sqrt2 = 0.586,
+\qquad
+P_B = \sqrt2 - 1 = 0.414,
+\qquad
+P_A + P_B = 1 = r .
+$$
+
+Yes: $\hat\theta = 0$. A tenth child answers $(1, 0)$ and gets *exactly the same
+estimate*, because the score equation only ever sees $r$. The two patterns are
+different, and a teacher would want to know which item was missed — but the Rasch
+estimate does not, which is what sufficient means.
+
+The information is $2 \times 0.586 \times 0.414 = 0.485$ and the standard error
+$1/\sqrt{0.485} = 1.44$ logits. Estimable is not the same as useful.
+
+#### Step 8: moving the pilot scale onto the reference scale {#irt-napkin-link -}
+
+The zero in Step 6 was our own choice. A real pilot study has to land on the
+*existing* scale, and it does so through anchor items whose reference difficulty is
+already known:
+
+```{r irt-napkin-link-table, echo=FALSE}
+knitr::kable(
+  data.frame(
+    item = c("A (anchor)", "B (anchor)", "C (new)"),
+    `pilot b` = c("-1.2", "0.2", "-0.1"),
+    `reference b` = c("-0.8", "0.6", "?"),
+    `reference - pilot` = c("+0.4", "+0.4", "?"),
+    check.names = FALSE
+  ),
+  caption = "Mean/mean linking with two anchors. The reference mean of the anchors is -0.1, the pilot mean is -0.5, so everything from the pilot moves up by 0.4. Item C lands at -0.1 + 0.4 = 0.3."
+)
+```
+
+Add $0.4$ to every item *and* to every child from the same pilot, and every
+$\theta - b$ is unchanged, so every probability is unchanged. Linking moves the
+ruler, not the children. In a Rasch model that is the whole method — one constant.
+
+:::: {.challenge}
+::: {.titelchallenge}
+<h2>Your Turn</h2>
+:::
+A pilot study puts two anchors at $-0.6$ and $0.8$; the reference scale has them at
+$-0.9$ and $0.3$. The linking constant is `r fitb(-0.4, num = TRUE, tol = 0.01)`,
+and a new item estimated at $0.4$ in the pilot lands at
+`r fitb(0, num = TRUE, tol = 0.01)` on the reference scale.
+::::
+
+#### Step 9: from a logit to points, and the 0.51 trap {#irt-napkin-points -}
+
+A norming study fixes what the reported numbers mean. In miniature: four children
+in a reference population at $\theta = -2, -1, 1, 2$. Their mean is $0$, their
+standard deviation $\sqrt{(4 + 1 + 1 + 4)/4} = \sqrt{2.5} = 1.581$, and the
+reporting metric is defined so that this population has mean 500 and standard
+deviation 100:
+
+$$
+\text{points} = 500 + 100 \cdot \frac{\theta - 0}{1.581}
+\quad\Longrightarrow\quad
+373.5,\ \ 436.8,\ \ 563.2,\ \ 626.5 .
+$$
+
+The real VERA-8 mathematics formula has the same shape with the reference values of
+an actual norming study, $\text{points} = 525 + 100\,\theta / 1.105$, where 1.105 is the reference
+population's standard deviation in logits and 525 the point value given to a logit
+of zero. For the child of Steps 4 and 5:
+
+$$
+\begin{aligned}
+\text{ML: }  &\ 525 + 100 \times 0.746 / 1.105 = 592.5, \\
+\text{WLE: } &\ 525 + 100 \times 0.572 / 1.105 = 576.7,
+\end{aligned}
+$$
+
+both in Kompetenzstufe III (515 to 594 points).
+
+::: {.analysis-warning}
+**The 0.51 trap.** To *describe* an item, the IQB places it where a child solves it
+with probability $.625$ rather than $.50$, which means adding
+$\ln(0.625/0.375) = 0.511$ logits to the item before converting:
+an item at $b = 0.3$ is reported at $525 + 100(0.3 + 0.511)/1.105 = 598.4$, not at
+$552.1$. That shift belongs to **items only**. Add it to a child by mistake and every
+child moves up by $100 \times 0.511 / 1.105 = 46$ points: the WLE above would become
+$623$ and the child would jump from Kompetenzstufe III to IV with not one answer
+changed. Because the formula looks almost the same for items and persons, this is
+an easy error to make and a hard one to notice.
+:::
+
+:::: {.challenge}
+::: {.titelchallenge}
+<h2>Your Turn</h2>
+:::
+A norming study finds a reference mean of $-0.5$ logits and a standard deviation of
+$1.25$. A child at $\theta = 0.75$ is reported at
+$500 + 100 \times (0.75 + 0.5)/1.25 =$ `r fitb(600, num = TRUE, tol = 0.5)` points.
+`r hide("And back?")` $\theta = -0.5 + 1.25 \times (600 - 500)/100 = 0.75$. A linear
+transformation can always be undone, which is why it cannot add information. `r unhide()`
+::::
+
+#### The whole napkin in one table {#irt-napkin-summary -}
+
+```{r irt-napkin-summary-table, echo=FALSE}
+knitr::kable(
+  data.frame(
+    Step = 1:9,
+    `You know` = c("theta and b", "answers and b", "answers and equal b",
+                   "answers and unequal b", "answers, including 0 or full marks",
+                   "answers only", "answers and calibrated b",
+                   "pilot b and anchor b", "theta and a reference population"),
+    `You compute` = c("P = e^(theta-b) / (1 + e^(theta-b))", "L = product of P and 1 - P",
+                      "theta = b + ln(r / (n - r))", "Newton: theta + (r - sum P) / I",
+                      "WLE: P = (r + 1/2) / (n + 1)", "ratio of (1,0) to (0,1) = e^(b_B - b_A)",
+                      "solve sum P = r", "add mean(reference) - mean(pilot)",
+                      "500 + 100 (theta - mean) / sd"),
+    `Example` = c("1/3, 1/2, 2/3", "2/9, 1/4, 2/9: peak at 0", "3 of 5: 0.405, se 0.913",
+                  "1 1 0: 0.746, se 1.27", "1 1 0: 0.572; 0 or 3: -2.12, +2.12",
+                  "4 vs 2: b_B - b_A = ln 2", "0 1 and 1 0: both 0, se 1.44",
+                  "+0.4: C moves to 0.3", "0.572 -> 576.7 points, level III"),
+    check.names = FALSE
+  ),
+  caption = "A complete Rasch analysis on one page. Steps 1 to 5 score a child against known items, Step 6 calibrates items without knowing any child, Steps 7 to 9 carry the result onto a reporting scale. Every number in the right-hand column can be reproduced with ln and e^x."
+)
+```
+
+#### Checking the napkin in R {#irt-napkin-check -}
+
+Every number above was computed by hand. Here is R agreeing with all of them, in
+base R and without a single package — the same three functions, the score equation
+and Warm's correction, that sit behind everything later in this section.
+
+```{r irt-napkin-check, echo=TRUE}
+P <- function(theta, b) plogis(theta - b)          # plogis(x) = e^x / (1 + e^x)
+
+ml_estimate  <- function(x, b) uniroot(function(t) sum(x) - sum(P(t, b)),
+                                       c(-10, 10), tol = 1e-10)$root
+wle_estimate <- function(x, b) uniroot(function(t) {
+  p <- P(t, b); v <- p * (1 - p)
+  sum(x) - sum(p) + sum(v * (1 - 2 * p)) / (2 * sum(v))
+}, c(-15, 15), tol = 1e-10)$root
+
+b3 <- c(-log(2), 0, log(2))
+
+napkin <- c(
+  step1_P        = P(log(2), 0),
+  step2_L_at_0   = P(0, 0) * (1 - P(0, 0)),
+  step3_theta    = ml_estimate(c(1, 1, 1, 0, 0), rep(0, 5)),
+  step4_ML       = ml_estimate(c(1, 1, 0), b3),
+  step4_se       = 1 / sqrt(sum(P(0.7463, b3) * (1 - P(0.7463, b3)))),
+  step5_WLE      = wle_estimate(c(1, 1, 0), b3),
+  step5_WLE_000  = wle_estimate(c(0, 0, 0), b3),
+  step6_b_diff   = log(4 / 2),
+  step7_theta    = ml_estimate(c(0, 1), c(-log(2) / 2, log(2) / 2)),
+  step8_C        = -0.1 + (mean(c(-0.8, 0.6)) - mean(c(-1.2, 0.2))),
+  step9_points   = 525 + 100 * wle_estimate(c(1, 1, 0), b3) / 1.105
+)
+
+round(napkin, 3)
+```
+
+:::: {.challenge}
+::: {.titelchallenge}
+<h2>Your Turn</h2>
+:::
+The whole chain once more, without looking back. Use $\ln$ and $e^x$ only.
+
+1. A probability of $.2$ has odds of `r fitb(0.25, num = TRUE, tol = 0.005)` and a
+   logit of `r fitb(-1.386, num = TRUE, tol = 0.01)`.
+2. Children of known competence $\theta = 0$ solve a new item three times out of
+   four. Its difficulty is `r fitb(-1.099, num = TRUE, tol = 0.01)`.
+3. Two anchor items say the pilot scale sits $0.3$ logits below the reference. The
+   item's linked difficulty is `r fitb(-0.799, num = TRUE, tol = 0.01)`.
+4. A child solves two of three items that all have this linked difficulty. Her ML
+   estimate is `r fitb(-0.105, num = TRUE, tol = 0.01)` and her WLE
+   `r fitb(-0.288, num = TRUE, tol = 0.01)`.
+5. On the VERA-8 mathematics metric the WLE is worth
+   `r fitb(499, num = TRUE, tol = 1)` points, which is Kompetenzstufe
+   `r fitb(c("II", "2"), ignore_case = TRUE)`.
+
+`r hide("Solutions, step by step")`
+
+1. $0.2 / 0.8 = 0.25$; $\ln 0.25 = -1.386$.
+2. $P = 3/4$, so $\theta - b = \ln 3$ and $b = 0 - 1.099 = -1.099$.
+3. $-1.099 + 0.3 = -0.799$.
+4. Equal items, so Step 3 applies: $\hat\theta = b + \ln(2/1) = -0.799 + 0.693 =
+   -0.105$. WLE by Step 5: $b + \ln(2.5/1.5) = -0.799 + 0.511 = -0.288$.
+5. $525 + 100 \times (-0.288)/1.105 = 499.0$, between 435 and 514: level II.
+
+A trap hides in the last line. The *item* would be reported at
+$b + 0.511 = -0.288$ too — exactly the child's WLE, because here
+$P_{\text{WLE}} = 2.5/4 = 0.625$ by coincidence. That equality is an accident of
+three equally hard items and two correct answers. It is not a reason to add $0.511$
+to anybody.
+`r unhide()`
+::::
+
+::: {.analysis-takeaway}
+A Rasch analysis is three ideas and one equation. The probability depends only on
+$\theta - b$; the estimate is where the expected score equals the observed score;
+and the scale has no zero until somebody chooses one. Calibration, scoring, linking
+and the VERA metric are those three ideas applied in turn, and the rest of this
+section uses R only to do with two hundred items and three thousand children what
+this page did with three.
+:::
+
+### Why Begin with Rasch? {#why-rasch}
+
+The Rasch model is attractive because it is small, interpretable and demanding.
+Its defining restrictions are:
+
+1. every item has its own difficulty $b_i$;
+2. all items discriminate equally strongly;
+3. there is no item-specific guessing parameter;
+4. given competence, responses are locally independent.
+
+Those four restrictions buy four consequences.
+
+#### One additive comparison {-}
+
+The response probability depends only on $\theta_p - b_i$. A difference of one
+logit means the same thing at the bottom of the scale and at the top. This is
+what makes it legitimate to say that a child *moved* half a logit between two
+measurements.
+
+#### A raw score can be sufficient {-}
+
+For a complete response vector to the same set of binary Rasch items, **the
+number of correct answers is a sufficient statistic** for the person parameter.
+Two children with the same raw score receive the same Rasch estimate, even if
+they solved entirely different items.
+
+This is Fisher's sufficiency, and it is the reason Rasch's model has the shape it
+has. It also stops holding the moment children receive different item sets, items
+are allowed different discriminations, responses go missing in a way that depends
+on ability, or the model gains a second dimension.
+
+::: {.analysis-note}
+Sufficiency is not a slogan; it is a cancellation you have already done by hand. In
+[Step 6 of the napkin](items-supplement.html#irt-napkin-cml) the competence $\theta$ dropped
+out of the ratio of the patterns $(1,0)$ and $(0,1)$, leaving only $b_B - b_A$. That
+cancellation is **conditional maximum likelihood**, the estimator `RM()` uses, and it
+exists only inside the Rasch family: in no other item response model does the
+person parameter divide out like that.
+:::
+
+#### Item and person comparisons can be separated {-}
+
+Under model fit, comparisons among persons do not depend on which items were
+used, and comparisons among items do not depend on which persons answered them —
+apart from the uncertainty that finite data always introduce. Rasch called this
+**specific objectivity**, and it is the property that makes item banking, booklet
+designs and trend comparison possible at all.
+
+#### The model can be tested rather than merely fitted {-}
+
+Rasch measurement treats equal discrimination and invariance as substantive
+requirements. When an item misbehaves, the first question is not "which model has
+the better information criterion" but "what is wrong with this item, this
+scoring, this dimension or this population". Section \@ref(irt-checks) shows how
+to ask.
+
+This is also the limitation, and it should be said plainly. The Rasch model may
+simply be too restrictive for the data at hand. If some items separate weak from
+strong children far more sharply than others, a two-parameter model describes
+what happened better — and pretending otherwise does not make the measurement
+more objective.
+
+::: {.analysis-warning}
+"Rasch fits better" and "Rasch is the right model" are different claims. A 2PL
+model has more parameters and will essentially always fit at least as well. The
+Rasch argument is that a set of items which *needs* free discriminations has not
+yet been shown to measure one thing on one scale.
+:::
+
+:::: {.dedicated}
+::: {.titeldedicated}
+<h2>Truly Dedicated: what a discrimination parameter actually does</h2>
+:::
+The 2PL model adds one number per item:
+
+$$
+P(X_{pi} = 1) = \frac{\exp\{a_i(\theta_p - b_i)\}}{1 + \exp\{a_i(\theta_p - b_i)\}} .
+$$
+
+Geometrically $a_i$ is the steepness of the curve at its midpoint. A steep item
+separates children just below its difficulty from children just above it very
+sharply, and says almost nothing about anyone else. A flat item says a little
+about everybody.
+
+Two consequences follow, and they are the whole argument.
+
+First, a steep item deserves more *weight* in the person score than a flat one, so
+the sufficient statistic is no longer the raw score but the sum of responses
+weighted by $a_i$. Two children with the same number correct can now receive
+different competence estimates depending on *which* items they got right.
+
+Second, the ordering of items by difficulty can now depend on which children you
+ask, because curves with different slopes cross. Two items may swap places between
+a weak and a strong group. Specific objectivity is gone — not damaged, gone —
+and that is precisely what the Rasch tradition refuses to give up.
+::::
+
+:::: {.amazing}
+::: {.titelamazing}
+<h2>There is exactly one model in which counting works</h2>
+:::
+The four restrictions above look like a list of things somebody decided to
+assume. They are not. Andersen proved the converse: within a broad class of
+item-response models, **the Rasch model is the only one** for which the raw score
+is a sufficient statistic for the person parameter.[^irt-sufficiency]
+
+So the choice is not between Rasch and something slightly less tidy. It is
+between a model in which "how many did you get right" is a complete summary of
+your answers, and every other model, in which it is not. Everyone who has ever
+added up ticks on a test has been assuming a Rasch model without knowing it.
+::::
+
+:::: {.reading}
+::: {.titelreading}
+<h2>Reading</h2>
+:::
+The Rasch-versus-2PL argument has been running for sixty years and is worth
+watching first-hand rather than being summarised. Andrich's *Controversy and the
+Rasch model* sets out the measurement position with unusual clarity, and treats
+the disagreement as a genuine paradigm difference rather than a technical
+dispute.[^irt-controversy]
+::::
+
+### Three Choices, and How Items Are Estimated {#irt-three-choices}
+
+Three decisions hide in the sentence "we used a Rasch model", and most confusion in
+this field comes from mixing them up. The **response model** says how the
+probability of an answer depends on person and item — Rasch, 2PL, partial credit.
+The **estimation method** says how the item parameters are calibrated from data.
+And the **scoring rule** says how one child's uncertain competence is summarised
+once the items are known. They are three separate choices:
+
+```{r irt-estimation-table, echo=FALSE}
+knitr::kable(
+  data.frame(
+    Method = c("Conditional ML (CML)", "Marginal ML (MML)", "Joint ML (JML)", "Bayesian / MCMC"),
+    `Basic idea` = c(
+      "Condition on the raw score, so the person parameters cancel out of the item likelihood",
+      "Integrate over an assumed population distribution of competence",
+      "Estimate all person and all item parameters simultaneously",
+      "Combine the likelihood with priors and sample the whole posterior"
+    ),
+    `Needs` = c(
+      "sufficiency, so only the Rasch family",
+      "an assumption about the population",
+      "nothing beyond the model",
+      "priors"
+    ),
+    `Typical home` = c("classical Rasch work, eRm", "large-scale assessment, TAM and mirt",
+                       "historically important, biased with short tests", "complex hierarchical models"),
+    check.names = FALSE
+  ),
+  caption = "Four ways to calibrate the same response model. Conditional maximum likelihood is the one that uses sufficiency, which is why it exists only inside the Rasch family."
+)
+```
+
+::: {.analysis-warning}
+"PISA uses plausible values" and "PISA uses a 2PL model" are statements about two
+different stages. A plausible value can be drawn from any calibrated IRT model,
+and a Rasch model can be scored with any of the five rules.
+:::
+
+### Does the Model Fit? {#irt-checks}
+
+A fitted model is not yet a measuring instrument. Whether it is one is a question
+about data, and the first lesson is how much data the question needs.
+
+#### Fit statistics in one class {#irt-step-fit -}
+
+```{r irt-itemfit, echo=TRUE}
+itemfit(person)
+```
+
+`half_of` is flagged: outfit mean-square 2.04, $p = .001$. And we know for certain
+that `half_of` is a perfectly well-behaved Rasch item, because we generated it
+that way ourselves.
+
+That is the lesson. Fourteen items were tested, one came out significant at the
+1% level, and the data contained no misfit at all. With twenty-four children,
+item fit statistics are noise generators. The Andersen test does not even get that
+far:
+
+```{r irt-andersen-class, echo=TRUE, warning=TRUE}
+LRtest(rasch_fit, splitcr = "median")
+```
+
+Seven of the fourteen items had to be dropped because, after splitting
+twenty-four children into two groups of twelve, those items were answered
+identically by everybody in one group. The test that is supposed to check
+specific objectivity ran on half the test.
+
+#### The same model on real exam data {#irt-real-data -}
+
+Simulated classes are honest teachers because the truth is known, but they never
+misbehave. Now a real one: 729 first-year business and economics students at the
+University of Innsbruck sat a thirteen-item written mathematics exam, and the
+whole response matrix ships with the `psychotools` package.[^irt-mathexam]
+
+```{r irt-mathexam-fit, echo=TRUE}
+data("MathExam14W", package = "psychotools")
+
+exam <- as.matrix(MathExam14W$solved)
+storage.mode(exam) <- "integer"
+
+# Conditional maximum likelihood cannot use all-wrong or all-correct students.
+scorable <- rowSums(exam) > 0 & rowSums(exam) < ncol(exam)
+exam_fit <- RM(exam[scorable, ])
+
+exam_difficulty <- -coef(exam_fit)
+names(exam_difficulty) <- sub("beta ", "", names(coef(exam_fit)))
+
+knitr::kable(
+  data.frame(
+    solved     = colMeans(exam[scorable, ]),
+    difficulty = exam_difficulty - mean(exam_difficulty),
+    std_error  = exam_fit$se.beta
+  )[order(exam_difficulty), ],
+  digits  = 3,
+  caption = "Thirteen exam items calibrated on 688 students. Compare the standard errors with the classroom table: 0.08 instead of 0.59, which is what twenty-eight times as many people buy."
+)
+```
+
+The mean item standard error is 0.087 logits, against 0.59 in the class. That is
+the calibration lever of Section \@ref(irt-how-many), pulled all the way.
+
+And now the model earns its keep. The exam was written in two sittings, and to
+stop the second group from being told the answers, eight of the thirteen items
+were given in different versions. The two versions were meant to be equivalent.
+Andersen's test asks whether they were:
+
+```{r irt-mathexam-andersen, echo=TRUE}
+LRtest(exam_fit, splitcr = as.numeric(MathExam14W$group[scorable]))
+```
+
+They were not: $LR = 265$ on 12 degrees of freedom. Split the same students by
+gender instead and the model is content ($LR = 18.1$, $p = .11$). The Rasch model
+was never told that two versions existed. It found them, because a difficulty
+that depends on which group you are in is exactly what specific objectivity
+forbids.
+
+
+::: {.analysis-note}
+This is what a *testable* model buys you, and it is the concrete answer to the
+"Rasch versus 2PL" argument of Section \@ref(why-rasch). A 2PL model would have
+absorbed part of that group difference into item discriminations and reported a
+better fit. The Rasch model refused, and the refusal was the finding.
+:::
+
+```{r irt-mathexam-itemfit, echo=TRUE}
+exam_person <- person.parameter(exam_fit)
+itemfit(exam_person)
+```
+
+Three items misfit here for real reasons, not for lack of data. `payflow` has an
+outfit mean-square of 1.57: it is by far the hardest item (13.8% correct) and
+strong students get it wrong more often than the model expects — the signature of
+an item that is hard for a reason unrelated to the rest of the exam. `matrix` and
+`hesse` sit at 0.79 and 0.82, *too* predictable, which usually means they
+duplicate information the other items already carry.
+
+:::: {.challenge}
+::: {.titelchallenge}
+<h2>Your Turn</h2>
+:::
+Of the 729 students who sat the exam, `r fitb(41, num = TRUE, tol = 0.5)` had to
+be excluded before conditional maximum likelihood could run. `r hide("Where does that number come from?")`
+`729 - sum(scorable)`. They scored either 0 or 13, and a raw score at the boundary
+carries no information about where on the scale the student is — only that they
+are below or above everything the test can see. `r unhide()`
+
+The Andersen test on the group split gave $LR = 265$ with 12 degrees of freedom.
+The right conclusion is that `r mcq(c("the students in group 2 were better", answer = "at least one item behaved differently in the two versions", "the Rasch model is wrong for exam data", "the exam was too hard"))`.
+
+An item with an outfit mean-square of 0.79 is `r mcq(c("misfitting because it is too hard", answer = "more predictable than the model expects", "showing differential item functioning", "fitting perfectly"))`.
+::::
+
+#### Seven questions before scores are trusted {#irt-check-list -}
+
+**Dimensionality.** Do the items mainly measure one competence, or are, say,
+reading and listening empirically distinct? The confirmatory tools of Section
+\@ref(confirmatory-factors) are the natural way to look.
+
+**Local independence.** Five questions about the same reading passage are not five
+independent items but a **testlet**; treating them as independent overstates what
+the test knows.
+
+**Item fit.** Outfit reacts to surprises far from an item's difficulty, infit to
+surprises near it. A mean-square of 2.0 on twenty-four children is a coin flip; the
+same value on seven hundred is a finding.
+
+**Differential item functioning.** Is an item equally hard for different groups *at
+the same competence*? The Andersen test above is the global version; a Wald test
+per item names the culprit.
+
+**Targeting.** Do the items sit where the persons sit? Figure
+\@ref(fig:irt-wright-map) is this check.
+
+**Missingness.** *Not administered* is not *wrong*. IRT handles missing-by-design
+well — booklet designs are one of its reasons to exist — but a child who ran out of
+time is a different case (Section \@ref(missing-data)).
+
+**Reporting.** A competence *level* cut from an uncertain estimate adds
+classification error, most of all for children near a cut score.
+
+::: {.analysis-warning}
+Every one of these checks needs more data than a single class can provide. That is
+not an argument against a teacher looking at her own item statistics — it is an
+argument against drawing conclusions about individual children from them.
+:::
+
+[^irt-thurstone]: Thurstone, L. L. (1925). A method of scaling psychological and educational tests. *Journal of Educational Psychology*, 16(7), 433–451. https://doi.org/10.1037/h0073357
+[^irt-lord]: Lawley, D. N. (1943). On problems connected with item selection and test construction. *Proceedings of the Royal Society of Edinburgh, Section A*, 61(3), 273–287. https://doi.org/10.1017/S0080454100006282 · Lord, F. M. (1952). *A theory of test scores*. Psychometric Monograph No. 7. Richmond: Psychometric Society.
+[^irt-rasch]: Rasch, G. (1960). *Probabilistic Models for Some Intelligence and Attainment Tests*. Copenhagen: Danmarks Paedagogiske Institut. Expanded edition 1980, Chicago: University of Chicago Press.
+[^irt-berkeley]: Rasch, G. (1961). On general laws and the meaning of measurement in psychology. In *Proceedings of the Fourth Berkeley Symposium on Mathematical Statistics and Probability*, Vol. 4, 321–333. Berkeley: University of California Press.
+[^irt-birnbaum]: Birnbaum, A. (1968). Some latent trait models and their use in inferring an examinee's ability. In F. M. Lord & M. R. Novick, *Statistical Theories of Mental Test Scores* (pp. 397–479). Reading, MA: Addison-Wesley.
+[^irt-andersen]: Andersen, E. B. (1973). A goodness of fit test for the Rasch model. *Psychometrika*, 38(1), 123–140. https://doi.org/10.1007/BF02291180
+[^irt-sufficiency]: Andersen, E. B. (1977). Sufficient statistics and latent trait models. *Psychometrika*, 42(1), 69–81. https://doi.org/10.1007/BF02293746 The result holds for models with independent responses, a monotone response function and one latent dimension.
+[^irt-controversy]: Andrich, D. (2004). Controversy and the Rasch model: A characteristic of incompatible paradigms? *Medical Care*, 42(1 Suppl), I7–I16. https://doi.org/10.1097/01.mlr.0000103528.48582.7c
+[^irt-fischer]: Fischer, G. H. (1973). The linear logistic test model as an instrument in educational research. *Acta Psychologica*, 37(6), 359–374. https://doi.org/10.1016/0001-6918(73)90003-6
+[^irt-wright]: Wright, B. D., & Stone, M. H. (1979). *Best Test Design: Rasch Measurement*. Chicago: MESA Press.
+[^irt-samejima]: Samejima, F. (1969). Estimation of latent ability using a response pattern of graded scores. *Psychometrika Monograph Supplement*, 34(4, Pt. 2), 1–97. https://doi.org/10.1007/BF03372160
+[^irt-bock]: Bock, R. D. (1972). Estimating item parameters and latent ability when responses are scored in two or more nominal categories. *Psychometrika*, 37(1), 29–51. https://doi.org/10.1007/BF02291411
+[^irt-andrich]: Andrich, D. (1978). A rating formulation for ordered response categories. *Psychometrika*, 43(4), 561–573. https://doi.org/10.1007/BF02293814
+[^irt-masters]: Masters, G. N. (1982). A Rasch model for partial credit scoring. *Psychometrika*, 47(2), 149–174. https://doi.org/10.1007/BF02296272
+[^irt-bockaitkin]: Bock, R. D., & Aitkin, M. (1981). Marginal maximum likelihood estimation of item parameters: Application of an EM algorithm. *Psychometrika*, 46(4), 443–459. https://doi.org/10.1007/BF02293801
+[^irt-mislevy]: Mislevy, R. J. (1991). Randomization-based inference about latent variables from complex samples. *Psychometrika*, 56(2), 177–196. https://doi.org/10.1007/BF02294457
+[^irt-pisa]: PISA scaled its cognitive items with a one-parameter logistic model, and the partial credit model for polytomous items, from 2000 to 2012, and moved to a two-parameter logistic and generalised partial credit model in 2015. See Robitzsch, A., Lüdtke, O., Goldhammer, F., Kroehne, U., & Köller, O. (2020). Reanalysis of the German PISA data: A comparison of different approaches for trend estimation with a particular emphasis on mode effects. *Frontiers in Psychology*, 11, 884. https://doi.org/10.3389/fpsyg.2020.00884
+[^irt-vera]: VERA was developed from 2002 at the Universität Koblenz-Landau together with the Rhineland-Palatinate education ministry and first written in 2003; seven *Länder* joined in 2004 and all sixteen from the 2007/08 school year, when the primary assessment also moved from Year 4 to Year 3. The IQB was founded in 2004 and has produced the material since. See the IQB VERA pages listed under Readings.
+[^irt-mathexam]: Zeileis, A., Umlauf, N., & Leisch, F. (2014). Flexible generation of e-learning exams in R: Moodle quizzes, OLAT assessments, and beyond. *Journal of Statistical Software*, 58(1), 1–36. https://doi.org/10.18637/jss.v058.i01 The data are distributed as `MathExam14W` in `psychotools`.
