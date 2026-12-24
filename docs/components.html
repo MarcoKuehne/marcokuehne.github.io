@@ -23,7 +23,7 @@
 <meta name="author" content="Marco Kühne" />
 
 
-<meta name="date" content="2026-12-22" />
+<meta name="date" content="2026-12-24" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -483,7 +483,19 @@ div.csl-indent {
 </ul></li>
 <li class="chapter" data-level="8" data-path="reveal.html"><a href="reveal.html"><i class="fa fa-check"></i><b>8</b> Reveal</a>
 <ul>
-<li class="chapter" data-level="8.1" data-path="components.html"><a href="components.html"><i class="fa fa-check"></i><b>8.1</b> Components</a></li>
+<li class="chapter" data-level="8.1" data-path="components.html"><a href="components.html"><i class="fa fa-check"></i><b>8.1</b> Components</a>
+<ul>
+<li class="chapter" data-level="8.1.1" data-path="components.html"><a href="components.html#pca-class"><i class="fa fa-check"></i><b>8.1.1</b> Eleven Children, Four Tests</a></li>
+<li class="chapter" data-level="8.1.2" data-path="components.html"><a href="components.html#pca-ruler"><i class="fa fa-check"></i><b>8.1.2</b> One Ruler Through the Class</a></li>
+<li class="chapter" data-level="8.1.3" data-path="components.html"><a href="components.html#pca-by-hand"><i class="fa fa-check"></i><b>8.1.3</b> Two Tests by Hand</a></li>
+<li class="chapter" data-level="8.1.4" data-path="components.html"><a href="components.html#pca-four-columns"><i class="fa fa-check"></i><b>8.1.4</b> Four Tests, One Map</a></li>
+<li class="chapter" data-level="8.1.5" data-path="components.html"><a href="components.html#pca-shadow"><i class="fa fa-check"></i><b>8.1.5</b> Three Children, One Point</a></li>
+<li class="chapter" data-level="8.1.6" data-path="components.html"><a href="components.html#pca-how-many"><i class="fa fa-check"></i><b>8.1.6</b> How Many Components?</a></li>
+<li class="chapter" data-level="8.1.7" data-path="components.html"><a href="components.html#pca-standardise"><i class="fa fa-check"></i><b>8.1.7</b> Standardise First</a></li>
+<li class="chapter" data-level="8.1.8" data-path="components.html"><a href="components.html#pca-real-data"><i class="fa fa-check"></i><b>8.1.8</b> Real Data: Crime in the American States</a></li>
+<li class="chapter" data-level="8.1.9" data-path="components.html"><a href="components.html#pca-not-factors"><i class="fa fa-check"></i><b>8.1.9</b> Components Are Not Factors</a></li>
+<li class="chapter" data-level="" data-path="components.html"><a href="components.html#pca-readings"><i class="fa fa-check"></i>Readings</a></li>
+</ul></li>
 <li class="chapter" data-level="8.2" data-path="clusters.html"><a href="clusters.html"><i class="fa fa-check"></i><b>8.2</b> Clusters</a></li>
 <li class="chapter" data-level="8.3" data-path="latent-variables.html"><a href="latent-variables.html"><i class="fa fa-check"></i><b>8.3</b> Latent Variables</a>
 <ul>
@@ -692,9 +704,888 @@ This book is <b>Work in Progress</b>. I appreciate your feedback to make the boo
 <div class="analysis-subtitle">
 <p>Principal component analysis</p>
 </div>
-<p>Principal component analysis summarises many observed variables with a smaller number of weighted combinations. Components are constructed directly from the observed variables. They can be useful for compression, visualisation, and prediction, but they do not by themselves posit an unobserved construct that generates the indicators.</p>
-<p>This distinction becomes important later: <strong>components summarise observed variation; factor models explain shared variation through latent variables.</strong></p>
-<!-- Future development: covariance matrix, eigenvectors, explained variance, scores, scaling, and an applied R example. -->
+<p>Eleven children have each taken four tests. That makes four numbers per child, and no
+sheet of paper has four directions to draw them in. Is there a single flat map that
+shows, as faithfully as possible, who resembles whom?</p>
+<p>Principal component analysis (PCA) draws that map. It replaces the columns of a table
+by new ones, weighted sums of the old, and arranges them so that the first few keep as
+much of the differences between the children as possible. It invents nothing: no hidden
+cause, no model, no distribution. It takes the columns you have and <em>turns</em> them, looking
+at the same cloud of points from a better angle.</p>
+<p>We start with two tests, where everything can be seen and checked by hand, and go on to
+four. Then we ask what the map hides, how many new columns to keep, and why the old ones
+must be standardised first. At the end the same steps run on real data.</p>
+<div id="pca-class" class="section level3 hasAnchor" number="8.1.1">
+<h3><span class="header-section-number">8.1.1</span> Eleven Children, Four Tests<a href="components.html#pca-class" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>VERA 8, the comparative tests that German schools write in grade 8, includes listening
+and reading, in German as well as in English. Our class is invented, and built so that
+every number below can be checked with a pencil; the setting is not. Each child has four
+results: German listening (GL), German reading (GR), English listening (EL) and English
+reading (ER). Together they form the child's <strong>profile</strong>.</p>
+<p>Raw points cannot be compared across tests. Take Ben:</p>
+<table>
+<caption><span id="tab:pca-ben-table">Table 8.1: </span> From points to z-values for Ben. SD is the standard deviation of the class.</caption>
+<thead>
+<tr class="header">
+<th align="left">Test</th>
+<th align="right">Points</th>
+<th align="right">Class mean</th>
+<th align="right">SD</th>
+<th align="right"><em>z</em>-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">German listening (GL)</td>
+<td align="right">25</td>
+<td align="right">23</td>
+<td align="right">4</td>
+<td align="right">+0.50</td>
+</tr>
+<tr class="even">
+<td align="left">German reading (GR)</td>
+<td align="right">27</td>
+<td align="right">30</td>
+<td align="right">6</td>
+<td align="right">−0.50</td>
+</tr>
+<tr class="odd">
+<td align="left">English listening (EL)</td>
+<td align="right">19</td>
+<td align="right">20</td>
+<td align="right">2</td>
+<td align="right">−0.50</td>
+</tr>
+<tr class="even">
+<td align="left">English reading (ER)</td>
+<td align="right">30</td>
+<td align="right">28</td>
+<td align="right">4</td>
+<td align="right">+0.50</td>
+</tr>
+</tbody>
+</table>
+<p>Ben scored more points in German reading than in German listening, and yet reading is his
+weaker side: 27 is below the class average there, while 25 is above it here. So we
+<strong>standardise</strong> each test first: subtract the class mean, divide by the standard deviation
+(Section <a href="relationships.html#standardisation">5.1.2.6</a>). A <em>z</em>-value of 0.50 says "half a standard deviation
+above the class average", whatever the test. Every column now has mean 0 and variance 1,
+and all four tests enter with equal weight.</p>
+<p>Here is the whole class, already standardised:</p>
+<div class="sourceCode" id="cb243"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb243-1"><a href="components.html#cb243-1" tabindex="-1"></a>pupils <span class="ot">&lt;-</span> <span class="fu">read.table</span>(<span class="at">header =</span> <span class="cn">TRUE</span>, <span class="at">text =</span> <span class="st">&quot;</span></span>
+<span id="cb243-2"><a href="components.html#cb243-2" tabindex="-1"></a><span class="st">         GL     GR     EL     ER</span></span>
+<span id="cb243-3"><a href="components.html#cb243-3" tabindex="-1"></a><span class="st">Ada    1.83   0.61   1.83   0.61</span></span>
+<span id="cb243-4"><a href="components.html#cb243-4" tabindex="-1"></a><span class="st">Bo     1.37   1.37   0.37   0.37</span></span>
+<span id="cb243-5"><a href="components.html#cb243-5" tabindex="-1"></a><span class="st">Cem    0.09   1.32  -1.32  -0.09</span></span>
+<span id="cb243-6"><a href="components.html#cb243-6" tabindex="-1"></a><span class="st">Dora  -0.37  -0.37  -1.37  -1.37</span></span>
+<span id="cb243-7"><a href="components.html#cb243-7" tabindex="-1"></a><span class="st">Eli   -0.61  -1.83  -0.61  -1.83</span></span>
+<span id="cb243-8"><a href="components.html#cb243-8" tabindex="-1"></a><span class="st">Feli  -1.37  -1.37  -0.37  -0.37</span></span>
+<span id="cb243-9"><a href="components.html#cb243-9" tabindex="-1"></a><span class="st">Gio   -1.32  -0.09   0.09   1.32</span></span>
+<span id="cb243-10"><a href="components.html#cb243-10" tabindex="-1"></a><span class="st">Hedi   0.37   0.37   1.37   1.37</span></span>
+<span id="cb243-11"><a href="components.html#cb243-11" tabindex="-1"></a><span class="st">Ben    0.50  -0.50  -0.50   0.50</span></span>
+<span id="cb243-12"><a href="components.html#cb243-12" tabindex="-1"></a><span class="st">Kim    0.00   0.00   0.00   0.00</span></span>
+<span id="cb243-13"><a href="components.html#cb243-13" tabindex="-1"></a><span class="st">Noa   -0.50   0.50   0.50  -0.50&quot;</span>)</span></code></pre></div>
+<p>Ada is above average everywhere, Eli below average everywhere. Cem is better in German
+than in English, Gio the other way round. Kim is exactly average in all four tests.</p>
+<p>How strongly do two tests go together? Multiply each child's two <em>z</em>-values. If both lie on
+the same side of the average, the product is positive; if they lie on opposite sides, it is
+negative. For Ben, listening and reading in German give <span class="math inline">\(0.50 \cdot (-0.50) = -0.25\)</span>. Over all
+eleven children these products add up to 6, and divided by <span class="math inline">\(n - 1 = 10\)</span> that is the
+correlation, 0.60. The same for every pair of tests:</p>
+<div class="sourceCode" id="cb244"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb244-1"><a href="components.html#cb244-1" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">sum</span>(pupils<span class="sc">$</span>GL <span class="sc">*</span> pupils<span class="sc">$</span>GR), <span class="dv">2</span>)</span>
+<span id="cb244-2"><a href="components.html#cb244-2" tabindex="-1"></a><span class="co">#&gt; [1] 6</span></span>
+<span id="cb244-3"><a href="components.html#cb244-3" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cor</span>(pupils), <span class="dv">2</span>)</span>
+<span id="cb244-4"><a href="components.html#cb244-4" tabindex="-1"></a><span class="co">#&gt;     GL  GR  EL  ER</span></span>
+<span id="cb244-5"><a href="components.html#cb244-5" tabindex="-1"></a><span class="co">#&gt; GL 1.0 0.6 0.5 0.3</span></span>
+<span id="cb244-6"><a href="components.html#cb244-6" tabindex="-1"></a><span class="co">#&gt; GR 0.6 1.0 0.3 0.5</span></span>
+<span id="cb244-7"><a href="components.html#cb244-7" tabindex="-1"></a><span class="co">#&gt; EL 0.5 0.3 1.0 0.6</span></span>
+<span id="cb244-8"><a href="components.html#cb244-8" tabindex="-1"></a><span class="co">#&gt; ER 0.3 0.5 0.6 1.0</span></span></code></pre></div>
+<p>The table has a pattern worth remembering. Two tests in the <strong>same language</strong> correlate at
+0.60, two tests of the <strong>same skill</strong> at 0.50, and tests that share neither at 0.30. All
+correlations are positive: a child who is good at one test tends to be good at the others.
+The four columns repeat each other in part, and that is what PCA will use.</p>
+<div class="challenge">
+<div class="titelchallenge">
+<h2>
+Your Turn
+</h2>
+</div>
+<ol style="list-style-type: decimal">
+<li>In German reading the class has mean 30 and standard deviation 6. A new child scores
+39 points. What is the <em>z</em>-value? <input class='webex-solveme nospaces' data-tol='0.01' size='3' data-answer='["1.5"]'/></li>
+<li>Which of these four contributes the largest product to the correlation of GL and GR?
+<select class='webex-select'><option value='blank'></option><option value=''>Ada</option><option value='answer'>Bo</option><option value=''>Cem</option><option value=''>Ben</option></select></li>
+<li>Which two tests have the least in common?
+<select class='webex-select'><option value='blank'></option><option value=''>GL and GR</option><option value=''>GL and EL</option><option value='answer'>GR and EL</option><option value=''>EL and ER</option></select></li>
+</ol>
+</div>
+</div>
+<div id="pca-ruler" class="section level3 hasAnchor" number="8.1.2">
+<h3><span class="header-section-number">8.1.2</span> One Ruler Through the Class<a href="components.html#pca-ruler" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>We begin with two tests only, German listening and German reading. Each child is a dot on
+a sheet of paper. Lay a ruler across the dots, through their centre, and push every dot
+straight onto the ruler, at a right angle. Each child lands somewhere on the ruler, and the
+landing place is a single number. Two numbers per child have become one.</p>
+<p>Which way should the ruler point? A ruler on which all children land in almost the same spot
+tells you nothing. A ruler on which they land <strong>as spread out as possible</strong> keeps the
+differences between them. Turn it and see.</p>
+<!-- Turn-the-ruler widget. Data: columns GL and GR of `pupils`.
+     The spread is computed live from these eleven points. -->
+<style>
+.pca-widget { border: 1px solid rgba(127,127,127,.35); border-radius: 8px; padding: 14px 16px 10px;
+  margin: 1.2em 0 1.6em; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 15px; line-height: 1.4; }
+.pca-widget .pca-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 6px; }
+.pca-widget label { font-weight: 600; }
+.pca-widget input[type=range] { flex: 1 1 200px; accent-color: #2f6db5; min-width: 150px; }
+.pca-widget .pca-num { font-variant-numeric: tabular-nums; min-width: 3.2em; text-align: right; font-weight: 600; }
+.pca-widget button { font: inherit; font-size: 13px; padding: 3px 10px; border-radius: 14px; cursor: pointer;
+  border: 1px solid rgba(127,127,127,.5); background: transparent; color: inherit; }
+.pca-widget button:hover { border-color: #2f6db5; }
+.pca-widget button[aria-pressed=true] { background: #2f6db5; border-color: #2f6db5; color: #fff; }
+.pca-widget .pca-presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; align-items: center; }
+.pca-widget .pca-presets span { font-size: 13px; opacity: .75; margin-right: 2px; }
+.pca-widget .pca-body { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-start; }
+.pca-widget .pca-left { flex: 1 1 280px; max-width: 390px; min-width: 0; }
+.pca-widget .pca-right { flex: 1 1 280px; min-width: 0; }
+.pca-widget svg { width: 100%; display: block; overflow: visible; }
+.pca-widget svg text { fill: currentColor; font-size: 12px; }
+.pca-widget .pca-cap { font-size: 13px; opacity: .75; margin: 8px 0 2px; }
+.pca-widget .pca-read { margin: 10px 0 4px; min-height: 4.3em; }
+.pca-widget .pca-read b { font-variant-numeric: tabular-nums; }
+.pca-widget .pca-foot { font-size: 13px; opacity: .8; margin-top: 8px; }
+</style>
+<div class="pca-widget" id="rot-widget" role="group" aria-label="Turn a ruler through eleven children's results in German listening and reading">
+<div class="pca-top">
+  <label for="rot-slider">Angle of the ruler</label>
+  <input type="range" id="rot-slider" min="0" max="180" step="1" value="15">
+  <span class="pca-num" id="rot-deg">15°</span>
+</div>
+<div class="pca-presets"><span>Try</span>
+  <button type="button" data-a="0">0° (listening)</button>
+  <button type="button" data-a="90">90° (reading)</button>
+  <button type="button" data-a="45">45°</button>
+  <button type="button" data-a="135">135°</button>
+</div>
+<div class="pca-body">
+  <div class="pca-left"><svg id="rot-scatter" viewBox="0 0 360 350" aria-hidden="true"></svg></div>
+  <div class="pca-right">
+    <div class="pca-cap">Where the eleven children land on the ruler</div>
+    <svg id="rot-strip" viewBox="0 0 400 62" aria-hidden="true"></svg>
+    <div class="pca-read" id="rot-read" aria-live="polite"></div>
+    <div class="pca-cap">Spread along the ruler, for every angle</div>
+    <svg id="rot-curve" viewBox="0 0 400 165" aria-hidden="true"></svg>
+  </div>
+</div>
+<div class="pca-foot">Spread means variance. Each test has variance 1, so the two together have 2. The recipe says how much of each test one step along the ruler contains.</div>
+<script>
+(function () {
+  var X = [1.83,1.37,0.09,-0.37,-0.61,-1.37,-1.32,0.37,0.50,0.00,-0.50];
+  var Y = [0.61,1.37,1.32,-0.37,-1.83,-1.37,-0.09,0.37,-0.50,0.00,0.50];
+  var NAME = ["Ada","Bo","Cem","Dora","Eli","Feli","Gio","Hedi","Ben","Kim","Noa"];
+  var BLUE = "#2f6db5", n = X.length, NS = "http://www.w3.org/2000/svg", i;
+  var root = document.getElementById("rot-widget"), slider = document.getElementById("rot-slider");
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    parent.appendChild(e); return e;
+  }
+  function txt(s, attrs, parent) { var e = el("text", attrs, parent); e.textContent = s; return e; }
+  function spread(deg) {                    // variance of the landing places; the means are 0
+    var c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180), v = 0;
+    for (var j = 0; j < n; j++) { var t = c * X[j] + s * Y[j]; v += t * t; }
+    return v / (n - 1);
+  }
+  // scatter plot
+  var sc = document.getElementById("rot-scatter"), U = 68;
+  var sx = function (v) { return 180 + v * U; }, sy = function (v) { return 172 - v * U; };
+  [-2, -1, 1, 2].forEach(function (g) {
+    el("line", { x1: sx(g), x2: sx(g), y1: sy(-2.4), y2: sy(2.4), stroke: "rgba(127,127,127,.18)" }, sc);
+    el("line", { y1: sy(g), y2: sy(g), x1: sx(-2.5), x2: sx(2.5), stroke: "rgba(127,127,127,.18)" }, sc);
+  });
+  el("line", { x1: sx(-2.5), x2: sx(2.5), y1: sy(0), y2: sy(0), stroke: "rgba(127,127,127,.6)" }, sc);
+  el("line", { x1: sx(0), x2: sx(0), y1: sy(-2.4), y2: sy(2.4), stroke: "rgba(127,127,127,.6)" }, sc);
+  txt("German listening", { x: sx(2.5), y: sy(-2.4) + 12, "text-anchor": "end" }, sc);
+  txt("German reading", { x: sx(-2.5), y: sy(2.4) + 2 }, sc);
+  var drops = [], lands = [];
+  for (i = 0; i < n; i++) drops.push(el("line", { stroke: "rgba(127,127,127,.6)" }, sc));
+  var ruler = el("line", { stroke: BLUE, "stroke-width": 2.5, "stroke-linecap": "round" }, sc);
+  for (i = 0; i < n; i++) lands.push(el("circle", { r: 3.2, fill: BLUE }, sc));
+  for (i = 0; i < n; i++) {
+    el("circle", { cx: sx(X[i]), cy: sy(Y[i]), r: 4, fill: "currentColor" }, sc);
+    var low = "Ada Ben Dora Eli Feli".indexOf(NAME[i]) >= 0;   // label below right or above left
+    txt(NAME[i], { x: sx(X[i]) + (low ? 7 : -7), y: sy(Y[i]) + (low ? 15 : -6), "text-anchor": low ? "start" : "end" }, sc);
+  }
+  // strip: the ruler laid flat
+  var st = document.getElementById("rot-strip"), tx = function (v) { return 200 + v * 74; };
+  el("line", { x1: tx(-2.6), x2: tx(2.6), y1: 34, y2: 34, stroke: BLUE, "stroke-width": 2.5, "stroke-linecap": "round" }, st);
+  [-2, -1, 0, 1, 2].forEach(function (g) {
+    el("line", { x1: tx(g), x2: tx(g), y1: 29, y2: 39, stroke: "currentColor", "stroke-opacity": .5 }, st);
+    txt(g < 0 ? "\u2212" + (-g) : g, { x: tx(g), y: 55, "text-anchor": "middle" }, st);
+  });
+  var sdots = [], tags = {};
+  for (i = 0; i < n; i++) sdots.push(el("circle", { cy: 34, r: 5, fill: BLUE, "fill-opacity": .55 }, st));
+  [0, 4].forEach(function (k) { tags[k] = txt(NAME[k], { y: 18, "text-anchor": "middle" }, st); });
+  // curve: spread for every angle
+  var cv = document.getElementById("rot-curve");
+  var cx = function (a) { return 30 + a * 2; }, cy = function (v) { return 140 - v * 62; };
+  [0, 1, 2].forEach(function (v) {
+    el("line", { x1: cx(0), x2: cx(180), y1: cy(v), y2: cy(v), stroke: "rgba(127,127,127,.25)" }, cv);
+    txt(v, { x: cx(0) - 8, y: cy(v) + 4, "text-anchor": "end" }, cv);
+  });
+  [0, 45, 90, 135, 180].forEach(function (a) { txt(a + "°", { x: cx(a), y: 158, "text-anchor": "middle" }, cv); });
+  var d = "";
+  for (var a = 0; a <= 180; a++) d += (a ? "L" : "M") + cx(a).toFixed(1) + "," + cy(spread(a)).toFixed(1);
+  el("path", { d: d, fill: "none", stroke: "currentColor", "stroke-width": 1.6 }, cv);
+  txt("most: " + spread(45).toFixed(2), { x: cx(45), y: cy(spread(45)) - 11, "text-anchor": "middle" }, cv);
+  txt("least: " + spread(135).toFixed(2), { x: cx(135), y: cy(spread(135)) - 11, "text-anchor": "middle" }, cv);
+  var mark = el("circle", { r: 6, fill: BLUE }, cv);
+
+  function fmt(x) { return (Math.abs(x) < 0.005 ? 0 : Math.abs(x)).toFixed(2); }
+  function update() {
+    var deg = +slider.value, c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180), v = spread(deg);
+    document.getElementById("rot-deg").textContent = deg + "°";
+    ruler.setAttribute("x1", sx(-2.45 * c)); ruler.setAttribute("y1", sy(-2.45 * s));
+    ruler.setAttribute("x2", sx(2.45 * c));  ruler.setAttribute("y2", sy(2.45 * s));
+    for (var j = 0; j < n; j++) {
+      var t = c * X[j] + s * Y[j];
+      drops[j].setAttribute("x1", sx(X[j]));  drops[j].setAttribute("y1", sy(Y[j]));
+      drops[j].setAttribute("x2", sx(t * c)); drops[j].setAttribute("y2", sy(t * s));
+      lands[j].setAttribute("cx", sx(t * c)); lands[j].setAttribute("cy", sy(t * s));
+      sdots[j].setAttribute("cx", tx(t));
+      if (tags[j]) tags[j].setAttribute("x", tx(t));
+    }
+    mark.setAttribute("cx", cx(deg)); mark.setAttribute("cy", cy(v));
+    var note = deg === 45 ? " The most any ruler can keep." :
+               deg === 135 ? " The least: what the best ruler leaves over." :
+               (deg === 0 || deg === 180) ? " Listening alone." : deg === 90 ? " Reading alone." : "";
+    document.getElementById("rot-read").innerHTML =
+      "Recipe: <b>" + (c < -0.005 ? "&minus;" : "") + fmt(c) + "</b> &times; listening + <b>" + fmt(s) + "</b> &times; reading.<br>" +
+      "Spread along the ruler: <b>" + v.toFixed(2) + "</b> of 2, that is <b>" + Math.round(50 * v) + "&nbsp;%</b>." + note;
+  }
+  slider.addEventListener("input", update);
+  root.querySelectorAll("button[data-a]").forEach(function (b) {
+    b.addEventListener("click", function () { slider.value = b.getAttribute("data-a"); update(); });
+  });
+  update();
+})();
+</script>
+</div>
+<p>At 0° the ruler is simply the listening axis, and the spread is the variance of listening, 1.
+At 90° it is the reading axis, again 1. In between the spread grows, because children who
+listen well tend to read well too, so the two results push them in the same direction. It
+peaks at <strong>45° with 1.60</strong>, that is 80 per cent of the total of 2. At 135° only 0.40 is left:
+along that ruler, listening and reading work against each other.</p>
+<p>Why exactly 45° and not 40°? Two things settle it.</p>
+<ul>
+<li><strong>The correlation decides which diagonal.</strong> It is positive: most children are above
+average on both tests (upper right) or below average on both (lower left). So the cloud
+stretches along the rising diagonal. With a negative correlation it would stretch along
+the falling one, at 135°.</li>
+<li><strong>Standardising decides the exact angle.</strong> Both tests now have the same spread, 1, so
+neither can pull the ruler towards its own axis. A ruler at 40° leans towards listening,
+one at 50° equally far towards reading, and both keep exactly the same, 1.59. Whatever the
+best angle is, its mirror image across the diagonal is just as good. The only angle that is
+its own mirror image is 45°.</li>
+</ul>
+<p>So 45° is not a starting value or a guess. For two standardised columns with a positive
+correlation it is always the answer. The size of the correlation decides only <em>how much</em> the
+best ruler keeps.</p>
+<p>That best direction is the <strong>first principal component</strong>. The ruler at a right angle to it is
+the <strong>second principal component</strong>, and it picks up what the first leaves over:
+<span class="math inline">\(1.60 + 0.40 = 2\)</span>. Turning the ruler is the same as turning the axes, as Figure
+<a href="components.html#fig:pca-ruler-figure">8.1</a> shows. No child has moved; only the angle we look from has
+changed.</p>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:pca-ruler-figure"></span>
+<img src="Becoming-Fluent-In-Data_files/figure-html/pca-ruler-figure-1.png" alt="Before and after. Left: the class in the old axes. The solid line is the first ruler, the dashed line the second, and each grey segment drops a child onto the first ruler. Right: the same children with the two rulers as axes. The cloud is now long in one direction and thin in the other." width="100%" />
+<p class="caption">
+Figure 8.1: Before and after. Left: the class in the old axes. The solid line is the first ruler, the dashed line the second, and each grey segment drops a child onto the first ruler. Right: the same children with the two rulers as axes. The cloud is now long in one direction and thin in the other.
+</p>
+</div>
+<p>Two columns, two rulers. PCA always returns as many components as there are columns, and
+together they describe exactly the same data. Nothing is gained or lost yet. The saving comes
+in the next step, when we <strong>keep only the first</strong>: one number per child instead of two, and 80
+per cent of the spread survives.</p>
+<div class="analysis-warning">
+<p>The first ruler is <strong>not</strong> a regression line (Section <a href="regression.html#regression">6.1</a>). Predicting reading
+from listening minimises the <em>vertical</em> distances, and its slope is <span class="math inline">\(r = 0.60\)</span>, flatter than
+the diagonal. Predicting listening from reading gives a steeper line, with slope
+<span class="math inline">\(1/0.60 = 1.67\)</span>. The component treats both tests alike, measures distances at a <em>right
+angle</em>, and lies between the two (Figure <a href="components.html#fig:pca-lines-figure">8.2</a>). Regression has an
+outcome; PCA does not.</p>
+</div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:pca-lines-figure"></span>
+<img src="Becoming-Fluent-In-Data_files/figure-html/pca-lines-figure-1.png" alt="Three lines through the same class. The two regression lines depend on which test is predicted; the first component, the diagonal, does not." width="62%" />
+<p class="caption">
+Figure 8.2: Three lines through the same class. The two regression lines depend on which test is predicted; the first component, the diagonal, does not.
+</p>
+</div>
+<p>There is a second way to describe the same ruler, the one Karl Pearson used when he first
+wrote the idea down in 1901: it is the line that lies <strong>closest</strong> to the dots.<a href="#fn126" class="footnote-ref" id="fnref126"><sup>126</sup></a>
+Both descriptions pick the same line. Each dot's distance from the centre is fixed, and by
+Pythagoras it splits into a part <em>along</em> the ruler and a part <em>across</em> it. Making the first as
+large as possible makes the second as small as possible.</p>
+<div class="defbox">
+<div class="titeldefbox">
+<h2>
+Definition
+</h2>
+</div>
+<p>A <strong>principal component</strong> is a new variable built as a weighted sum of the standardised
+original variables. The weights are chosen so that the first component has the largest
+possible variance; each further component has the largest variance left over while being
+uncorrelated with all components before it.</p>
+<p>The weights are the component's recipe, or the direction of the ruler; R calls them the
+<strong>rotation</strong>, many books the <strong>loadings</strong>. The value of a component for one observation is its
+<strong>score</strong>: the place where that observation lands on the ruler.</p>
+</div>
+</div>
+<div id="pca-by-hand" class="section level3 hasAnchor" number="8.1.3">
+<h3><span class="header-section-number">8.1.3</span> Two Tests by Hand<a href="components.html#pca-by-hand" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>Everything the slider showed can be calculated with a recipe. The first ruler goes one step
+to the right (listening) for every step up (reading), so its recipe is <em>listening plus
+reading</em>. The second goes one step right for every step down: <em>listening minus reading</em>. In
+plain words, the first says "how good is this child in German overall", the second "is this
+child better at listening or at reading".</p>
+<p><strong>Where does Ada land?</strong> Her two values are 1.83 and 0.61, together 2.44. One correction is
+needed: one step right and one step up is not <em>one</em> step along the ruler. By Pythagoras it is
+<span class="math inline">\(\sqrt{1^2 + 1^2} = \sqrt{2} \approx 1.414\)</span> steps. So we divide by 1.414, and Ada lands at
+<span class="math inline">\(2.44 / 1.414 = 1.73\)</span>. On the second ruler she lands at <span class="math inline">\((1.83 - 0.61) / 1.414 = 0.86\)</span>: her
+listening is ahead of her reading.</p>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:pca-ada-figure"></span>
+<img src="Becoming-Fluent-In-Data_files/figure-html/pca-ada-figure-1.png" alt="Ada by hand. Left: she sits 1.83 to the right of the class average and 0.61 above it. Dropped onto the first ruler at a right angle, she lands 1.73 along it (blue) and 0.86 away from it (orange), her score on the second ruler. Right: one step right plus one step up is 1.414 steps along the ruler, which is why the sum is divided by 1.414." width="100%" />
+<p class="caption">
+Figure 8.3: Ada by hand. Left: she sits 1.83 to the right of the class average and 0.61 above it. Dropped onto the first ruler at a right angle, she lands 1.73 along it (blue) and 0.86 away from it (orange), her score on the second ruler. Right: one step right plus one step up is 1.414 steps along the ruler, which is why the sum is divided by 1.414.
+</p>
+</div>
+<p><strong>How far does the class spread?</strong> For each child, the square of a sum follows the school
+formula <span class="math inline">\((a + b)^2 = a^2 + b^2 + 2ab\)</span>. Averaged over the class, <span class="math inline">\(a^2\)</span> becomes the variance of
+listening, <span class="math inline">\(b^2\)</span> the variance of reading, and <span class="math inline">\(ab\)</span> their correlation:</p>
+<p><span class="math display">\[
+\text{var}(\text{listening} + \text{reading}) = 1 + 1 + 2 \cdot 0.60 = 3.20
+\]</span></p>
+<p><span class="math display">\[
+\text{var}(\text{listening} - \text{reading}) = 1 + 1 - 2 \cdot 0.60 = 0.80
+\]</span></p>
+<p>Dividing the scores by <span class="math inline">\(\sqrt{2}\)</span> divides their variance by 2. That leaves <span class="math inline">\(1.60\)</span> and <span class="math inline">\(0.40\)</span>,
+exactly the slider's maximum and minimum. R does it all in one line:</p>
+<div class="sourceCode" id="cb245"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb245-1"><a href="components.html#cb245-1" tabindex="-1"></a>pca2 <span class="ot">&lt;-</span> <span class="fu">prcomp</span>(pupils[, <span class="fu">c</span>(<span class="st">&quot;GL&quot;</span>, <span class="st">&quot;GR&quot;</span>)], <span class="at">scale. =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb245-2"><a href="components.html#cb245-2" tabindex="-1"></a><span class="fu">round</span>(pca2<span class="sc">$</span>rotation, <span class="dv">2</span>)         <span class="co"># the recipes: 0.71 is 1 / 1.414</span></span>
+<span id="cb245-3"><a href="components.html#cb245-3" tabindex="-1"></a><span class="co">#&gt;      PC1   PC2</span></span>
+<span id="cb245-4"><a href="components.html#cb245-4" tabindex="-1"></a><span class="co">#&gt; GL -0.71  0.71</span></span>
+<span id="cb245-5"><a href="components.html#cb245-5" tabindex="-1"></a><span class="co">#&gt; GR -0.71 -0.71</span></span>
+<span id="cb245-6"><a href="components.html#cb245-6" tabindex="-1"></a><span class="fu">round</span>(pca2<span class="sc">$</span>sdev<span class="sc">^</span><span class="dv">2</span>, <span class="dv">2</span>)           <span class="co"># the variance along each ruler</span></span>
+<span id="cb245-7"><a href="components.html#cb245-7" tabindex="-1"></a><span class="co">#&gt; [1] 1.6 0.4</span></span>
+<span id="cb245-8"><a href="components.html#cb245-8" tabindex="-1"></a><span class="fu">round</span>(pca2<span class="sc">$</span>x[<span class="st">&quot;Ada&quot;</span>, ], <span class="dv">2</span>)       <span class="co"># where Ada lands</span></span>
+<span id="cb245-9"><a href="components.html#cb245-9" tabindex="-1"></a><span class="co">#&gt;   PC1   PC2 </span></span>
+<span id="cb245-10"><a href="components.html#cb245-10" tabindex="-1"></a><span class="co">#&gt; -1.73  0.86</span></span></code></pre></div>
+<div class="analysis-note">
+<p>R may print a whole column with the signs turned round, for instance <span class="math inline">\(-1.73\)</span> for Ada. Nothing
+is wrong. A ruler has two ends, and <code>prcomp()</code> picks one of them. If you flip all weights and
+all scores of a component together, it says the same thing; choose the direction that is
+easier to talk about.</p>
+</div>
+<div class="challenge">
+<div class="titelchallenge">
+<h2>
+Your Turn
+</h2>
+</div>
+<ol style="list-style-type: decimal">
+<li>Cem has 0.09 in listening and 1.32 in reading. Where does he land on the first ruler?
+<input class='webex-solveme nospaces' data-tol='0.02' size='1' data-answer='["1"]'/></li>
+<li>And on the second (listening minus reading)? <input class='webex-solveme nospaces' data-tol='0.02' size='5' data-answer='["-0.87","-.87"]'/></li>
+<li>Suppose the two tests were correlated at <span class="math inline">\(r = 0.80\)</span>. What percentage of the spread would
+the first component keep? <input class='webex-solveme nospaces' data-tol='0.5' size='2' data-answer='["90"]'/></li>
+<li>And if they were uncorrelated, <span class="math inline">\(r = 0\)</span>? <input class='webex-solveme nospaces' data-tol='0.5' size='2' data-answer='["50"]'/></li>
+</ol>
+<div class="webex-solution">
+<button>
+What does the last answer mean?
+</button>
+<p>With <span class="math inline">\(r = 0\)</span> the cloud is round. Every ruler keeps the same 50 per cent, no direction is better
+than another, and there is nothing to save. PCA pays off only when columns are correlated.</p>
+</div>
+</div>
+</div>
+<div id="pca-four-columns" class="section level3 hasAnchor" number="8.1.4">
+<h3><span class="header-section-number">8.1.4</span> Four Tests, One Map<a href="components.html#pca-four-columns" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>Now all four tests. A cloud in four dimensions cannot be drawn, but the idea does not
+change: there is room for four rulers, each at a right angle to all the others. The first
+takes the direction of greatest spread, the second the greatest spread left over, and so on.</p>
+<p>Our class is built so evenly that the four recipes can be guessed. German and English play
+the same role in it, and so do listening and reading. So every recipe uses all four tests in
+equal amounts, and only the signs differ:</p>
+<table>
+<caption><span id="tab:pca-recipes">Table 8.2: </span> The four recipes of the class.</caption>
+<thead>
+<tr class="header">
+<th align="left"></th>
+<th align="center">GL</th>
+<th align="center">GR</th>
+<th align="center">EL</th>
+<th align="center">ER</th>
+<th align="left">In words</th>
+<th align="right">Variance</th>
+<th align="right">Share</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">PC1</td>
+<td align="center">+</td>
+<td align="center">+</td>
+<td align="center">+</td>
+<td align="center">+</td>
+<td align="left">overall level</td>
+<td align="right">2.40</td>
+<td align="right">60 %</td>
+</tr>
+<tr class="even">
+<td align="left">PC2</td>
+<td align="center">+</td>
+<td align="center">+</td>
+<td align="center">−</td>
+<td align="center">−</td>
+<td align="left">German against English</td>
+<td align="right">0.80</td>
+<td align="right">20 %</td>
+</tr>
+<tr class="odd">
+<td align="left">PC3</td>
+<td align="center">+</td>
+<td align="center">−</td>
+<td align="center">+</td>
+<td align="center">−</td>
+<td align="left">listening against reading</td>
+<td align="right">0.60</td>
+<td align="right">15 %</td>
+</tr>
+<tr class="even">
+<td align="left">PC4</td>
+<td align="center">+</td>
+<td align="center">−</td>
+<td align="center">−</td>
+<td align="center">+</td>
+<td align="left">the skill gap flips</td>
+<td align="right">0.20</td>
+<td align="right">5 %</td>
+</tr>
+</tbody>
+</table>
+<p>The last one needs a word. It is high for a child who is better at listening in German but at
+reading in English, so that the gap between the two skills flips with the language. Ben is
+such a child.</p>
+<p>The variances follow from the same rule as before. The sum of four tests has the variance of
+each test, four times 1, plus twice each of the six correlations:</p>
+<p><span class="math display">\[
+4 + 2 \cdot (0.60 + 0.60 + 0.50 + 0.50 + 0.30 + 0.30) = 9.60
+\]</span></p>
+<p>One step on each of four axes is <span class="math inline">\(\sqrt{1 + 1 + 1 + 1} = 2\)</span> steps along the ruler. So the
+scores are divided by 2, and the variance by 4: <span class="math inline">\(9.60 / 4 = 2.40\)</span>. For PC2, pairs of tests from
+different languages have opposite signs, so their correlations are subtracted:
+<span class="math inline">\(4 + 2 \cdot (0.60 + 0.60 - 0.50 - 0.50 - 0.30 - 0.30) = 3.20\)</span>, and <span class="math inline">\(3.20 / 4 = 0.80\)</span>. R
+confirms the guess, with the division by 2 already built into the weights:</p>
+<div class="sourceCode" id="cb246"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb246-1"><a href="components.html#cb246-1" tabindex="-1"></a>pca4 <span class="ot">&lt;-</span> <span class="fu">prcomp</span>(pupils, <span class="at">scale. =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb246-2"><a href="components.html#cb246-2" tabindex="-1"></a></span>
+<span id="cb246-3"><a href="components.html#cb246-3" tabindex="-1"></a><span class="co"># turn every ruler so that German listening counts positively</span></span>
+<span id="cb246-4"><a href="components.html#cb246-4" tabindex="-1"></a>flip   <span class="ot">&lt;-</span> <span class="fu">sign</span>(pca4<span class="sc">$</span>rotation[<span class="st">&quot;GL&quot;</span>, ])</span>
+<span id="cb246-5"><a href="components.html#cb246-5" tabindex="-1"></a>recipe <span class="ot">&lt;-</span> <span class="fu">sweep</span>(pca4<span class="sc">$</span>rotation, <span class="dv">2</span>, flip, <span class="st">&quot;*&quot;</span>)</span>
+<span id="cb246-6"><a href="components.html#cb246-6" tabindex="-1"></a>scores <span class="ot">&lt;-</span> <span class="fu">sweep</span>(pca4<span class="sc">$</span>x,        <span class="dv">2</span>, flip, <span class="st">&quot;*&quot;</span>)</span>
+<span id="cb246-7"><a href="components.html#cb246-7" tabindex="-1"></a></span>
+<span id="cb246-8"><a href="components.html#cb246-8" tabindex="-1"></a><span class="fu">round</span>(recipe, <span class="dv">2</span>)</span>
+<span id="cb246-9"><a href="components.html#cb246-9" tabindex="-1"></a><span class="co">#&gt;    PC1  PC2  PC3  PC4</span></span>
+<span id="cb246-10"><a href="components.html#cb246-10" tabindex="-1"></a><span class="co">#&gt; GL 0.5  0.5  0.5  0.5</span></span>
+<span id="cb246-11"><a href="components.html#cb246-11" tabindex="-1"></a><span class="co">#&gt; GR 0.5  0.5 -0.5 -0.5</span></span>
+<span id="cb246-12"><a href="components.html#cb246-12" tabindex="-1"></a><span class="co">#&gt; EL 0.5 -0.5  0.5 -0.5</span></span>
+<span id="cb246-13"><a href="components.html#cb246-13" tabindex="-1"></a><span class="co">#&gt; ER 0.5 -0.5 -0.5  0.5</span></span>
+<span id="cb246-14"><a href="components.html#cb246-14" tabindex="-1"></a><span class="fu">round</span>(pca4<span class="sc">$</span>sdev<span class="sc">^</span><span class="dv">2</span>, <span class="dv">2</span>)</span>
+<span id="cb246-15"><a href="components.html#cb246-15" tabindex="-1"></a><span class="co">#&gt; [1] 2.4 0.8 0.6 0.2</span></span></code></pre></div>
+<p>Keep the first two components, and every child gets two coordinates: half the sum of all
+four values, and half the difference between German and English. For Bo:</p>
+<p><span class="math display">\[
+\text{PC}_1 = \tfrac{1}{2}(1.37 + 1.37 + 0.37 + 0.37) = 1.74 \qquad
+\text{PC}_2 = \tfrac{1}{2}(1.37 + 1.37 - 0.37 - 0.37) = 1.00
+\]</span></p>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:pca-map-figure"></span>
+<img src="Becoming-Fluent-In-Data_files/figure-html/pca-map-figure-1.png" alt="The class on one map. To the right, children who are strong overall; at the top, children who are better in German than in English. The map keeps 80 per cent of the spread of the four tests." width="85%" />
+<p class="caption">
+Figure 8.4: The class on one map. To the right, children who are strong overall; at the top, children who are better in German than in English. The map keeps 80 per cent of the spread of the four tests.
+</p>
+</div>
+<p>Ada and Eli lie far apart from left to right: she is above average in everything, he is below
+average in everything. Cem and Gio have the same overall level and differ from top to bottom:
+Cem is relatively better in German, Gio in English. Bo and Hedi are both strong, Bo more so in
+German and Hedi in English.</p>
+<div class="challenge">
+<div class="titelchallenge">
+<h2>
+Your Turn
+</h2>
+</div>
+<ol style="list-style-type: decimal">
+<li>Calculate Hedi's second coordinate from her four values (0.37, 0.37, 1.37, 1.37).
+<input class='webex-solveme nospaces' data-tol='0.02' size='2' data-answer='["-1"]'/></li>
+<li>Check the variance of PC3, listening against reading. Same-skill pairs (0.50) count
+positively, all other pairs negatively. What is it after dividing by 4?
+<input class='webex-solveme nospaces' data-tol='0.01' size='3' data-answer='["0.6",".6"]'/></li>
+<li>A new child is far to the left and at the very bottom of the map. That child is
+<select class='webex-select'><option value='blank'></option><option value=''>strong overall, better in German</option><option value='answer'>weak overall, relatively better in English</option><option value=''>weak overall, relatively better in German</option></select></li>
+</ol>
+</div>
+</div>
+<div id="pca-shadow" class="section level3 hasAnchor" number="8.1.5">
+<h3><span class="header-section-number">8.1.5</span> Three Children, One Point<a href="components.html#pca-shadow" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>Three children share one spot in the middle of the map: Ben, Kim and Noa. Are they alike? Not
+at all. Kim is average in everything. Ben is better at listening in German and at reading in
+English. Noa is the exact opposite of Ben.</p>
+<p>A map of four tests works like a <strong>shadow</strong>. A ball and a plate look nothing alike, and yet
+held up to the light they can cast the same round shadow. Pick a child below, and then add the
+components one at a time to see how much of the profile the map has kept.</p>
+<!-- Rebuild-a-child widget. Data: `pupils`; recipes: the four rows of signs, divided by 2. -->
+<div class="pca-widget" id="reb-widget" role="group" aria-label="Rebuild a child's four test results from one to four components">
+<div class="pca-presets" id="reb-kids"><span>Child</span></div>
+<div class="pca-top">
+  <label for="reb-slider">Components used</label>
+  <input type="range" id="reb-slider" min="1" max="4" step="1" value="2">
+  <span class="pca-num" id="reb-k">2</span>
+</div>
+<div class="pca-body">
+  <div class="pca-left">
+    <div class="pca-cap">The map (PC1 and PC2)</div>
+    <svg id="reb-map" viewBox="0 0 360 250" aria-hidden="true"></svg>
+  </div>
+  <div class="pca-right">
+    <div class="pca-cap">The four tests: <span style="font-weight:600">● real</span>, <span style="color:#c06a1c;font-weight:600">▬ rebuilt</span></div>
+    <svg id="reb-prof" viewBox="0 0 400 240" aria-hidden="true"></svg>
+  </div>
+</div>
+<div class="pca-read" id="reb-read" aria-live="polite"></div>
+<script>
+(function () {
+  var KIDS = { Ada:[1.83,0.61,1.83,0.61], Bo:[1.37,1.37,0.37,0.37], Cem:[0.09,1.32,-1.32,-0.09],
+    Dora:[-0.37,-0.37,-1.37,-1.37], Eli:[-0.61,-1.83,-0.61,-1.83], Feli:[-1.37,-1.37,-0.37,-0.37],
+    Gio:[-1.32,-0.09,0.09,1.32], Hedi:[0.37,0.37,1.37,1.37], Ben:[0.5,-0.5,-0.5,0.5], Kim:[0,0,0,0], Noa:[-0.5,0.5,0.5,-0.5] };
+  var REC = [[.5,.5,.5,.5],[.5,.5,-.5,-.5],[.5,-.5,.5,-.5],[.5,-.5,-.5,.5]];
+  var TEST = [["German","listening"],["German","reading"],["English","listening"],["English","reading"]];
+  var BLUE = "#2f6db5", ORANGE = "#e08a3c", NS = "http://www.w3.org/2000/svg", cur = "Ben";
+  var slider = document.getElementById("reb-slider");
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    parent.appendChild(e); return e;
+  }
+  function txt(s, attrs, parent) { var e = el("text", attrs, parent); e.textContent = s; return e; }
+  function score(z, j) { var t = 0; for (var i = 0; i < 4; i++) t += REC[j][i] * z[i]; return t; }
+  function num(x) { var r = Math.abs(x) < 0.005 ? 0 : x; return (r < 0 ? "&minus;" : "") + Math.abs(r).toFixed(2); }
+  // map
+  var map = document.getElementById("reb-map");
+  var mx = function (v) { return 180 + v * 60; }, my = function (v) { return 122 - v * 68; };
+  el("line", { x1: 8, x2: 352, y1: my(0), y2: my(0), stroke: "rgba(127,127,127,.6)" }, map);
+  el("line", { x1: mx(0), x2: mx(0), y1: 6, y2: 238, stroke: "rgba(127,127,127,.6)" }, map);
+  txt("strong overall \u2192", { x: 352, y: my(0) + 27, "text-anchor": "end" }, map);
+  txt("\u2191 better in German", { x: mx(0) + 60, y: 12 }, map);
+  var dots = {};
+  Object.keys(KIDS).forEach(function (k) {
+    var z = KIDS[k], x = mx(score(z, 0)), y = my(score(z, 1));
+    dots[k] = el("circle", { cx: x, cy: y, r: 5, fill: BLUE, "fill-opacity": .4, style: "cursor:pointer" }, map);
+    dots[k].addEventListener("click", function () { cur = k; update(); });
+    if (k !== "Kim" && k !== "Noa")
+      txt(k === "Ben" ? "Ben, Kim, Noa" : k, { x: x + 8, y: y - 7 }, map);
+  });
+  var ring = el("circle", { r: 10, fill: "none", stroke: ORANGE, "stroke-width": 3 }, map);
+  // profile
+  var pr = document.getElementById("reb-prof");
+  var px = function (i) { return 72 + i * 88; }, py = function (v) { return 104 - v * 44; };
+  [-2, -1, 0, 1, 2].forEach(function (g) {
+    el("line", { x1: 28, x2: 380, y1: py(g), y2: py(g), stroke: g ? "rgba(127,127,127,.22)" : "rgba(127,127,127,.7)" }, pr);
+    txt(g < 0 ? "\u2212" + (-g) : g, { x: 20, y: py(g) + 4, "text-anchor": "end" }, pr);
+  });
+  var real = [], reb = [], gap = [];
+  for (var i = 0; i < 4; i++) {
+    gap.push(el("line", { x1: px(i), x2: px(i), stroke: "rgba(127,127,127,.8)", "stroke-dasharray": "3 3" }, pr));
+    reb.push(el("rect", { x: px(i) - 20, width: 40, height: 6, rx: 2, fill: ORANGE }, pr));
+    real.push(el("circle", { cx: px(i), r: 5.5, fill: "currentColor" }, pr));
+    txt(TEST[i][0], { x: px(i), y: 215, "text-anchor": "middle" }, pr);
+    txt(TEST[i][1], { x: px(i), y: 230, "text-anchor": "middle" }, pr);
+  }
+  var holder = document.getElementById("reb-kids"), btn = {};
+  Object.keys(KIDS).forEach(function (k) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = k;
+    b.addEventListener("click", function () { cur = k; update(); });
+    holder.appendChild(b); btn[k] = b;
+  });
+  function update() {
+    var z = KIDS[cur], k = +slider.value, r = [0, 0, 0, 0], s = [], miss = 0, i, j;
+    for (j = 0; j < 4; j++) { s.push(score(z, j)); if (j < k) for (i = 0; i < 4; i++) r[i] += s[j] * REC[j][i]; }
+    for (i = 0; i < 4; i++) {
+      miss = Math.max(miss, Math.abs(z[i] - r[i]));
+      real[i].setAttribute("cy", py(z[i])); reb[i].setAttribute("y", py(r[i]) - 3);
+      gap[i].setAttribute("y1", py(z[i])); gap[i].setAttribute("y2", py(r[i]));
+    }
+    for (var n in btn) { btn[n].setAttribute("aria-pressed", n === cur); dots[n].setAttribute("fill-opacity", n === cur ? 1 : .4); }
+    ring.setAttribute("cx", mx(s[0])); ring.setAttribute("cy", my(s[1]));
+    document.getElementById("reb-k").textContent = k;
+    var parts = s.map(function (v, j) { return "<span style='opacity:" + (j < k ? 1 : .45) + "'>PC" + (j + 1) + " <b>" + num(v) + "</b></span>"; });
+    document.getElementById("reb-read").innerHTML = "Scores of " + cur + ": " + parts.join(" &nbsp; ") + "<br>" +
+      (miss < 0.02 ? "With " + k + (k > 1 ? " components" : " component") + " the profile is rebuilt completely."
+                   : "The largest gap between a real and a rebuilt result is <b>" + miss.toFixed(2) + "</b> standard deviations.");
+  }
+  slider.addEventListener("input", update);
+  update();
+})();
+</script>
+</div>
+<p>Rebuilding is the recipe read backwards: multiply each score by its recipe and add up. From
+the map alone, Ben's scores are 0 and 0, so the map rebuilds him as average in all four tests,
+exactly like Kim. His third score is 0 as well. Only the fourth is not:</p>
+<p><span class="math display">\[
+1 \cdot (\tfrac{1}{2}, -\tfrac{1}{2}, -\tfrac{1}{2}, \tfrac{1}{2})
+  = (0.50, -0.50, -0.50, 0.50)
+\]</span></p>
+<p>That is Ben's complete profile, stored in the component that holds just 5 per cent of the
+spread of the class. With Ada the first component already gets the level right, but it takes
+the third to see that she listens better than she reads.</p>
+<div class="analysis-warning">
+<p>"Keeps 80 per cent of the spread" is a statement about the <strong>class</strong>, not about each child. A
+component can be negligible for the group and still be everything that is special about one
+person. Use the map for the overview; to say something about a single child, go back to the
+four results.</p>
+</div>
+<div class="challenge">
+<div class="titelchallenge">
+<h2>
+Your Turn
+</h2>
+</div>
+<p>Use the widget.</p>
+<ol style="list-style-type: decimal">
+<li>How many components does Bo need to be rebuilt completely? <input class='webex-solveme nospaces' size='1' data-answer='["2"]'/></li>
+<li>And Cem? <input class='webex-solveme nospaces' size='1' data-answer='["3"]'/></li>
+<li>True or false: two children on the same point of the map have the same average over the four
+tests. <select class='webex-select'><option value='blank'></option><option value='answer'>TRUE</option><option value=''>FALSE</option></select></li>
+</ol>
+<div class="webex-solution">
+<button>
+Why?
+</button>
+<p>The horizontal position is half the sum of the four values. Same position, same sum, same
+average. What the map cannot tell you is how that average came about.</p>
+</div>
+</div>
+</div>
+<div id="pca-how-many" class="section level3 hasAnchor" number="8.1.6">
+<h3><span class="header-section-number">8.1.6</span> How Many Components?<a href="components.html#pca-how-many" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>Four columns give four components, and all four together reproduce the data perfectly. The
+whole point is to keep fewer. The variance of a component tells you how much it is worth; in
+PCA output it is called the <strong>eigenvalue</strong>. With four standardised columns the eigenvalues add
+up to 4, one for each column.</p>
+<div class="sourceCode" id="cb247"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb247-1"><a href="components.html#cb247-1" tabindex="-1"></a>eig <span class="ot">&lt;-</span> pca4<span class="sc">$</span>sdev<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb247-2"><a href="components.html#cb247-2" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">component  =</span> <span class="fu">paste0</span>(<span class="st">&quot;PC&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>),</span>
+<span id="cb247-3"><a href="components.html#cb247-3" tabindex="-1"></a>           <span class="at">eigenvalue =</span> <span class="fu">round</span>(eig, <span class="dv">2</span>),</span>
+<span id="cb247-4"><a href="components.html#cb247-4" tabindex="-1"></a>           <span class="at">share      =</span> <span class="fu">round</span>(eig <span class="sc">/</span> <span class="fu">sum</span>(eig), <span class="dv">2</span>),</span>
+<span id="cb247-5"><a href="components.html#cb247-5" tabindex="-1"></a>           <span class="at">cumulative =</span> <span class="fu">round</span>(<span class="fu">cumsum</span>(eig) <span class="sc">/</span> <span class="fu">sum</span>(eig), <span class="dv">2</span>))</span>
+<span id="cb247-6"><a href="components.html#cb247-6" tabindex="-1"></a><span class="co">#&gt;   component eigenvalue share cumulative</span></span>
+<span id="cb247-7"><a href="components.html#cb247-7" tabindex="-1"></a><span class="co">#&gt; 1       PC1        2.4  0.60       0.60</span></span>
+<span id="cb247-8"><a href="components.html#cb247-8" tabindex="-1"></a><span class="co">#&gt; 2       PC2        0.8  0.20       0.80</span></span>
+<span id="cb247-9"><a href="components.html#cb247-9" tabindex="-1"></a><span class="co">#&gt; 3       PC3        0.6  0.15       0.95</span></span>
+<span id="cb247-10"><a href="components.html#cb247-10" tabindex="-1"></a><span class="co">#&gt; 4       PC4        0.2  0.05       1.00</span></span></code></pre></div>
+<p>Three rules of thumb help to decide where to stop.</p>
+<ul>
+<li><strong>Kaiser's rule:</strong> keep components with an eigenvalue above 1, those that are worth more than
+one original column. Here that is only the first.</li>
+<li><strong>A target share:</strong> keep as many as you need for, say, 80 per cent. Here two.</li>
+<li><strong>The scree plot:</strong> draw the eigenvalues in order and stop where the steep fall turns into a
+flat tail. <em>Scree</em> is the rubble at the foot of a cliff. Here the cliff ends after the first
+component.</li>
+</ul>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:pca-scree"></span>
+<img src="Becoming-Fluent-In-Data_files/figure-html/pca-scree-1.png" alt="A scree plot of the four eigenvalues. The steep fall ends after the first component; the dashed line marks Kaiser's threshold of 1." width="62%" />
+<p class="caption">
+Figure 8.5: A scree plot of the four eigenvalues. The steep fall ends after the first component; the dashed line marks Kaiser's threshold of 1.
+</p>
+</div>
+<p>The rules disagree, and that is normal. What decides is the <strong>purpose</strong>. For one overall number
+per child, keep one. For a map, keep two, because two is what a map can show and because
+"German against English" means something. For Ben's teacher, keep all four results.</p>
+<div class="dedicated">
+<div class="titeldedicated">
+<h2>
+Truly Dedicated: where the word eigenvalue comes from
+</h2>
+</div>
+<p>Take the correlation matrix of the four tests and add up its first row:
+<span class="math inline">\(1 + 0.60 + 0.50 + 0.30 = 2.40\)</span>. Every other row gives 2.40 too. In the language of matrices, the
+matrix times <span class="math inline">\((1, 1, 1, 1)\)</span> is <span class="math inline">\(2.40 \cdot (1, 1, 1, 1)\)</span>: this direction is not turned by the
+matrix, only stretched. Such a direction is called an <em>eigenvector</em>, from the German <em>eigen</em>,
+"own", and the factor is its <em>eigenvalue</em>. The recipes of PCA are the eigenvectors of the
+correlation matrix, and the variances are the eigenvalues.</p>
+<div class="sourceCode" id="cb248"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb248-1"><a href="components.html#cb248-1" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">eigen</span>(<span class="fu">cor</span>(pupils))<span class="sc">$</span>values, <span class="dv">2</span>)</span>
+<span id="cb248-2"><a href="components.html#cb248-2" tabindex="-1"></a><span class="co">#&gt; [1] 2.4 0.8 0.6 0.2</span></span></code></pre></div>
+<p>Harold Hotelling derived the method this way in 1933 and gave it its name.<a href="#fn127" class="footnote-ref" id="fnref127"><sup>127</sup></a></p>
+</div>
+</div>
+<div id="pca-standardise" class="section level3 hasAnchor" number="8.1.7">
+<h3><span class="header-section-number">8.1.7</span> Standardise First<a href="components.html#pca-standardise" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>What if we skip the <em>z</em>-values and use the points? Then every test counts as much as its points
+happen to vary. German reading has a standard deviation of 6 points, English listening of only 2.
+In variances that is 36 against 4.</p>
+<div class="sourceCode" id="cb249"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb249-1"><a href="components.html#cb249-1" tabindex="-1"></a><span class="co"># back to points: mean + z * standard deviation</span></span>
+<span id="cb249-2"><a href="components.html#cb249-2" tabindex="-1"></a>points <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">GL =</span> <span class="dv">23</span> <span class="sc">+</span> <span class="dv">4</span> <span class="sc">*</span> pupils<span class="sc">$</span>GL, <span class="at">GR =</span> <span class="dv">30</span> <span class="sc">+</span> <span class="dv">6</span> <span class="sc">*</span> pupils<span class="sc">$</span>GR,</span>
+<span id="cb249-3"><a href="components.html#cb249-3" tabindex="-1"></a>                     <span class="at">EL =</span> <span class="dv">20</span> <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> pupils<span class="sc">$</span>EL, <span class="at">ER =</span> <span class="dv">28</span> <span class="sc">+</span> <span class="dv">4</span> <span class="sc">*</span> pupils<span class="sc">$</span>ER)</span>
+<span id="cb249-4"><a href="components.html#cb249-4" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">abs</span>(<span class="fu">prcomp</span>(points)<span class="sc">$</span>rotation[, <span class="dv">1</span>]), <span class="dv">2</span>)</span>
+<span id="cb249-5"><a href="components.html#cb249-5" tabindex="-1"></a><span class="co">#&gt;   GL   GR   EL   ER </span></span>
+<span id="cb249-6"><a href="components.html#cb249-6" tabindex="-1"></a><span class="co">#&gt; 0.42 0.82 0.14 0.37</span></span></code></pre></div>
+<p>The "overall level" is now mostly German reading (0.82), and English listening hardly counts
+(0.14). Not because reading matters more, but because its points happen to vary more.</p>
+<div class="analysis-warning">
+<p><code>prcomp()</code> does <strong>not</strong> standardise unless you ask: <code>scale. = TRUE</code>. Leave it out only when all
+columns share one meaningful unit, such as prices in euros or answers on the same scale, and
+their differences in spread are part of what you want to see.</p>
+</div>
+</div>
+<div id="pca-real-data" class="section level3 hasAnchor" number="8.1.8">
+<h3><span class="header-section-number">8.1.8</span> Real Data: Crime in the American States<a href="components.html#pca-real-data" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>An invented class has tidy recipes. Real data do not, and R has to search for them. The built-in
+data set <code>USArrests</code> holds, for each of the 50 US states in 1973, the arrests for murder, assault
+and rape per 100,000 residents and the percentage of people living in cities. Again four columns,
+again far too many dimensions to draw.</p>
+<div class="sourceCode" id="cb250"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb250-1"><a href="components.html#cb250-1" tabindex="-1"></a>pca_us <span class="ot">&lt;-</span> <span class="fu">prcomp</span>(USArrests, <span class="at">scale. =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb250-2"><a href="components.html#cb250-2" tabindex="-1"></a></span>
+<span id="cb250-3"><a href="components.html#cb250-3" tabindex="-1"></a>flip      <span class="ot">&lt;-</span> <span class="fu">sign</span>(pca_us<span class="sc">$</span>rotation[<span class="st">&quot;UrbanPop&quot;</span>, ])   <span class="co"># positive = more urban</span></span>
+<span id="cb250-4"><a href="components.html#cb250-4" tabindex="-1"></a>recipe_us <span class="ot">&lt;-</span> <span class="fu">sweep</span>(pca_us<span class="sc">$</span>rotation, <span class="dv">2</span>, flip, <span class="st">&quot;*&quot;</span>)</span>
+<span id="cb250-5"><a href="components.html#cb250-5" tabindex="-1"></a>scores_us <span class="ot">&lt;-</span> <span class="fu">sweep</span>(pca_us<span class="sc">$</span>x,        <span class="dv">2</span>, flip, <span class="st">&quot;*&quot;</span>)</span>
+<span id="cb250-6"><a href="components.html#cb250-6" tabindex="-1"></a></span>
+<span id="cb250-7"><a href="components.html#cb250-7" tabindex="-1"></a><span class="fu">round</span>(recipe_us[, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>], <span class="dv">2</span>)</span>
+<span id="cb250-8"><a href="components.html#cb250-8" tabindex="-1"></a><span class="co">#&gt;           PC1   PC2</span></span>
+<span id="cb250-9"><a href="components.html#cb250-9" tabindex="-1"></a><span class="co">#&gt; Murder   0.54 -0.42</span></span>
+<span id="cb250-10"><a href="components.html#cb250-10" tabindex="-1"></a><span class="co">#&gt; Assault  0.58 -0.19</span></span>
+<span id="cb250-11"><a href="components.html#cb250-11" tabindex="-1"></a><span class="co">#&gt; UrbanPop 0.28  0.87</span></span>
+<span id="cb250-12"><a href="components.html#cb250-12" tabindex="-1"></a><span class="co">#&gt; Rape     0.54  0.17</span></span>
+<span id="cb250-13"><a href="components.html#cb250-13" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">summary</span>(pca_us)<span class="sc">$</span>importance[<span class="dv">3</span>, ], <span class="dv">2</span>)          <span class="co"># cumulative share</span></span>
+<span id="cb250-14"><a href="components.html#cb250-14" tabindex="-1"></a><span class="co">#&gt;  PC1  PC2  PC3  PC4 </span></span>
+<span id="cb250-15"><a href="components.html#cb250-15" tabindex="-1"></a><span class="co">#&gt; 0.62 0.87 0.96 1.00</span></span></code></pre></div>
+<p>Read each column as a recipe, exactly as with the class.</p>
+<ul>
+<li><strong>PC1</strong> takes the three crimes in almost equal amounts (0.54, 0.58, 0.54) and city life only a
+little (0.28). It is an overall level again, this time of violent crime. Florida is at the top,
+North Dakota at the bottom.</li>
+<li><strong>PC2</strong> is mostly city life (0.87), with murder pulling the other way (<span class="math inline">\(-0.42\)</span>). It separates
+urban states from rural states with many murders. Mississippi, with 16.1 murders per 100,000 but
+only 44 per cent of its people in cities, is at the very bottom.</li>
+</ul>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:pca-biplot"></span>
+<img src="Becoming-Fluent-In-Data_files/figure-html/pca-biplot-1.png" alt="Fifty states on one map. The arrows show the recipes, stretched for visibility: a state lying in the direction of an arrow tends to be high on that variable. Such a plot of scores and recipes together is called a biplot." width="90%" />
+<p class="caption">
+Figure 8.6: Fifty states on one map. The arrows show the recipes, stretched for visibility: a state lying in the direction of an arrow tends to be high on that variable. Such a plot of scores and recipes together is called a biplot.
+</p>
+</div>
+<p>The map keeps 87 per cent of the spread, more than the 80 per cent of our class. Kaiser's rule
+would keep only the first component, but the second misses the threshold by a hair, with an
+eigenvalue of 0.99. It has a clear meaning, so it stays.</p>
+</div>
+<div id="pca-not-factors" class="section level3 hasAnchor" number="8.1.9">
+<h3><span class="header-section-number">8.1.9</span> Components Are Not Factors<a href="components.html#pca-not-factors" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>A principal component is a <strong>recipe</strong>: it is made <em>from</em> the observed columns, the way a smoothie
+is made from fruit. Nothing in it claims that the columns have a common cause, and nothing
+separates ability from the luck of the day. Whatever makes the results vary goes into the
+component.</p>
+<p>A factor is a proposed <strong>cause</strong>: an unobserved ability that produces the results, each with some
+error of its own. That is the subject of Section <a href="latent-variables.html#latent-variables">8.3</a>, and Section
+<a href="exploratory-factors.html#efa-common-vs-total">8.4.2</a> compares the two directly. For our class the difference is this. The
+first component says that the four results vary together, and by how much. It does not show that
+the children have a "gift for languages", and it is not a competence level. That would take a
+model of how answers come about, such as the one in Section <a href="items.html#items">8.7</a>.</p>
+<p>For describing, simplifying and drawing data, PCA is the right tool, and it is widely used.</p>
+<ul>
+<li><strong>Wealth without income data.</strong> Many household surveys in poorer countries record no income but
+ask about assets: a radio, a bicycle, piped water. Filmer and Pritchett took the first principal
+component of such lists as a wealth index,<a href="#fn128" class="footnote-ref" id="fnref128"><sup>128</sup></a> and the Demographic and Health Surveys
+build their wealth quintiles in the same way.<a href="#fn129" class="footnote-ref" id="fnref129"><sup>129</sup></a></li>
+<li><strong>A first look at any wide table</strong>, such as word counts across documents (Section
+<a href="text-data.html#text-data">3.2</a>) or a battery of survey questions, before deciding which model to fit.</li>
+</ul>
+<div class="amazing">
+<div class="titelamazing">
+<h2>
+The map of Europe hidden in DNA
+</h2>
+</div>
+<p>In 2008 John Novembre and colleagues ran a PCA on the genomes of more than 1,300 Europeans, each
+described by hundreds of thousands of genetic markers. Nobody told the method where anyone came
+from. Yet when each person was placed by two component scores, the cloud drew a map of Europe, with
+the Iberian and the Italian peninsula clearly visible.<a href="#fn130" class="footnote-ref" id="fnref130"><sup>130</sup></a></p>
+</div>
+<div class="challenge">
+<div class="titelchallenge">
+<h2>
+Your Turn: Switzerland in 1888
+</h2>
+</div>
+<p>The built-in data set <code>swiss</code> describes 47 French-speaking Swiss provinces around 1888 with six
+indicators: a fertility measure, the percentage of men in agriculture, the percentages of army
+recruits with the highest examination mark and with education beyond primary school, the
+percentage of Catholics, and infant mortality.</p>
+<ol style="list-style-type: decimal">
+<li>Run <code>prcomp(swiss, scale. = TRUE)</code>. What percentage of the variance does the first component
+keep? <input class='webex-solveme nospaces' data-tol='1' size='2' data-answer='["53"]'/></li>
+<li>How many components does Kaiser's rule keep? <input class='webex-solveme nospaces' size='1' data-answer='["2"]'/></li>
+<li>Which pair has large weights on PC1 with the <em>same</em> sign?
+<select class='webex-select'><option value='blank'></option><option value=''>Fertility and Education</option><option value='answer'>Examination and Education</option><option value=''>Catholic and Examination</option></select></li>
+<li>Describe PC1 in a few words. Which province has the most extreme score?
+<input class='webex-solveme nospaces ignorecase' size='12' data-answer='["V. De Geneve","Geneve","Geneva"]'/></li>
+</ol>
+<div class="webex-solution">
+<button>
+Solution
+</button>
+<div class="sourceCode" id="cb251"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb251-1"><a href="components.html#cb251-1" tabindex="-1"></a>pca_swiss <span class="ot">&lt;-</span> <span class="fu">prcomp</span>(swiss, <span class="at">scale. =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb251-2"><a href="components.html#cb251-2" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">summary</span>(pca_swiss)<span class="sc">$</span>importance[<span class="dv">2</span>, ], <span class="dv">2</span>)</span>
+<span id="cb251-3"><a href="components.html#cb251-3" tabindex="-1"></a><span class="co">#&gt;  PC1  PC2  PC3  PC4  PC5  PC6 </span></span>
+<span id="cb251-4"><a href="components.html#cb251-4" tabindex="-1"></a><span class="co">#&gt; 0.53 0.20 0.14 0.07 0.03 0.02</span></span>
+<span id="cb251-5"><a href="components.html#cb251-5" tabindex="-1"></a><span class="fu">round</span>(pca_swiss<span class="sc">$</span>sdev<span class="sc">^</span><span class="dv">2</span>, <span class="dv">2</span>)</span>
+<span id="cb251-6"><a href="components.html#cb251-6" tabindex="-1"></a><span class="co">#&gt; [1] 3.20 1.19 0.85 0.44 0.20 0.12</span></span>
+<span id="cb251-7"><a href="components.html#cb251-7" tabindex="-1"></a><span class="fu">round</span>(pca_swiss<span class="sc">$</span>rotation[, <span class="dv">1</span>], <span class="dv">2</span>)</span>
+<span id="cb251-8"><a href="components.html#cb251-8" tabindex="-1"></a><span class="co">#&gt;        Fertility      Agriculture      Examination        Education </span></span>
+<span id="cb251-9"><a href="components.html#cb251-9" tabindex="-1"></a><span class="co">#&gt;            -0.46            -0.42             0.51             0.45 </span></span>
+<span id="cb251-10"><a href="components.html#cb251-10" tabindex="-1"></a><span class="co">#&gt;         Catholic Infant.Mortality </span></span>
+<span id="cb251-11"><a href="components.html#cb251-11" tabindex="-1"></a><span class="co">#&gt;            -0.35            -0.15</span></span>
+<span id="cb251-12"><a href="components.html#cb251-12" tabindex="-1"></a><span class="fu">sort</span>(<span class="fu">round</span>(pca_swiss<span class="sc">$</span>x[, <span class="dv">1</span>], <span class="dv">2</span>))[<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">46</span>, <span class="dv">47</span>)]</span>
+<span id="cb251-13"><a href="components.html#cb251-13" tabindex="-1"></a><span class="co">#&gt;       Sierre    La Vallee V. De Geneve </span></span>
+<span id="cb251-14"><a href="components.html#cb251-14" tabindex="-1"></a><span class="co">#&gt;        -2.98         3.39         5.60</span></span></code></pre></div>
+<p>PC1 keeps 53 per cent, and two eigenvalues (3.20 and 1.19) exceed 1. Examination (0.51) and
+Education (0.45) stand on one side, Fertility (<span class="math inline">\(-0.46\)</span>), Agriculture (<span class="math inline">\(-0.42\)</span>) and Catholic
+(<span class="math inline">\(-0.35\)</span>) on the other. PC1 runs from rural, Catholic provinces with many children to provinces
+with more schooling and less farming. The city of Geneva (V. De Geneve) is far out at 5.60; the
+next province follows at 3.39. If your signs are all turned round, the meaning is the same.</p>
+</div>
+</div>
+<div class="analysis-takeaway">
+<p>PCA turns the cloud of standardised columns until the first axis catches the most spread, the
+second the most of what is left, and so on. The recipe says what an axis is made of, the score where
+each observation lands, the eigenvalue how much the axis keeps. The resulting map is a shadow: right
+for an overview of the group, not for a verdict on one person. Section <a href="clusters.html#clusters">8.2</a> turns from
+columns to rows and asks which observations belong together.</p>
+</div>
+</div>
+<div id="pca-readings" class="section level3 unnumbered hasAnchor">
+<h3>Readings<a href="components.html#pca-readings" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<ul>
+<li>Starmer, J. (2018). <em>StatQuest: Principal Component Analysis (PCA), Step-by-Step</em> [Video]. YouTube. <a href="https://www.youtube.com/watch?v=FgakZw6K1QQ" class="uri">https://www.youtube.com/watch?v=FgakZw6K1QQ</a>. The same rotating line and the same "recipe" for a component, in 22 minutes; the best first contact with PCA there is.</li>
+<li>James, G., Witten, D., Hastie, T., &amp; Tibshirani, R. (2021). <em>An Introduction to Statistical Learning</em> (2nd ed.), Chapter 12. Springer. <code>USArrests</code> in more depth, with lab code; free at <a href="https://www.statlearning.com" class="uri">https://www.statlearning.com</a>.</li>
+<li>Jolliffe, I. T., &amp; Cadima, J. (2016). Principal component analysis: A review and recent developments. <em>Philosophical Transactions of the Royal Society A</em>, 374(2065), 20150202. <a href="https://doi.org/10.1098/rsta.2015.0202" class="uri">https://doi.org/10.1098/rsta.2015.0202</a>. A short survey, co-written by the author of the standard monograph.</li>
+<li>Jolliffe, I. T. (2002). <em>Principal Component Analysis</em> (2nd ed.). Springer. <a href="https://doi.org/10.1007/b98835" class="uri">https://doi.org/10.1007/b98835</a>. The reference work.</li>
+</ul>
+</div>
+</div>
+<div class="footnotes">
+<hr />
+<ol start="126">
+<li id="fn126"><p>Pearson, K. (1901). On lines and planes of closest fit to systems of points in space. <em>The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science</em>, 2(11), 559–572. <a href="https://doi.org/10.1080/14786440109462720" class="uri">https://doi.org/10.1080/14786440109462720</a>.<a href="components.html#fnref126" class="footnote-back">↩︎</a></p></li>
+<li id="fn127"><p>Hotelling, H. (1933). Analysis of a complex of statistical variables into principal components. <em>Journal of Educational Psychology</em>, 24(6), 417–441. <a href="https://doi.org/10.1037/h0071325" class="uri">https://doi.org/10.1037/h0071325</a>.<a href="components.html#fnref127" class="footnote-back">↩︎</a></p></li>
+<li id="fn128"><p>Filmer, D., &amp; Pritchett, L. H. (2001). Estimating wealth effects without expenditure data — or tears: An application to educational enrollments in states of India. <em>Demography</em>, 38(1), 115–132. <a href="https://doi.org/10.1353/dem.2001.0003" class="uri">https://doi.org/10.1353/dem.2001.0003</a>.<a href="components.html#fnref128" class="footnote-back">↩︎</a></p></li>
+<li id="fn129"><p>Rutstein, S. O., &amp; Johnson, K. (2004). <em>The DHS Wealth Index</em>. DHS Comparative Reports No. 6. Calverton, MD: ORC Macro.<a href="components.html#fnref129" class="footnote-back">↩︎</a></p></li>
+<li id="fn130"><p>Novembre, J., Johnson, T., Bryc, K., Kutalik, Z., Boyko, A. R., Auton, A., Indap, A., King, K. S., Bergmann, S., Nelson, M. R., Stephens, M., &amp; Bustamante, C. D. (2008). Genes mirror geography within Europe. <em>Nature</em>, 456(7218), 98–101. <a href="https://doi.org/10.1038/nature07331" class="uri">https://doi.org/10.1038/nature07331</a>.<a href="components.html#fnref130" class="footnote-back">↩︎</a></p></li>
+</ol>
 </div>
 <script>
 
