@@ -10,7 +10,7 @@
 
   <meta property="og:title" content="4.1 Missing Data | Becoming Fluent in Data" />
   <meta property="og:type" content="book" />
-  <meta property="og:image" content="https://becoming-fluent-in-data.com/images/Cover.png" />
+  <meta property="og:image" content="https://becoming-fluent-in-data.com/images/Cover-web.jpg" />
   <meta property="og:description" content="Learn data analysis from the ground up, with R: from reading a table to regression, latent variables and causal inference. Every method starts with an everyday picture and a small example worked out by hand." />
   <meta name="github-repo" content="MarcoKuehne/marcokuehne.github.io" />
 
@@ -18,7 +18,7 @@
   <meta name="twitter:title" content="4.1 Missing Data | Becoming Fluent in Data" />
   
   <meta name="twitter:description" content="Learn data analysis from the ground up, with R: from reading a table to regression, latent variables and causal inference. Every method starts with an everyday picture and a small example worked out by hand." />
-  <meta name="twitter:image" content="https://becoming-fluent-in-data.com/images/Cover.png" />
+  <meta name="twitter:image" content="https://becoming-fluent-in-data.com/images/Cover-web.jpg" />
 
 <meta name="author" content="Marco Kühne" />
 
@@ -437,7 +437,15 @@ div.csl-indent {
 <li class="chapter" data-level="6.2.8" data-path="linear-models.html"><a href="linear-models.html#transform-to-perform"><i class="fa fa-check"></i><b>6.2.8</b> Transform to Perform</a></li>
 </ul></li>
 <li class="chapter" data-level="6.3" data-path="decomposing-differences.html"><a href="decomposing-differences.html"><i class="fa fa-check"></i><b>6.3</b> Decomposing Differences</a></li>
-<li class="chapter" data-level="6.4" data-path="logistic-models.html"><a href="logistic-models.html"><i class="fa fa-check"></i><b>6.4</b> Logistic Models</a></li>
+<li class="chapter" data-level="6.4" data-path="logistic-models.html"><a href="logistic-models.html"><i class="fa fa-check"></i><b>6.4</b> Logistic Models</a>
+<ul>
+<li class="chapter" data-level="6.4.1" data-path="logistic-models.html"><a href="logistic-models.html#log-think-inside-the-box"><i class="fa fa-check"></i><b>6.4.1</b> Think Inside the Box</a></li>
+<li class="chapter" data-level="6.4.2" data-path="logistic-models.html"><a href="logistic-models.html#log-probability-to-odds"><i class="fa fa-check"></i><b>6.4.2</b> From Probability to Odds</a></li>
+<li class="chapter" data-level="6.4.3" data-path="logistic-models.html"><a href="logistic-models.html#log-odds-to-log-odds"><i class="fa fa-check"></i><b>6.4.3</b> From Odds to Log Odds</a></li>
+<li class="chapter" data-level="6.4.4" data-path="logistic-models.html"><a href="logistic-models.html#log-titanic"><i class="fa fa-check"></i><b>6.4.4</b> Titanic Survival</a></li>
+<li class="chapter" data-level="6.4.5" data-path="logistic-models.html"><a href="logistic-models.html#log-bigger-picture"><i class="fa fa-check"></i><b>6.4.5</b> The Bigger Picture</a></li>
+<li class="chapter" data-level="" data-path="logistic-models.html"><a href="logistic-models.html#log-readings"><i class="fa fa-check"></i>Readings</a></li>
+</ul></li>
 <li class="chapter" data-level="6.5" data-path="interactions.html"><a href="interactions.html"><i class="fa fa-check"></i><b>6.5</b> Interactions</a>
 <ul>
 <li class="chapter" data-level="6.5.1" data-path="interactions.html"><a href="interactions.html#motivation"><i class="fa fa-check"></i><b>6.5.1</b> Motivation</a></li>
@@ -752,6 +760,15 @@ Your Turn
 </div>
 <p>Twenty variables, each missing on exactly 5 % of cases, missing independently of one another. What share of rows is complete? Compute <span class="math inline">\(0.95^{20}\)</span> and give the result as a percentage, rounded to the nearest whole number: <input class='webex-solveme nospaces' data-tol='1' size='2' data-answer='["36"]'/> %</p>
 <p>Now the more useful question. If you found that only 36 % of your rows were complete, would the right response be to (a) run the model on those rows and note the reduced <span class="math inline">\(n\)</span>, or (b) find out <em>which</em> 64 % disappeared? <select class='webex-select'><option value='blank'></option><option value=''>(a)</option><option value='answer'>(b)</option><option value=''>Both are equally good</option></select></p>
+<div class="webex-solution">
+<button>
+Solutions
+</button>
+<ul>
+<li><strong>36 per cent:</strong> each variable is present in 95 per cent of the rows, so all twenty are present in <span class="math inline">\(0.95^{20} = 0.358\)</span> of them.</li>
+<li><strong>(b):</strong> a smaller <span class="math inline">\(n\)</span> only costs precision. If the lost 64 per cent differ from the others, the result is wrong, and a larger sample does not repair it.</li>
+</ul>
+</div>
 </div>
 </div>
 </div>
@@ -968,6 +985,15 @@ Your Turn
 </div>
 <p><code>v &lt;- c(3, NA, 1, 2)</code>. What does <code>length(sort(v))</code> return? <input class='webex-solveme nospaces' size='1' data-answer='["3"]'/></p>
 <p>And is this statement true or false: <em><code>na.rm = TRUE</code> gives the same answer as an analysis with no missing data.</em> <select class='webex-select'><option value='blank'></option><option value=''>TRUE</option><option value='answer'>FALSE</option></select></p>
+<div class="webex-solution">
+<button>
+Solutions
+</button>
+<ul>
+<li><strong>3:</strong> <code>sort()</code> silently drops the <code>NA</code>, and three values remain. This is why <code>length()</code> after <code>sort()</code> is a trap.</li>
+<li><strong>False:</strong> <code>na.rm = TRUE</code> calculates the mean of the values that are left. This equals the mean without gaps only if the gaps are unrelated to the values.</li>
+</ul>
+</div>
 </div>
 </div>
 </div>
@@ -1156,6 +1182,14 @@ Your Turn
 </h2>
 </div>
 <p>Given that June is nearly absent, is the complete-case mean of <code>Ozone</code> more likely to be too high or too low? Think about which months are over-represented among the survivors. <select class='webex-select'><option value='blank'></option><option value='answer'>too high</option><option value=''>too low</option><option value=''>unbiased</option></select></p>
+<div class="webex-solution">
+<button>
+Solutions
+</button>
+<ul>
+<li><strong>Too high:</strong> June is a month with low ozone, and it is almost absent. The hotter months, with more ozone, count for too much.</li>
+</ul>
+</div>
 </div>
 </div>
 <div id="md-remedies" class="section level3 hasAnchor" number="4.1.7">
@@ -1341,6 +1375,15 @@ Your Turn
 </div>
 <p>Set <code>M &lt;- 50</code> and rerun the loop. Does the pooled estimate change much? Does the standard error?</p>
 <p>Then remove <code>Wind</code> from the imputation model and rerun. What happens to <span class="math inline">\(B\)</span>, and why?</p>
+<div class="webex-solution">
+<button>
+Solutions
+</button>
+<ul>
+<li><strong><code>M &lt;- 50</code>:</strong> the estimate hardly moves (41.4 before, 41.3 after), and the standard error stays near 2.7. More imputations make the answer more stable, but they bring no new information.</li>
+<li><strong>Without <code>Wind</code>:</strong> the model predicts ozone less well, and its residual standard deviation rises from 21.4 to 22.9. The imputed values scatter more, the data sets disagree more, and <span class="math inline">\(B\)</span> grows (with 50 imputations from 0.45 to 0.52).</li>
+</ul>
+</div>
 </div>
 </div>
 <div id="md-remedy-mice" class="section level4 hasAnchor" number="4.1.7.7">
@@ -1476,7 +1519,7 @@ Elliott, 1999. In: <span class="citation">Byrne (<a href="references.html#ref-by
 <div class="footnotes">
 <hr />
 <ol start="72">
-<li id="fn72"><p>Wald, A., <em>A Method of Estimating Plane Vulnerability Based on Damage of Survivors</em>, Statistical Research Group, Columbia University, 1943; reprinted by the Center for Naval Analyses in 1980, <a href="https://www.cna.org/analyses/1980/a-method-of-estimating-plane-vulnerability" class="uri">https://www.cna.org/analyses/1980/a-method-of-estimating-plane-vulnerability</a>. The widely circulated diagram of a bomber covered in red dots is a modern illustration, not part of Wald's memoranda. See also <a href="https://en.wikipedia.org/wiki/Survivorship_bias" class="fancy-link"> <img src="https://upload.wikimedia.org/wikipedia/commons/9/97/Wikipedia-logo_thue.png" alt="Wikipedia icon" class="wikipedia-icon"> Survivorship bias</a>.<a href="missing-data.html#fnref72" class="footnote-back">↩︎</a></p></li>
+<li id="fn72"><p>Wald, A., <em>A Method of Estimating Plane Vulnerability Based on Damage of Survivors</em>, Statistical Research Group, Columbia University, 1943; reprinted by the Center for Naval Analyses in 1980, <a href="https://www.cna.org/analyses/1980/a-method-of-estimating-plane-vulnerability" class="uri">https://www.cna.org/analyses/1980/a-method-of-estimating-plane-vulnerability</a>. The widely circulated diagram of a bomber covered in red dots is a modern illustration, not part of Wald's memoranda. See also <a href="https://en.wikipedia.org/wiki/Survivorship_bias" class="fancy-link"> <img src="images/external/wikipedia-logo.png" alt="Wikipedia icon" class="wikipedia-icon"> Survivorship bias</a>.<a href="missing-data.html#fnref72" class="footnote-back">↩︎</a></p></li>
 <li id="fn73"><p>Approximately ten million ballots mailed, about 2.4 million returned; the <em>Digest</em> predicted Landon 57 % to Roosevelt 43 %, while Roosevelt took roughly 61 % of the popular vote. See <a href="https://en.wikipedia.org/wiki/Nationwide_opinion_polling_for_the_1936_United_States_presidential_election" class="uri">https://en.wikipedia.org/wiki/Nationwide_opinion_polling_for_the_1936_United_States_presidential_election</a>.<a href="missing-data.html#fnref73" class="footnote-back">↩︎</a></p></li>
 <li id="fn74"><p>SOEPcompanion, <em>Missing Conventions</em>: <a href="http://companion.soep.de/Data%20Structure%20of%20SOEPcore/Missing%20Conventions.html" class="uri">http://companion.soep.de/Data%20Structure%20of%20SOEPcore/Missing%20Conventions.html</a>.<a href="missing-data.html#fnref74" class="footnote-back">↩︎</a></p></li>
 <li id="fn75"><p>Rubin, D. B., <em>Inference and Missing Data</em>, <em>Biometrika</em> 63(3), 1976, 581--592. The standard modern reference is Little, R. J. A., and Rubin, D. B., <em>Statistical Analysis with Missing Data</em>, 3rd edition, Wiley, 2019.<a href="missing-data.html#fnref75" class="footnote-back">↩︎</a></p></li>

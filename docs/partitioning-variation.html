@@ -10,7 +10,7 @@
 
   <meta property="og:title" content="5.3 Partitioning Variation | Becoming Fluent in Data" />
   <meta property="og:type" content="book" />
-  <meta property="og:image" content="https://becoming-fluent-in-data.com/images/Cover.png" />
+  <meta property="og:image" content="https://becoming-fluent-in-data.com/images/Cover-web.jpg" />
   <meta property="og:description" content="Learn data analysis from the ground up, with R: from reading a table to regression, latent variables and causal inference. Every method starts with an everyday picture and a small example worked out by hand." />
   <meta name="github-repo" content="MarcoKuehne/marcokuehne.github.io" />
 
@@ -18,7 +18,7 @@
   <meta name="twitter:title" content="5.3 Partitioning Variation | Becoming Fluent in Data" />
   
   <meta name="twitter:description" content="Learn data analysis from the ground up, with R: from reading a table to regression, latent variables and causal inference. Every method starts with an everyday picture and a small example worked out by hand." />
-  <meta name="twitter:image" content="https://becoming-fluent-in-data.com/images/Cover.png" />
+  <meta name="twitter:image" content="https://becoming-fluent-in-data.com/images/Cover-web.jpg" />
 
 <meta name="author" content="Marco Kühne" />
 
@@ -437,7 +437,15 @@ div.csl-indent {
 <li class="chapter" data-level="6.2.8" data-path="linear-models.html"><a href="linear-models.html#transform-to-perform"><i class="fa fa-check"></i><b>6.2.8</b> Transform to Perform</a></li>
 </ul></li>
 <li class="chapter" data-level="6.3" data-path="decomposing-differences.html"><a href="decomposing-differences.html"><i class="fa fa-check"></i><b>6.3</b> Decomposing Differences</a></li>
-<li class="chapter" data-level="6.4" data-path="logistic-models.html"><a href="logistic-models.html"><i class="fa fa-check"></i><b>6.4</b> Logistic Models</a></li>
+<li class="chapter" data-level="6.4" data-path="logistic-models.html"><a href="logistic-models.html"><i class="fa fa-check"></i><b>6.4</b> Logistic Models</a>
+<ul>
+<li class="chapter" data-level="6.4.1" data-path="logistic-models.html"><a href="logistic-models.html#log-think-inside-the-box"><i class="fa fa-check"></i><b>6.4.1</b> Think Inside the Box</a></li>
+<li class="chapter" data-level="6.4.2" data-path="logistic-models.html"><a href="logistic-models.html#log-probability-to-odds"><i class="fa fa-check"></i><b>6.4.2</b> From Probability to Odds</a></li>
+<li class="chapter" data-level="6.4.3" data-path="logistic-models.html"><a href="logistic-models.html#log-odds-to-log-odds"><i class="fa fa-check"></i><b>6.4.3</b> From Odds to Log Odds</a></li>
+<li class="chapter" data-level="6.4.4" data-path="logistic-models.html"><a href="logistic-models.html#log-titanic"><i class="fa fa-check"></i><b>6.4.4</b> Titanic Survival</a></li>
+<li class="chapter" data-level="6.4.5" data-path="logistic-models.html"><a href="logistic-models.html#log-bigger-picture"><i class="fa fa-check"></i><b>6.4.5</b> The Bigger Picture</a></li>
+<li class="chapter" data-level="" data-path="logistic-models.html"><a href="logistic-models.html#log-readings"><i class="fa fa-check"></i>Readings</a></li>
+</ul></li>
 <li class="chapter" data-level="6.5" data-path="interactions.html"><a href="interactions.html"><i class="fa fa-check"></i><b>6.5</b> Interactions</a>
 <ul>
 <li class="chapter" data-level="6.5.1" data-path="interactions.html"><a href="interactions.html#motivation"><i class="fa fa-check"></i><b>6.5.1</b> Motivation</a></li>
@@ -834,6 +842,15 @@ Your Turn
 <p>The same 87 breeds carry the kennel-club <code>Group</code> label from the stories chapter. An ANOVA of data score on the seven groups gives F = 5.4, p = 0.0001, <span class="math inline">\(\eta^2 = 0.29\)</span>: sporting breeds score highest (2.98), working breeds lowest (2.06).</p>
 <p>How many pairwise comparisons does Tukey's procedure control for here? <input class='webex-solveme nospaces' size='2' data-answer='["21"]'/></p>
 <p>And our course data: R background across the seven terms gives F = 2.8, p = 0.012. Before interpreting it, what is awkward about treating <code>Term</code> as seven unordered categories? <select class='webex-select'><option value='blank'></option><option value=''>Nothing, terms are categories</option><option value='answer'>Terms are ordered in time, and ANOVA ignores that order — a trend test would use the data better</option><option value=''>Seven groups is too many for ANOVA</option></select></p>
+<div class="webex-solution">
+<button>
+Solutions
+</button>
+<ul>
+<li><strong>21:</strong> seven groups form <span class="math inline">\(7 \cdot 6 / 2 = 21\)</span> pairs.</li>
+<li><strong>Order:</strong> ANOVA would give the same <span class="math inline">\(F\)</span> if we shuffled the terms. A trend test uses the information that one term follows the other.</li>
+</ul>
+</div>
 </div>
 </div>
 <div id="pv-regression" class="section level3 hasAnchor" number="5.3.5">
@@ -899,6 +916,15 @@ Your Turn
 <p>Master students in our course report 1.95 more semesters of total study than Bachelor students (t = 4.8) — and the previous section's Your Turn established the boring reason: a Master student has, by definition, already finished a degree.</p>
 <p>Age might play the same "ruler behind the categories" role that height played for the dogs: Masters are 2.3 years older. Run the ANCOVA in your head first — if the semester gap were <em>entirely</em> an age effect, what should happen to the <code>Academic.level</code> coefficient once <code>Age</code> is controlled?</p>
 <p>Now the actual result: <code>lm(Total.Semesters ~ Academic.level + Age)</code> leaves the Master gap at 1.89 semesters (t = 4.1) while age contributes nothing (t = 0.4). So, unlike the dogs, this category difference is <select class='webex-select'><option value='blank'></option><option value=''>an artefact of age</option><option value='answer'>real and not carried by age — the degree structure itself adds the semesters</option><option value=''>impossible to interpret</option></select></p>
+<div class="webex-solution">
+<button>
+Solutions
+</button>
+<ul>
+<li><strong>If it were all age,</strong> the coefficient of <code>Academic.level</code> would shrink to about zero.</li>
+<li><strong>It hardly moves,</strong> from 1.95 to 1.89 semesters. Among students of the same age, Master students still have more semesters behind them.</li>
+</ul>
+</div>
 </div>
 </div>
 <div id="pv-beyond" class="section level3 hasAnchor" number="5.3.7">

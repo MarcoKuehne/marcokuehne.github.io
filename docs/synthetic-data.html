@@ -10,7 +10,7 @@
 
   <meta property="og:title" content="4.2 Synthetic Data | Becoming Fluent in Data" />
   <meta property="og:type" content="book" />
-  <meta property="og:image" content="https://becoming-fluent-in-data.com/images/Cover.png" />
+  <meta property="og:image" content="https://becoming-fluent-in-data.com/images/Cover-web.jpg" />
   <meta property="og:description" content="Learn data analysis from the ground up, with R: from reading a table to regression, latent variables and causal inference. Every method starts with an everyday picture and a small example worked out by hand." />
   <meta name="github-repo" content="MarcoKuehne/marcokuehne.github.io" />
 
@@ -18,7 +18,7 @@
   <meta name="twitter:title" content="4.2 Synthetic Data | Becoming Fluent in Data" />
   
   <meta name="twitter:description" content="Learn data analysis from the ground up, with R: from reading a table to regression, latent variables and causal inference. Every method starts with an everyday picture and a small example worked out by hand." />
-  <meta name="twitter:image" content="https://becoming-fluent-in-data.com/images/Cover.png" />
+  <meta name="twitter:image" content="https://becoming-fluent-in-data.com/images/Cover-web.jpg" />
 
 <meta name="author" content="Marco Kühne" />
 
@@ -437,7 +437,15 @@ div.csl-indent {
 <li class="chapter" data-level="6.2.8" data-path="linear-models.html"><a href="linear-models.html#transform-to-perform"><i class="fa fa-check"></i><b>6.2.8</b> Transform to Perform</a></li>
 </ul></li>
 <li class="chapter" data-level="6.3" data-path="decomposing-differences.html"><a href="decomposing-differences.html"><i class="fa fa-check"></i><b>6.3</b> Decomposing Differences</a></li>
-<li class="chapter" data-level="6.4" data-path="logistic-models.html"><a href="logistic-models.html"><i class="fa fa-check"></i><b>6.4</b> Logistic Models</a></li>
+<li class="chapter" data-level="6.4" data-path="logistic-models.html"><a href="logistic-models.html"><i class="fa fa-check"></i><b>6.4</b> Logistic Models</a>
+<ul>
+<li class="chapter" data-level="6.4.1" data-path="logistic-models.html"><a href="logistic-models.html#log-think-inside-the-box"><i class="fa fa-check"></i><b>6.4.1</b> Think Inside the Box</a></li>
+<li class="chapter" data-level="6.4.2" data-path="logistic-models.html"><a href="logistic-models.html#log-probability-to-odds"><i class="fa fa-check"></i><b>6.4.2</b> From Probability to Odds</a></li>
+<li class="chapter" data-level="6.4.3" data-path="logistic-models.html"><a href="logistic-models.html#log-odds-to-log-odds"><i class="fa fa-check"></i><b>6.4.3</b> From Odds to Log Odds</a></li>
+<li class="chapter" data-level="6.4.4" data-path="logistic-models.html"><a href="logistic-models.html#log-titanic"><i class="fa fa-check"></i><b>6.4.4</b> Titanic Survival</a></li>
+<li class="chapter" data-level="6.4.5" data-path="logistic-models.html"><a href="logistic-models.html#log-bigger-picture"><i class="fa fa-check"></i><b>6.4.5</b> The Bigger Picture</a></li>
+<li class="chapter" data-level="" data-path="logistic-models.html"><a href="logistic-models.html#log-readings"><i class="fa fa-check"></i>Readings</a></li>
+</ul></li>
 <li class="chapter" data-level="6.5" data-path="interactions.html"><a href="interactions.html"><i class="fa fa-check"></i><b>6.5</b> Interactions</a>
 <ul>
 <li class="chapter" data-level="6.5.1" data-path="interactions.html"><a href="interactions.html#motivation"><i class="fa fa-check"></i><b>6.5.1</b> Motivation</a></li>
@@ -782,10 +790,12 @@ Definition
 <span id="cb162-2"><a href="synthetic-data.html#cb162-2" tabindex="-1"></a></span>
 <span id="cb162-3"><a href="synthetic-data.html#cb162-3" tabindex="-1"></a><span class="fu">table</span>(course<span class="sc">$</span>Term)</span>
 <span id="cb162-4"><a href="synthetic-data.html#cb162-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb162-5"><a href="synthetic-data.html#cb162-5" tabindex="-1"></a><span class="co">#&gt;      SS 2020      SS 2021      SS 2022      SS 2023 WS 2020 2021 WS 2022 2023 WS 2023 2024 </span></span>
-<span id="cb162-6"><a href="synthetic-data.html#cb162-6" tabindex="-1"></a><span class="co">#&gt;           25           30           57           44           32           18           28</span></span>
-<span id="cb162-7"><a href="synthetic-data.html#cb162-7" tabindex="-1"></a><span class="fu">range</span>(course<span class="sc">$</span>Age)</span>
-<span id="cb162-8"><a href="synthetic-data.html#cb162-8" tabindex="-1"></a><span class="co">#&gt; [1]  18 278</span></span></code></pre></div>
+<span id="cb162-5"><a href="synthetic-data.html#cb162-5" tabindex="-1"></a><span class="co">#&gt;      SS 2020      SS 2021      SS 2022      SS 2023 WS 2020 2021 WS 2022 2023 </span></span>
+<span id="cb162-6"><a href="synthetic-data.html#cb162-6" tabindex="-1"></a><span class="co">#&gt;           25           30           57           44           32           18 </span></span>
+<span id="cb162-7"><a href="synthetic-data.html#cb162-7" tabindex="-1"></a><span class="co">#&gt; WS 2023 2024 </span></span>
+<span id="cb162-8"><a href="synthetic-data.html#cb162-8" tabindex="-1"></a><span class="co">#&gt;           28</span></span>
+<span id="cb162-9"><a href="synthetic-data.html#cb162-9" tabindex="-1"></a><span class="fu">range</span>(course<span class="sc">$</span>Age)</span>
+<span id="cb162-10"><a href="synthetic-data.html#cb162-10" tabindex="-1"></a><span class="co">#&gt; [1]  18 278</span></span></code></pre></div>
 <p>That upper bound is not a student. It is a typing error, and it is worth pausing on, because a synthesis model has no way of knowing that.</p>
 <p>Fitted to this file as it stands, the model would treat 278 as a legitimate observation, inflate the residual variance enormously, and scatter impossible ages through the synthetic file. Silently dropping it is not obviously better: the analyst downstream never learns that the original data contained an error.</p>
 <div class="analysis-note">
@@ -926,6 +936,16 @@ Your Turn
 <p>Would that interaction appear in the synthetic data? <select class='webex-select'><option value='blank'></option><option value=''>Yes, it is in the data</option><option value='answer'>No, the model never encoded it</option><option value=''>Only with more observations</option></select></p>
 <p>Now add <code>Age:Academic.level</code> to <code>f_sem</code>, regenerate, and check whether the interaction reappears.</p>
 <p>Then try to recover the lost tail. Replace the normal residual in step 4 with a draw from the <em>observed</em> age residuals (<code>sample(residuals(f_age), n, replace = TRUE)</code>). Does the 42-year-old come back? What have you given up in exchange?</p>
+<div class="webex-solution">
+<button>
+Solutions
+</button>
+<ul>
+<li><strong>No:</strong> step 5 contains one slope for age. Whatever the model does not contain cannot be in the data it generates.</li>
+<li><strong>With <code>Age:Academic.level</code></strong> the interaction returns, because now the model knows about it.</li>
+<li><strong>The lost tail:</strong> usually it does come back. The residuals of the two 42-year-olds are now in the bowl, and in about five of six synthetic files somebody of 40 or older is drawn. The price is privacy: you reuse real residuals of real people, and it was the rare ones who could be recognised.</li>
+</ul>
+</div>
 </div>
 </div>
 <div id="syn-synthpop" class="section level4 hasAnchor" number="4.2.3.2">

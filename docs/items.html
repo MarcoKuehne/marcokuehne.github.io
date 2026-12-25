@@ -10,7 +10,7 @@
 
   <meta property="og:title" content="8.7 Items and Persons | Becoming Fluent in Data" />
   <meta property="og:type" content="book" />
-  <meta property="og:image" content="https://becoming-fluent-in-data.com/images/Cover.png" />
+  <meta property="og:image" content="https://becoming-fluent-in-data.com/images/Cover-web.jpg" />
   <meta property="og:description" content="Learn data analysis from the ground up, with R: from reading a table to regression, latent variables and causal inference. Every method starts with an everyday picture and a small example worked out by hand." />
   <meta name="github-repo" content="MarcoKuehne/marcokuehne.github.io" />
 
@@ -18,7 +18,7 @@
   <meta name="twitter:title" content="8.7 Items and Persons | Becoming Fluent in Data" />
   
   <meta name="twitter:description" content="Learn data analysis from the ground up, with R: from reading a table to regression, latent variables and causal inference. Every method starts with an everyday picture and a small example worked out by hand." />
-  <meta name="twitter:image" content="https://becoming-fluent-in-data.com/images/Cover.png" />
+  <meta name="twitter:image" content="https://becoming-fluent-in-data.com/images/Cover-web.jpg" />
 
 <meta name="author" content="Marco Kühne" />
 
@@ -437,7 +437,15 @@ div.csl-indent {
 <li class="chapter" data-level="6.2.8" data-path="linear-models.html"><a href="linear-models.html#transform-to-perform"><i class="fa fa-check"></i><b>6.2.8</b> Transform to Perform</a></li>
 </ul></li>
 <li class="chapter" data-level="6.3" data-path="decomposing-differences.html"><a href="decomposing-differences.html"><i class="fa fa-check"></i><b>6.3</b> Decomposing Differences</a></li>
-<li class="chapter" data-level="6.4" data-path="logistic-models.html"><a href="logistic-models.html"><i class="fa fa-check"></i><b>6.4</b> Logistic Models</a></li>
+<li class="chapter" data-level="6.4" data-path="logistic-models.html"><a href="logistic-models.html"><i class="fa fa-check"></i><b>6.4</b> Logistic Models</a>
+<ul>
+<li class="chapter" data-level="6.4.1" data-path="logistic-models.html"><a href="logistic-models.html#log-think-inside-the-box"><i class="fa fa-check"></i><b>6.4.1</b> Think Inside the Box</a></li>
+<li class="chapter" data-level="6.4.2" data-path="logistic-models.html"><a href="logistic-models.html#log-probability-to-odds"><i class="fa fa-check"></i><b>6.4.2</b> From Probability to Odds</a></li>
+<li class="chapter" data-level="6.4.3" data-path="logistic-models.html"><a href="logistic-models.html#log-odds-to-log-odds"><i class="fa fa-check"></i><b>6.4.3</b> From Odds to Log Odds</a></li>
+<li class="chapter" data-level="6.4.4" data-path="logistic-models.html"><a href="logistic-models.html#log-titanic"><i class="fa fa-check"></i><b>6.4.4</b> Titanic Survival</a></li>
+<li class="chapter" data-level="6.4.5" data-path="logistic-models.html"><a href="logistic-models.html#log-bigger-picture"><i class="fa fa-check"></i><b>6.4.5</b> The Bigger Picture</a></li>
+<li class="chapter" data-level="" data-path="logistic-models.html"><a href="logistic-models.html#log-readings"><i class="fa fa-check"></i>Readings</a></li>
+</ul></li>
 <li class="chapter" data-level="6.5" data-path="interactions.html"><a href="interactions.html"><i class="fa fa-check"></i><b>6.5</b> Interactions</a>
 <ul>
 <li class="chapter" data-level="6.5.1" data-path="interactions.html"><a href="interactions.html#motivation"><i class="fa fa-check"></i><b>6.5.1</b> Motivation</a></li>
@@ -1035,6 +1043,15 @@ Why?
 .20 is possible; going from .60 to 1.20 is not. Logits are additive in the
 <em>odds</em>, not in the probability.</p>
 </div>
+<div class="webex-solution">
+<button>
+Solutions
+</button>
+<ul>
+<li><strong>0.50:</strong> the logit is ability minus difficulty, here 0, and logit 0 is a probability of one half.</li>
+<li><strong>.73:</strong> now the logit is 1. The odds are <span class="math inline">\(e^1 = 2.72\)</span>, and <span class="math inline">\(2.72 / 3.72 = 0.73\)</span>.</li>
+</ul>
+</div>
 </div>
 </div>
 </div>
@@ -1151,17 +1168,17 @@ each task sits on the logit scale.</p>
 </table>
 <p>Three lines of R turn that column into a class. There is no library call and no
 model fitting here — this is the Rasch formula, run forwards.</p>
-<div class="sourceCode" id="cb258"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb258-1"><a href="items.html#cb258-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
-<span id="cb258-2"><a href="items.html#cb258-2" tabindex="-1"></a></span>
-<span id="cb258-3"><a href="items.html#cb258-3" tabindex="-1"></a>difficulty <span class="ot">&lt;-</span> <span class="fu">setNames</span>(task_sheet<span class="sc">$</span>difficulty, task_sheet<span class="sc">$</span>task)</span>
-<span id="cb258-4"><a href="items.html#cb258-4" tabindex="-1"></a></span>
-<span id="cb258-5"><a href="items.html#cb258-5" tabindex="-1"></a><span class="co"># Twenty-four children, competence drawn from a normal distribution.</span></span>
-<span id="cb258-6"><a href="items.html#cb258-6" tabindex="-1"></a>competence <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">24</span>, <span class="at">mean =</span> <span class="fl">0.3</span>, <span class="at">sd =</span> <span class="fl">1.1</span>)</span>
-<span id="cb258-7"><a href="items.html#cb258-7" tabindex="-1"></a></span>
-<span id="cb258-8"><a href="items.html#cb258-8" tabindex="-1"></a><span class="co"># The Rasch model itself: one subtraction and one coin flip per cell.</span></span>
-<span id="cb258-9"><a href="items.html#cb258-9" tabindex="-1"></a>prob      <span class="ot">&lt;-</span> <span class="fu">plogis</span>(<span class="fu">outer</span>(competence, difficulty, <span class="st">&quot;-&quot;</span>))</span>
-<span id="cb258-10"><a href="items.html#cb258-10" tabindex="-1"></a>responses <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rbinom</span>(<span class="fu">length</span>(prob), <span class="at">size =</span> <span class="dv">1</span>, <span class="at">prob =</span> prob), <span class="at">nrow =</span> <span class="dv">24</span>,</span>
-<span id="cb258-11"><a href="items.html#cb258-11" tabindex="-1"></a>                    <span class="at">dimnames =</span> <span class="fu">list</span>(<span class="fu">sprintf</span>(<span class="st">&quot;P%02d&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">24</span>), <span class="fu">names</span>(difficulty)))</span></code></pre></div>
+<div class="sourceCode" id="cb279"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb279-1"><a href="items.html#cb279-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb279-2"><a href="items.html#cb279-2" tabindex="-1"></a></span>
+<span id="cb279-3"><a href="items.html#cb279-3" tabindex="-1"></a>difficulty <span class="ot">&lt;-</span> <span class="fu">setNames</span>(task_sheet<span class="sc">$</span>difficulty, task_sheet<span class="sc">$</span>task)</span>
+<span id="cb279-4"><a href="items.html#cb279-4" tabindex="-1"></a></span>
+<span id="cb279-5"><a href="items.html#cb279-5" tabindex="-1"></a><span class="co"># Twenty-four children, competence drawn from a normal distribution.</span></span>
+<span id="cb279-6"><a href="items.html#cb279-6" tabindex="-1"></a>competence <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">24</span>, <span class="at">mean =</span> <span class="fl">0.3</span>, <span class="at">sd =</span> <span class="fl">1.1</span>)</span>
+<span id="cb279-7"><a href="items.html#cb279-7" tabindex="-1"></a></span>
+<span id="cb279-8"><a href="items.html#cb279-8" tabindex="-1"></a><span class="co"># The Rasch model itself: one subtraction and one coin flip per cell.</span></span>
+<span id="cb279-9"><a href="items.html#cb279-9" tabindex="-1"></a>prob      <span class="ot">&lt;-</span> <span class="fu">plogis</span>(<span class="fu">outer</span>(competence, difficulty, <span class="st">&quot;-&quot;</span>))</span>
+<span id="cb279-10"><a href="items.html#cb279-10" tabindex="-1"></a>responses <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rbinom</span>(<span class="fu">length</span>(prob), <span class="at">size =</span> <span class="dv">1</span>, <span class="at">prob =</span> prob), <span class="at">nrow =</span> <span class="dv">24</span>,</span>
+<span id="cb279-11"><a href="items.html#cb279-11" tabindex="-1"></a>                    <span class="at">dimnames =</span> <span class="fu">list</span>(<span class="fu">sprintf</span>(<span class="st">&quot;P%02d&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">24</span>), <span class="fu">names</span>(difficulty)))</span></code></pre></div>
 <p>And this is the result: every child, every task. It is the only data the rest of
 this section uses — 336 zeros and ones.</p>
 <table>
@@ -1676,18 +1693,18 @@ Figure 8.18: Three of the fourteen tasks, drawn as item characteristic curves. A
 <h3><span class="header-section-number">8.7.3</span> Estimating the Model<a href="items.html#irt-r-example" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>Three steps: estimate the item difficulties from the matrix, read them, and put
 children and tasks on one picture.</p>
-<p>The package is <strong>eRm</strong>.<a href="#fn143" class="footnote-ref" id="fnref143"><sup>143</sup></a> It estimates the Rasch model by <em>conditional</em>
+<p>The package is <strong>eRm</strong>.<a href="#fn144" class="footnote-ref" id="fnref144"><sup>144</sup></a> It estimates the Rasch model by <em>conditional</em>
 maximum likelihood, the estimator that uses the sufficiency of the raw score.</p>
 <div id="irt-step-estimate" class="section level4 unnumbered hasAnchor">
 <h4>Step 1: estimate the model<a href="items.html#irt-step-estimate" class="anchor-section" aria-label="Anchor link to header"></a></h4>
-<div class="sourceCode" id="cb259"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb259-1"><a href="items.html#cb259-1" tabindex="-1"></a>rasch_fit <span class="ot">&lt;-</span> <span class="fu">RM</span>(responses)</span>
-<span id="cb259-2"><a href="items.html#cb259-2" tabindex="-1"></a></span>
-<span id="cb259-3"><a href="items.html#cb259-3" tabindex="-1"></a><span class="co"># eRm reports item EASINESS; difficulty is its negative.</span></span>
-<span id="cb259-4"><a href="items.html#cb259-4" tabindex="-1"></a>item_difficulty <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fu">coef</span>(rasch_fit)</span>
-<span id="cb259-5"><a href="items.html#cb259-5" tabindex="-1"></a><span class="fu">names</span>(item_difficulty) <span class="ot">&lt;-</span> <span class="fu">sub</span>(<span class="st">&quot;beta &quot;</span>, <span class="st">&quot;&quot;</span>, <span class="fu">names</span>(<span class="fu">coef</span>(rasch_fit)))</span>
-<span id="cb259-6"><a href="items.html#cb259-6" tabindex="-1"></a></span>
-<span id="cb259-7"><a href="items.html#cb259-7" tabindex="-1"></a><span class="co"># The scale has no natural origin, so centre it on the average task.</span></span>
-<span id="cb259-8"><a href="items.html#cb259-8" tabindex="-1"></a>item_difficulty <span class="ot">&lt;-</span> item_difficulty <span class="sc">-</span> <span class="fu">mean</span>(item_difficulty)</span></code></pre></div>
+<div class="sourceCode" id="cb280"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb280-1"><a href="items.html#cb280-1" tabindex="-1"></a>rasch_fit <span class="ot">&lt;-</span> <span class="fu">RM</span>(responses)</span>
+<span id="cb280-2"><a href="items.html#cb280-2" tabindex="-1"></a></span>
+<span id="cb280-3"><a href="items.html#cb280-3" tabindex="-1"></a><span class="co"># eRm reports item EASINESS; difficulty is its negative.</span></span>
+<span id="cb280-4"><a href="items.html#cb280-4" tabindex="-1"></a>item_difficulty <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fu">coef</span>(rasch_fit)</span>
+<span id="cb280-5"><a href="items.html#cb280-5" tabindex="-1"></a><span class="fu">names</span>(item_difficulty) <span class="ot">&lt;-</span> <span class="fu">sub</span>(<span class="st">&quot;beta &quot;</span>, <span class="st">&quot;&quot;</span>, <span class="fu">names</span>(<span class="fu">coef</span>(rasch_fit)))</span>
+<span id="cb280-6"><a href="items.html#cb280-6" tabindex="-1"></a></span>
+<span id="cb280-7"><a href="items.html#cb280-7" tabindex="-1"></a><span class="co"># The scale has no natural origin, so centre it on the average task.</span></span>
+<span id="cb280-8"><a href="items.html#cb280-8" tabindex="-1"></a>item_difficulty <span class="ot">&lt;-</span> item_difficulty <span class="sc">-</span> <span class="fu">mean</span>(item_difficulty)</span></code></pre></div>
 <div class="analysis-warning">
 <p>The sign trap. <code>eRm</code> returns <strong>easiness</strong> parameters, <code>TAM</code> and <code>mirt</code> return
 <strong>difficulty</strong>. A whole analysis can silently come out upside down if the
@@ -1697,18 +1714,18 @@ must end up with the <em>lowest</em> number.</p>
 </div>
 <div id="irt-step-items" class="section level4 unnumbered hasAnchor">
 <h4>Step 2: read the item table<a href="items.html#irt-step-items" class="anchor-section" aria-label="Anchor link to header"></a></h4>
-<div class="sourceCode" id="cb260"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb260-1"><a href="items.html#cb260-1" tabindex="-1"></a>item_table <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb260-2"><a href="items.html#cb260-2" tabindex="-1"></a>  <span class="at">solved     =</span> <span class="fu">colMeans</span>(responses),</span>
-<span id="cb260-3"><a href="items.html#cb260-3" tabindex="-1"></a>  <span class="at">truth      =</span> difficulty <span class="sc">-</span> <span class="fu">mean</span>(difficulty),</span>
-<span id="cb260-4"><a href="items.html#cb260-4" tabindex="-1"></a>  <span class="at">estimate   =</span> item_difficulty,</span>
-<span id="cb260-5"><a href="items.html#cb260-5" tabindex="-1"></a>  <span class="at">std_error  =</span> rasch_fit<span class="sc">$</span>se.beta</span>
-<span id="cb260-6"><a href="items.html#cb260-6" tabindex="-1"></a>)</span>
-<span id="cb260-7"><a href="items.html#cb260-7" tabindex="-1"></a></span>
-<span id="cb260-8"><a href="items.html#cb260-8" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb260-9"><a href="items.html#cb260-9" tabindex="-1"></a>  item_table[<span class="fu">order</span>(item_table<span class="sc">$</span>estimate), ],</span>
-<span id="cb260-10"><a href="items.html#cb260-10" tabindex="-1"></a>  <span class="at">digits  =</span> <span class="dv">2</span>,</span>
-<span id="cb260-11"><a href="items.html#cb260-11" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;Fourteen tasks in one class of twenty-four. &#39;truth&#39; is the value the data were generated from; &#39;estimate&#39; is what the model recovered. They correlate at .89 and are individually wrong by up to 1.1 logits, and the standard errors say so.&quot;</span></span>
-<span id="cb260-12"><a href="items.html#cb260-12" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb281"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb281-1"><a href="items.html#cb281-1" tabindex="-1"></a>item_table <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb281-2"><a href="items.html#cb281-2" tabindex="-1"></a>  <span class="at">solved     =</span> <span class="fu">colMeans</span>(responses),</span>
+<span id="cb281-3"><a href="items.html#cb281-3" tabindex="-1"></a>  <span class="at">truth      =</span> difficulty <span class="sc">-</span> <span class="fu">mean</span>(difficulty),</span>
+<span id="cb281-4"><a href="items.html#cb281-4" tabindex="-1"></a>  <span class="at">estimate   =</span> item_difficulty,</span>
+<span id="cb281-5"><a href="items.html#cb281-5" tabindex="-1"></a>  <span class="at">std_error  =</span> rasch_fit<span class="sc">$</span>se.beta</span>
+<span id="cb281-6"><a href="items.html#cb281-6" tabindex="-1"></a>)</span>
+<span id="cb281-7"><a href="items.html#cb281-7" tabindex="-1"></a></span>
+<span id="cb281-8"><a href="items.html#cb281-8" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb281-9"><a href="items.html#cb281-9" tabindex="-1"></a>  item_table[<span class="fu">order</span>(item_table<span class="sc">$</span>estimate), ],</span>
+<span id="cb281-10"><a href="items.html#cb281-10" tabindex="-1"></a>  <span class="at">digits  =</span> <span class="dv">2</span>,</span>
+<span id="cb281-11"><a href="items.html#cb281-11" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;Fourteen tasks in one class of twenty-four. &#39;truth&#39; is the value the data were generated from; &#39;estimate&#39; is what the model recovered. They correlate at .89 and are individually wrong by up to 1.1 logits, and the standard errors say so.&quot;</span></span>
+<span id="cb281-12"><a href="items.html#cb281-12" tabindex="-1"></a>)</span></code></pre></div>
 <table>
 <caption><span id="tab:irt-item-table">Table 8.8: </span>Fourteen tasks in one class of twenty-four. 'truth' is the value the data were generated from; 'estimate' is what the model recovered. They correlate at .89 and are individually wrong by up to 1.1 logits, and the standard errors say so.</caption>
 <thead>
@@ -1838,18 +1855,18 @@ model, the items or the children. There are simply twenty-four of them.</p>
 <p>The first thing anyone wants after a fit is a sense of what counts as a big number,
 and logits give no help until you have one. The answer follows from the ladder of
 Section <a href="items.html#irt-person-item-scale">8.7.1</a> and it is worth pinning down once.</p>
-<div class="sourceCode" id="cb261"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb261-1"><a href="items.html#cb261-1" tabindex="-1"></a>distance <span class="ot">&lt;-</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">4</span></span>
-<span id="cb261-2"><a href="items.html#cb261-2" tabindex="-1"></a></span>
-<span id="cb261-3"><a href="items.html#cb261-3" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb261-4"><a href="items.html#cb261-4" tabindex="-1"></a>  <span class="fu">data.frame</span>(</span>
-<span id="cb261-5"><a href="items.html#cb261-5" tabindex="-1"></a>    <span class="st">`</span><span class="at">theta - b</span><span class="st">`</span>               <span class="ot">=</span> distance,</span>
-<span id="cb261-6"><a href="items.html#cb261-6" tabindex="-1"></a>    <span class="st">`</span><span class="at">P(correct)</span><span class="st">`</span>              <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">plogis</span>(distance), <span class="dv">3</span>),</span>
-<span id="cb261-7"><a href="items.html#cb261-7" tabindex="-1"></a>    <span class="st">`</span><span class="at">information p(1-p)</span><span class="st">`</span>      <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">plogis</span>(distance) <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">plogis</span>(distance)), <span class="dv">3</span>),</span>
-<span id="cb261-8"><a href="items.html#cb261-8" tabindex="-1"></a>    <span class="st">`</span><span class="at">share of the maximum</span><span class="st">`</span>    <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">plogis</span>(distance) <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">plogis</span>(distance)) <span class="sc">/</span> <span class="fl">0.25</span>, <span class="dv">2</span>),</span>
-<span id="cb261-9"><a href="items.html#cb261-9" tabindex="-1"></a>    <span class="at">check.names =</span> <span class="cn">FALSE</span></span>
-<span id="cb261-10"><a href="items.html#cb261-10" tabindex="-1"></a>  ),</span>
-<span id="cb261-11"><a href="items.html#cb261-11" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;How fast an item stops telling you anything. An item is most informative about a person standing exactly on it; two logits away it carries 42% of that, three logits away 18%, four logits away 7%.&quot;</span></span>
-<span id="cb261-12"><a href="items.html#cb261-12" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb282"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb282-1"><a href="items.html#cb282-1" tabindex="-1"></a>distance <span class="ot">&lt;-</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">4</span></span>
+<span id="cb282-2"><a href="items.html#cb282-2" tabindex="-1"></a></span>
+<span id="cb282-3"><a href="items.html#cb282-3" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb282-4"><a href="items.html#cb282-4" tabindex="-1"></a>  <span class="fu">data.frame</span>(</span>
+<span id="cb282-5"><a href="items.html#cb282-5" tabindex="-1"></a>    <span class="st">`</span><span class="at">theta - b</span><span class="st">`</span>               <span class="ot">=</span> distance,</span>
+<span id="cb282-6"><a href="items.html#cb282-6" tabindex="-1"></a>    <span class="st">`</span><span class="at">P(correct)</span><span class="st">`</span>              <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">plogis</span>(distance), <span class="dv">3</span>),</span>
+<span id="cb282-7"><a href="items.html#cb282-7" tabindex="-1"></a>    <span class="st">`</span><span class="at">information p(1-p)</span><span class="st">`</span>      <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">plogis</span>(distance) <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">plogis</span>(distance)), <span class="dv">3</span>),</span>
+<span id="cb282-8"><a href="items.html#cb282-8" tabindex="-1"></a>    <span class="st">`</span><span class="at">share of the maximum</span><span class="st">`</span>    <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">plogis</span>(distance) <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">plogis</span>(distance)) <span class="sc">/</span> <span class="fl">0.25</span>, <span class="dv">2</span>),</span>
+<span id="cb282-9"><a href="items.html#cb282-9" tabindex="-1"></a>    <span class="at">check.names =</span> <span class="cn">FALSE</span></span>
+<span id="cb282-10"><a href="items.html#cb282-10" tabindex="-1"></a>  ),</span>
+<span id="cb282-11"><a href="items.html#cb282-11" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;How fast an item stops telling you anything. An item is most informative about a person standing exactly on it; two logits away it carries 42% of that, three logits away 18%, four logits away 7%.&quot;</span></span>
+<span id="cb282-12"><a href="items.html#cb282-12" tabindex="-1"></a>)</span></code></pre></div>
 <table>
 <caption><span id="tab:irt-range-table">Table 8.9: </span>How fast an item stops telling you anything. An item is most informative about a person standing exactly on it; two logits away it carries 42% of that, three logits away 18%, four logits away 7%.</caption>
 <thead>
@@ -1964,30 +1981,30 @@ p(\theta_p \mid \mathbf{x}_p) \propto L(\theta_p \mid \mathbf{x}_p)\, p(\theta_p
 or, in the case of a plausible value, a single draw from it.</p>
 <p>Take P16, the strongest child in the class, who answered twelve of the fourteen
 tasks correctly. Three curves, one child:</p>
-<div class="sourceCode" id="cb262"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb262-1"><a href="items.html#cb262-1" tabindex="-1"></a>pattern <span class="ot">&lt;-</span> responses[<span class="st">&quot;P16&quot;</span>, ]</span>
-<span id="cb262-2"><a href="items.html#cb262-2" tabindex="-1"></a>grid    <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">5</span>, <span class="dv">6</span>, <span class="at">length.out =</span> <span class="dv">1000</span>)</span>
-<span id="cb262-3"><a href="items.html#cb262-3" tabindex="-1"></a></span>
-<span id="cb262-4"><a href="items.html#cb262-4" tabindex="-1"></a>likelihood <span class="ot">&lt;-</span> <span class="fu">sapply</span>(grid, <span class="cf">function</span>(theta) {</span>
-<span id="cb262-5"><a href="items.html#cb262-5" tabindex="-1"></a>  p <span class="ot">&lt;-</span> <span class="fu">plogis</span>(theta <span class="sc">-</span> difficulty)</span>
-<span id="cb262-6"><a href="items.html#cb262-6" tabindex="-1"></a>  <span class="fu">prod</span>(p<span class="sc">^</span>pattern <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p)<span class="sc">^</span>(<span class="dv">1</span> <span class="sc">-</span> pattern))</span>
-<span id="cb262-7"><a href="items.html#cb262-7" tabindex="-1"></a>})</span>
-<span id="cb262-8"><a href="items.html#cb262-8" tabindex="-1"></a></span>
-<span id="cb262-9"><a href="items.html#cb262-9" tabindex="-1"></a>population <span class="ot">&lt;-</span> <span class="fu">dnorm</span>(grid, <span class="at">mean =</span> <span class="dv">0</span>, <span class="at">sd =</span> <span class="dv">1</span>)</span>
-<span id="cb262-10"><a href="items.html#cb262-10" tabindex="-1"></a>posterior  <span class="ot">&lt;-</span> likelihood <span class="sc">*</span> population</span>
-<span id="cb262-11"><a href="items.html#cb262-11" tabindex="-1"></a></span>
-<span id="cb262-12"><a href="items.html#cb262-12" tabindex="-1"></a>rescale <span class="ot">&lt;-</span> <span class="cf">function</span>(x) x <span class="sc">/</span> <span class="fu">max</span>(x)</span>
-<span id="cb262-13"><a href="items.html#cb262-13" tabindex="-1"></a></span>
-<span id="cb262-14"><a href="items.html#cb262-14" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
-<span id="cb262-15"><a href="items.html#cb262-15" tabindex="-1"></a>  <span class="at">theta      =</span> grid,</span>
-<span id="cb262-16"><a href="items.html#cb262-16" tabindex="-1"></a>  <span class="at">Likelihood =</span> <span class="fu">rescale</span>(likelihood),</span>
-<span id="cb262-17"><a href="items.html#cb262-17" tabindex="-1"></a>  <span class="at">Population =</span> <span class="fu">rescale</span>(population),</span>
-<span id="cb262-18"><a href="items.html#cb262-18" tabindex="-1"></a>  <span class="at">Posterior  =</span> <span class="fu">rescale</span>(posterior)</span>
-<span id="cb262-19"><a href="items.html#cb262-19" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
-<span id="cb262-20"><a href="items.html#cb262-20" tabindex="-1"></a>  tidyr<span class="sc">::</span><span class="fu">pivot_longer</span>(<span class="sc">-</span>theta, <span class="at">names_to =</span> <span class="st">&quot;curve&quot;</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb262-21"><a href="items.html#cb262-21" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(theta, value, <span class="at">colour =</span> curve)) <span class="sc">+</span></span>
-<span id="cb262-22"><a href="items.html#cb262-22" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
-<span id="cb262-23"><a href="items.html#cb262-23" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Competence (logits)&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Height (rescaled to 1)&quot;</span>, <span class="at">colour =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb262-24"><a href="items.html#cb262-24" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">&quot;top&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb283"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb283-1"><a href="items.html#cb283-1" tabindex="-1"></a>pattern <span class="ot">&lt;-</span> responses[<span class="st">&quot;P16&quot;</span>, ]</span>
+<span id="cb283-2"><a href="items.html#cb283-2" tabindex="-1"></a>grid    <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">5</span>, <span class="dv">6</span>, <span class="at">length.out =</span> <span class="dv">1000</span>)</span>
+<span id="cb283-3"><a href="items.html#cb283-3" tabindex="-1"></a></span>
+<span id="cb283-4"><a href="items.html#cb283-4" tabindex="-1"></a>likelihood <span class="ot">&lt;-</span> <span class="fu">sapply</span>(grid, <span class="cf">function</span>(theta) {</span>
+<span id="cb283-5"><a href="items.html#cb283-5" tabindex="-1"></a>  p <span class="ot">&lt;-</span> <span class="fu">plogis</span>(theta <span class="sc">-</span> difficulty)</span>
+<span id="cb283-6"><a href="items.html#cb283-6" tabindex="-1"></a>  <span class="fu">prod</span>(p<span class="sc">^</span>pattern <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p)<span class="sc">^</span>(<span class="dv">1</span> <span class="sc">-</span> pattern))</span>
+<span id="cb283-7"><a href="items.html#cb283-7" tabindex="-1"></a>})</span>
+<span id="cb283-8"><a href="items.html#cb283-8" tabindex="-1"></a></span>
+<span id="cb283-9"><a href="items.html#cb283-9" tabindex="-1"></a>population <span class="ot">&lt;-</span> <span class="fu">dnorm</span>(grid, <span class="at">mean =</span> <span class="dv">0</span>, <span class="at">sd =</span> <span class="dv">1</span>)</span>
+<span id="cb283-10"><a href="items.html#cb283-10" tabindex="-1"></a>posterior  <span class="ot">&lt;-</span> likelihood <span class="sc">*</span> population</span>
+<span id="cb283-11"><a href="items.html#cb283-11" tabindex="-1"></a></span>
+<span id="cb283-12"><a href="items.html#cb283-12" tabindex="-1"></a>rescale <span class="ot">&lt;-</span> <span class="cf">function</span>(x) x <span class="sc">/</span> <span class="fu">max</span>(x)</span>
+<span id="cb283-13"><a href="items.html#cb283-13" tabindex="-1"></a></span>
+<span id="cb283-14"><a href="items.html#cb283-14" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
+<span id="cb283-15"><a href="items.html#cb283-15" tabindex="-1"></a>  <span class="at">theta      =</span> grid,</span>
+<span id="cb283-16"><a href="items.html#cb283-16" tabindex="-1"></a>  <span class="at">Likelihood =</span> <span class="fu">rescale</span>(likelihood),</span>
+<span id="cb283-17"><a href="items.html#cb283-17" tabindex="-1"></a>  <span class="at">Population =</span> <span class="fu">rescale</span>(population),</span>
+<span id="cb283-18"><a href="items.html#cb283-18" tabindex="-1"></a>  <span class="at">Posterior  =</span> <span class="fu">rescale</span>(posterior)</span>
+<span id="cb283-19"><a href="items.html#cb283-19" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
+<span id="cb283-20"><a href="items.html#cb283-20" tabindex="-1"></a>  tidyr<span class="sc">::</span><span class="fu">pivot_longer</span>(<span class="sc">-</span>theta, <span class="at">names_to =</span> <span class="st">&quot;curve&quot;</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb283-21"><a href="items.html#cb283-21" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(theta, value, <span class="at">colour =</span> curve)) <span class="sc">+</span></span>
+<span id="cb283-22"><a href="items.html#cb283-22" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb283-23"><a href="items.html#cb283-23" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Competence (logits)&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Height (rescaled to 1)&quot;</span>, <span class="at">colour =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb283-24"><a href="items.html#cb283-24" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">&quot;top&quot;</span>)</span></code></pre></div>
 <div class="figure" style="text-align: center"><span style="display:block;" id="fig:irt-posterior-figure"></span>
 <img src="Becoming-Fluent-In-Data_files/figure-html/irt-posterior-figure-1.png" alt="One child, three curves. The likelihood of P16's twelve-out-of-fourteen pattern peaks at 2.63 logits; the population distribution peaks at 0; the posterior lands at 1.68. P16's true competence, which we happen to know, is 1.78 — closer to the shrunken estimate than to the likelihood peak." width="90%" />
 <p class="caption">
@@ -2067,7 +2084,7 @@ EAP for individual feedback.</p>
 </table>
 <p><strong>EAP</strong> is the posterior mean and <strong>MAP</strong> its highest point: both are stable for
 short tests and extreme patterns, and both are pulled towards the population.
-<strong>WLE</strong>, Warm's bias-corrected likelihood estimate,<a href="#fn144" class="footnote-ref" id="fnref144"><sup>144</sup></a> uses no population,
+<strong>WLE</strong>, Warm's bias-corrected likelihood estimate,<a href="#fn145" class="footnote-ref" id="fnref145"><sup>145</sup></a> uses no population,
 stays finite for a perfect or an empty score, and is usually the number handed to a
 teacher. <strong>Plausible values</strong> are random draws from the posterior, possibly with
 background variables in it; analysed once per draw and pooled with the
@@ -2094,36 +2111,36 @@ Truly Dedicated: the four scoring rules in twenty lines
 <p>No package is needed for any of this, and writing it out once removes the mystery
 for good. The grid is the posterior drawn above,
 evaluated at 1,201 points; everything else is a different way of pointing at it.</p>
-<div class="sourceCode" id="cb263"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb263-1"><a href="items.html#cb263-1" tabindex="-1"></a>score_pattern <span class="ot">&lt;-</span> <span class="cf">function</span>(pattern, b, <span class="at">prior_sd =</span> <span class="dv">1</span>) {</span>
-<span id="cb263-2"><a href="items.html#cb263-2" tabindex="-1"></a></span>
-<span id="cb263-3"><a href="items.html#cb263-3" tabindex="-1"></a>  grid  <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">6</span>, <span class="dv">6</span>, <span class="at">length.out =</span> <span class="dv">1201</span>)</span>
-<span id="cb263-4"><a href="items.html#cb263-4" tabindex="-1"></a>  p_mat <span class="ot">&lt;-</span> <span class="fu">plogis</span>(<span class="fu">outer</span>(grid, b, <span class="st">&quot;-&quot;</span>))</span>
-<span id="cb263-5"><a href="items.html#cb263-5" tabindex="-1"></a>  lik   <span class="ot">&lt;-</span> <span class="fu">apply</span>(p_mat, <span class="dv">1</span>, <span class="cf">function</span>(p) <span class="fu">prod</span>(p<span class="sc">^</span>pattern <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p)<span class="sc">^</span>(<span class="dv">1</span> <span class="sc">-</span> pattern)))</span>
-<span id="cb263-6"><a href="items.html#cb263-6" tabindex="-1"></a></span>
-<span id="cb263-7"><a href="items.html#cb263-7" tabindex="-1"></a>  post <span class="ot">&lt;-</span> lik <span class="sc">*</span> <span class="fu">dnorm</span>(grid, <span class="at">mean =</span> <span class="dv">0</span>, <span class="at">sd =</span> prior_sd)</span>
-<span id="cb263-8"><a href="items.html#cb263-8" tabindex="-1"></a>  post <span class="ot">&lt;-</span> post <span class="sc">/</span> <span class="fu">sum</span>(post)</span>
-<span id="cb263-9"><a href="items.html#cb263-9" tabindex="-1"></a></span>
-<span id="cb263-10"><a href="items.html#cb263-10" tabindex="-1"></a>  <span class="co"># ML: the top of the likelihood, undefined at the two extremes</span></span>
-<span id="cb263-11"><a href="items.html#cb263-11" tabindex="-1"></a>  ml <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="fu">sum</span>(pattern) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">length</span>(pattern))) <span class="cn">NA_real_</span> <span class="cf">else</span></span>
-<span id="cb263-12"><a href="items.html#cb263-12" tabindex="-1"></a>    <span class="fu">optimize</span>(<span class="cf">function</span>(t) <span class="sc">-</span><span class="fu">sum</span>(pattern <span class="sc">*</span> (t <span class="sc">-</span> b) <span class="sc">-</span> <span class="fu">log1p</span>(<span class="fu">exp</span>(t <span class="sc">-</span> b))), <span class="fu">c</span>(<span class="sc">-</span><span class="dv">8</span>, <span class="dv">8</span>))<span class="sc">$</span>minimum</span>
-<span id="cb263-13"><a href="items.html#cb263-13" tabindex="-1"></a></span>
-<span id="cb263-14"><a href="items.html#cb263-14" tabindex="-1"></a>  <span class="co"># WLE: Warm&#39;s bias-corrected likelihood equation, solved for its root</span></span>
-<span id="cb263-15"><a href="items.html#cb263-15" tabindex="-1"></a>  warm <span class="ot">&lt;-</span> <span class="cf">function</span>(t) {</span>
-<span id="cb263-16"><a href="items.html#cb263-16" tabindex="-1"></a>    p <span class="ot">&lt;-</span> <span class="fu">plogis</span>(t <span class="sc">-</span> b)</span>
-<span id="cb263-17"><a href="items.html#cb263-17" tabindex="-1"></a>    <span class="fu">sum</span>(pattern <span class="sc">-</span> p) <span class="sc">+</span> <span class="fu">sum</span>(p <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p) <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="dv">2</span> <span class="sc">*</span> p)) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> <span class="fu">sum</span>(p <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p)))</span>
-<span id="cb263-18"><a href="items.html#cb263-18" tabindex="-1"></a>  }</span>
-<span id="cb263-19"><a href="items.html#cb263-19" tabindex="-1"></a>  wle <span class="ot">&lt;-</span> <span class="fu">uniroot</span>(warm, <span class="fu">c</span>(<span class="sc">-</span><span class="dv">10</span>, <span class="dv">10</span>))<span class="sc">$</span>root</span>
-<span id="cb263-20"><a href="items.html#cb263-20" tabindex="-1"></a></span>
-<span id="cb263-21"><a href="items.html#cb263-21" tabindex="-1"></a>  eap <span class="ot">&lt;-</span> <span class="fu">sum</span>(grid <span class="sc">*</span> post)                     <span class="co"># posterior mean</span></span>
-<span id="cb263-22"><a href="items.html#cb263-22" tabindex="-1"></a></span>
-<span id="cb263-23"><a href="items.html#cb263-23" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">raw    =</span> <span class="fu">sum</span>(pattern),</span>
-<span id="cb263-24"><a href="items.html#cb263-24" tabindex="-1"></a>    <span class="at">ML     =</span> ml,</span>
-<span id="cb263-25"><a href="items.html#cb263-25" tabindex="-1"></a>    <span class="at">WLE    =</span> wle,</span>
-<span id="cb263-26"><a href="items.html#cb263-26" tabindex="-1"></a>    <span class="at">SE_WLE =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(<span class="fu">plogis</span>(wle <span class="sc">-</span> b) <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">plogis</span>(wle <span class="sc">-</span> b)))),</span>
-<span id="cb263-27"><a href="items.html#cb263-27" tabindex="-1"></a>    <span class="at">MAP    =</span> grid[<span class="fu">which.max</span>(post)],           <span class="co"># posterior mode</span></span>
-<span id="cb263-28"><a href="items.html#cb263-28" tabindex="-1"></a>    <span class="at">EAP    =</span> eap,</span>
-<span id="cb263-29"><a href="items.html#cb263-29" tabindex="-1"></a>    <span class="at">SD_EAP =</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>((grid <span class="sc">-</span> eap)<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> post)))</span>
-<span id="cb263-30"><a href="items.html#cb263-30" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb284"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb284-1"><a href="items.html#cb284-1" tabindex="-1"></a>score_pattern <span class="ot">&lt;-</span> <span class="cf">function</span>(pattern, b, <span class="at">prior_sd =</span> <span class="dv">1</span>) {</span>
+<span id="cb284-2"><a href="items.html#cb284-2" tabindex="-1"></a></span>
+<span id="cb284-3"><a href="items.html#cb284-3" tabindex="-1"></a>  grid  <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">6</span>, <span class="dv">6</span>, <span class="at">length.out =</span> <span class="dv">1201</span>)</span>
+<span id="cb284-4"><a href="items.html#cb284-4" tabindex="-1"></a>  p_mat <span class="ot">&lt;-</span> <span class="fu">plogis</span>(<span class="fu">outer</span>(grid, b, <span class="st">&quot;-&quot;</span>))</span>
+<span id="cb284-5"><a href="items.html#cb284-5" tabindex="-1"></a>  lik   <span class="ot">&lt;-</span> <span class="fu">apply</span>(p_mat, <span class="dv">1</span>, <span class="cf">function</span>(p) <span class="fu">prod</span>(p<span class="sc">^</span>pattern <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p)<span class="sc">^</span>(<span class="dv">1</span> <span class="sc">-</span> pattern)))</span>
+<span id="cb284-6"><a href="items.html#cb284-6" tabindex="-1"></a></span>
+<span id="cb284-7"><a href="items.html#cb284-7" tabindex="-1"></a>  post <span class="ot">&lt;-</span> lik <span class="sc">*</span> <span class="fu">dnorm</span>(grid, <span class="at">mean =</span> <span class="dv">0</span>, <span class="at">sd =</span> prior_sd)</span>
+<span id="cb284-8"><a href="items.html#cb284-8" tabindex="-1"></a>  post <span class="ot">&lt;-</span> post <span class="sc">/</span> <span class="fu">sum</span>(post)</span>
+<span id="cb284-9"><a href="items.html#cb284-9" tabindex="-1"></a></span>
+<span id="cb284-10"><a href="items.html#cb284-10" tabindex="-1"></a>  <span class="co"># ML: the top of the likelihood, undefined at the two extremes</span></span>
+<span id="cb284-11"><a href="items.html#cb284-11" tabindex="-1"></a>  ml <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="fu">sum</span>(pattern) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">length</span>(pattern))) <span class="cn">NA_real_</span> <span class="cf">else</span></span>
+<span id="cb284-12"><a href="items.html#cb284-12" tabindex="-1"></a>    <span class="fu">optimize</span>(<span class="cf">function</span>(t) <span class="sc">-</span><span class="fu">sum</span>(pattern <span class="sc">*</span> (t <span class="sc">-</span> b) <span class="sc">-</span> <span class="fu">log1p</span>(<span class="fu">exp</span>(t <span class="sc">-</span> b))), <span class="fu">c</span>(<span class="sc">-</span><span class="dv">8</span>, <span class="dv">8</span>))<span class="sc">$</span>minimum</span>
+<span id="cb284-13"><a href="items.html#cb284-13" tabindex="-1"></a></span>
+<span id="cb284-14"><a href="items.html#cb284-14" tabindex="-1"></a>  <span class="co"># WLE: Warm&#39;s bias-corrected likelihood equation, solved for its root</span></span>
+<span id="cb284-15"><a href="items.html#cb284-15" tabindex="-1"></a>  warm <span class="ot">&lt;-</span> <span class="cf">function</span>(t) {</span>
+<span id="cb284-16"><a href="items.html#cb284-16" tabindex="-1"></a>    p <span class="ot">&lt;-</span> <span class="fu">plogis</span>(t <span class="sc">-</span> b)</span>
+<span id="cb284-17"><a href="items.html#cb284-17" tabindex="-1"></a>    <span class="fu">sum</span>(pattern <span class="sc">-</span> p) <span class="sc">+</span> <span class="fu">sum</span>(p <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p) <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="dv">2</span> <span class="sc">*</span> p)) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> <span class="fu">sum</span>(p <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p)))</span>
+<span id="cb284-18"><a href="items.html#cb284-18" tabindex="-1"></a>  }</span>
+<span id="cb284-19"><a href="items.html#cb284-19" tabindex="-1"></a>  wle <span class="ot">&lt;-</span> <span class="fu">uniroot</span>(warm, <span class="fu">c</span>(<span class="sc">-</span><span class="dv">10</span>, <span class="dv">10</span>))<span class="sc">$</span>root</span>
+<span id="cb284-20"><a href="items.html#cb284-20" tabindex="-1"></a></span>
+<span id="cb284-21"><a href="items.html#cb284-21" tabindex="-1"></a>  eap <span class="ot">&lt;-</span> <span class="fu">sum</span>(grid <span class="sc">*</span> post)                     <span class="co"># posterior mean</span></span>
+<span id="cb284-22"><a href="items.html#cb284-22" tabindex="-1"></a></span>
+<span id="cb284-23"><a href="items.html#cb284-23" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">raw    =</span> <span class="fu">sum</span>(pattern),</span>
+<span id="cb284-24"><a href="items.html#cb284-24" tabindex="-1"></a>    <span class="at">ML     =</span> ml,</span>
+<span id="cb284-25"><a href="items.html#cb284-25" tabindex="-1"></a>    <span class="at">WLE    =</span> wle,</span>
+<span id="cb284-26"><a href="items.html#cb284-26" tabindex="-1"></a>    <span class="at">SE_WLE =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(<span class="fu">plogis</span>(wle <span class="sc">-</span> b) <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">plogis</span>(wle <span class="sc">-</span> b)))),</span>
+<span id="cb284-27"><a href="items.html#cb284-27" tabindex="-1"></a>    <span class="at">MAP    =</span> grid[<span class="fu">which.max</span>(post)],           <span class="co"># posterior mode</span></span>
+<span id="cb284-28"><a href="items.html#cb284-28" tabindex="-1"></a>    <span class="at">EAP    =</span> eap,</span>
+<span id="cb284-29"><a href="items.html#cb284-29" tabindex="-1"></a>    <span class="at">SD_EAP =</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>((grid <span class="sc">-</span> eap)<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> post)))</span>
+<span id="cb284-30"><a href="items.html#cb284-30" tabindex="-1"></a>}</span></code></pre></div>
 <p>Four lines carry the whole argument. <code>ml</code>
 returns <code>NA</code> when the pattern is all right or all wrong, because the likelihood
 never turns over. <code>wle</code> solves Warm's corrected equation instead and therefore
@@ -2132,13 +2149,13 @@ delete the <code>dnorm()</code> factor and MAP and EAP stop shrinking. And <code
 test information at that point, which is the only line that depends on how many
 items there are.</p>
 </div>
-<div class="sourceCode" id="cb264"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb264-1"><a href="items.html#cb264-1" tabindex="-1"></a>easiest_first <span class="ot">&lt;-</span> <span class="fu">order</span>(item_difficulty)</span>
-<span id="cb264-2"><a href="items.html#cb264-2" tabindex="-1"></a></span>
-<span id="cb264-3"><a href="items.html#cb264-3" tabindex="-1"></a>score_table <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">14</span>, <span class="cf">function</span>(r) {</span>
-<span id="cb264-4"><a href="items.html#cb264-4" tabindex="-1"></a>  pattern <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">0</span>, <span class="dv">14</span>)</span>
-<span id="cb264-5"><a href="items.html#cb264-5" tabindex="-1"></a>  <span class="cf">if</span> (r <span class="sc">&gt;</span> <span class="dv">0</span>) pattern[easiest_first[<span class="dv">1</span><span class="sc">:</span>r]] <span class="ot">&lt;-</span> <span class="dv">1</span></span>
-<span id="cb264-6"><a href="items.html#cb264-6" tabindex="-1"></a>  <span class="fu">score_pattern</span>(pattern, item_difficulty)</span>
-<span id="cb264-7"><a href="items.html#cb264-7" tabindex="-1"></a>}))</span></code></pre></div>
+<div class="sourceCode" id="cb285"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb285-1"><a href="items.html#cb285-1" tabindex="-1"></a>easiest_first <span class="ot">&lt;-</span> <span class="fu">order</span>(item_difficulty)</span>
+<span id="cb285-2"><a href="items.html#cb285-2" tabindex="-1"></a></span>
+<span id="cb285-3"><a href="items.html#cb285-3" tabindex="-1"></a>score_table <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">14</span>, <span class="cf">function</span>(r) {</span>
+<span id="cb285-4"><a href="items.html#cb285-4" tabindex="-1"></a>  pattern <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">0</span>, <span class="dv">14</span>)</span>
+<span id="cb285-5"><a href="items.html#cb285-5" tabindex="-1"></a>  <span class="cf">if</span> (r <span class="sc">&gt;</span> <span class="dv">0</span>) pattern[easiest_first[<span class="dv">1</span><span class="sc">:</span>r]] <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb285-6"><a href="items.html#cb285-6" tabindex="-1"></a>  <span class="fu">score_pattern</span>(pattern, item_difficulty)</span>
+<span id="cb285-7"><a href="items.html#cb285-7" tabindex="-1"></a>}))</span></code></pre></div>
 <table>
 <caption><span id="tab:irt-score-table-display">Table 8.11: </span>Every score a child could have got on this test, summarised five ways, in logits. ML has no answer at all for 0 and 14. WLE always answers, but look at the standard error it answers with. MAP and EAP look confident at the edges because the population distribution, not the child, is doing the talking.</caption>
 <colgroup>
@@ -2301,6 +2318,15 @@ score is an assumption about children in general rather than evidence about this
 child. WLE borrows less, and its standard error tells you honestly how little the
 test knew.</p>
 </div>
+<div class="webex-solution">
+<button>
+Solutions
+</button>
+<ul>
+<li><strong>0.67 and 2.6:</strong> the interval reaches 1.96 standard errors to both sides, so it is <span class="math inline">\(2 \cdot 1.96 \cdot 0.67 = 2.6\)</span> logits wide.</li>
+<li><strong>All correct:</strong> the more able the child, the more probable a perfect score. The likelihood climbs for ever and has no highest point.</li>
+</ul>
+</div>
 </div>
 </div>
 </div>
@@ -2327,21 +2353,21 @@ currency is <em>items</em>: every additional task sharpens that one child's esti
 <h4>Can one pupil be enough?<a href="items.html#irt-one-pupil" class="anchor-section" aria-label="Anchor link to header"></a></h4>
 <p>For calibration, no — and not for a subtle statistical reason. Ask the class data
 itself:</p>
-<div class="sourceCode" id="cb265"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb265-1"><a href="items.html#cb265-1" tabindex="-1"></a>try_calibration <span class="ot">&lt;-</span> <span class="cf">function</span>(n) {</span>
-<span id="cb265-2"><a href="items.html#cb265-2" tabindex="-1"></a>  sub      <span class="ot">&lt;-</span> responses[<span class="dv">1</span><span class="sc">:</span>n, , drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
-<span id="cb265-3"><a href="items.html#cb265-3" tabindex="-1"></a>  constant <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fu">colMeans</span>(sub) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>))</span>
-<span id="cb265-4"><a href="items.html#cb265-4" tabindex="-1"></a>  outcome  <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>({</span>
-<span id="cb265-5"><a href="items.html#cb265-5" tabindex="-1"></a>    fit <span class="ot">&lt;-</span> <span class="fu">suppressWarnings</span>(<span class="fu">RM</span>(sub))</span>
-<span id="cb265-6"><a href="items.html#cb265-6" tabindex="-1"></a>    <span class="fu">sprintf</span>(<span class="st">&quot;%d items used, mean SE %.2f&quot;</span>, <span class="fu">length</span>(fit<span class="sc">$</span>se.beta), <span class="fu">mean</span>(fit<span class="sc">$</span>se.beta))</span>
-<span id="cb265-7"><a href="items.html#cb265-7" tabindex="-1"></a>  }, <span class="at">error =</span> <span class="cf">function</span>(e) <span class="st">&quot;estimation fails&quot;</span>)</span>
-<span id="cb265-8"><a href="items.html#cb265-8" tabindex="-1"></a></span>
-<span id="cb265-9"><a href="items.html#cb265-9" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">children =</span> n, <span class="st">`</span><span class="at">constant items</span><span class="st">`</span> <span class="ot">=</span> constant, <span class="at">outcome =</span> outcome, <span class="at">check.names =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb265-10"><a href="items.html#cb265-10" tabindex="-1"></a>}</span>
-<span id="cb265-11"><a href="items.html#cb265-11" tabindex="-1"></a></span>
-<span id="cb265-12"><a href="items.html#cb265-12" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb265-13"><a href="items.html#cb265-13" tabindex="-1"></a>  <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">15</span>, <span class="dv">20</span>, <span class="dv">24</span>), try_calibration)),</span>
-<span id="cb265-14"><a href="items.html#cb265-14" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;The first n children of the class, and what a Rasch calibration can do with them. An item is &#39;constant&#39; when everybody in the subsample answered it the same way; such an item carries no information about difficulty and is dropped.&quot;</span></span>
-<span id="cb265-15"><a href="items.html#cb265-15" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb286"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb286-1"><a href="items.html#cb286-1" tabindex="-1"></a>try_calibration <span class="ot">&lt;-</span> <span class="cf">function</span>(n) {</span>
+<span id="cb286-2"><a href="items.html#cb286-2" tabindex="-1"></a>  sub      <span class="ot">&lt;-</span> responses[<span class="dv">1</span><span class="sc">:</span>n, , drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb286-3"><a href="items.html#cb286-3" tabindex="-1"></a>  constant <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fu">colMeans</span>(sub) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>))</span>
+<span id="cb286-4"><a href="items.html#cb286-4" tabindex="-1"></a>  outcome  <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>({</span>
+<span id="cb286-5"><a href="items.html#cb286-5" tabindex="-1"></a>    fit <span class="ot">&lt;-</span> <span class="fu">suppressWarnings</span>(<span class="fu">RM</span>(sub))</span>
+<span id="cb286-6"><a href="items.html#cb286-6" tabindex="-1"></a>    <span class="fu">sprintf</span>(<span class="st">&quot;%d items used, mean SE %.2f&quot;</span>, <span class="fu">length</span>(fit<span class="sc">$</span>se.beta), <span class="fu">mean</span>(fit<span class="sc">$</span>se.beta))</span>
+<span id="cb286-7"><a href="items.html#cb286-7" tabindex="-1"></a>  }, <span class="at">error =</span> <span class="cf">function</span>(e) <span class="st">&quot;estimation fails&quot;</span>)</span>
+<span id="cb286-8"><a href="items.html#cb286-8" tabindex="-1"></a></span>
+<span id="cb286-9"><a href="items.html#cb286-9" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">children =</span> n, <span class="st">`</span><span class="at">constant items</span><span class="st">`</span> <span class="ot">=</span> constant, <span class="at">outcome =</span> outcome, <span class="at">check.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb286-10"><a href="items.html#cb286-10" tabindex="-1"></a>}</span>
+<span id="cb286-11"><a href="items.html#cb286-11" tabindex="-1"></a></span>
+<span id="cb286-12"><a href="items.html#cb286-12" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb286-13"><a href="items.html#cb286-13" tabindex="-1"></a>  <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">15</span>, <span class="dv">20</span>, <span class="dv">24</span>), try_calibration)),</span>
+<span id="cb286-14"><a href="items.html#cb286-14" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;The first n children of the class, and what a Rasch calibration can do with them. An item is &#39;constant&#39; when everybody in the subsample answered it the same way; such an item carries no information about difficulty and is dropped.&quot;</span></span>
+<span id="cb286-15"><a href="items.html#cb286-15" tabindex="-1"></a>)</span></code></pre></div>
 <table>
 <caption><span id="tab:irt-minimum-children">Table 8.12: </span>The first n children of the class, and what a Rasch calibration can do with them. An item is 'constant' when everybody in the subsample answered it the same way; such an item carries no information about difficulty and is dropped.</caption>
 <thead>
@@ -2412,23 +2438,23 @@ children, then score everybody afterwards against the fixed table of difficultie
 <div id="irt-five-items" class="section level4 unnumbered hasAnchor">
 <h4>Are five items enough?<a href="items.html#irt-five-items" class="anchor-section" aria-label="Anchor link to header"></a></h4>
 <p>Take the same twenty-four children and keep five tasks.</p>
-<div class="sourceCode" id="cb266"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb266-1"><a href="items.html#cb266-1" tabindex="-1"></a>short <span class="ot">&lt;-</span> responses[, <span class="fu">c</span>(<span class="st">&quot;number_line&quot;</span>, <span class="st">&quot;sub_2digit&quot;</span>, <span class="st">&quot;times_table&quot;</span>,</span>
-<span id="cb266-2"><a href="items.html#cb266-2" tabindex="-1"></a>                       <span class="st">&quot;word_problem&quot;</span>, <span class="st">&quot;symmetry&quot;</span>)]</span>
-<span id="cb266-3"><a href="items.html#cb266-3" tabindex="-1"></a></span>
-<span id="cb266-4"><a href="items.html#cb266-4" tabindex="-1"></a><span class="fu">table</span>(<span class="fu">rowSums</span>(short))</span>
-<span id="cb266-5"><a href="items.html#cb266-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb266-6"><a href="items.html#cb266-6" tabindex="-1"></a><span class="co">#&gt; 0 1 2 3 4 5 </span></span>
-<span id="cb266-7"><a href="items.html#cb266-7" tabindex="-1"></a><span class="co">#&gt; 4 3 7 3 3 4</span></span></code></pre></div>
+<div class="sourceCode" id="cb287"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb287-1"><a href="items.html#cb287-1" tabindex="-1"></a>short <span class="ot">&lt;-</span> responses[, <span class="fu">c</span>(<span class="st">&quot;number_line&quot;</span>, <span class="st">&quot;sub_2digit&quot;</span>, <span class="st">&quot;times_table&quot;</span>,</span>
+<span id="cb287-2"><a href="items.html#cb287-2" tabindex="-1"></a>                       <span class="st">&quot;word_problem&quot;</span>, <span class="st">&quot;symmetry&quot;</span>)]</span>
+<span id="cb287-3"><a href="items.html#cb287-3" tabindex="-1"></a></span>
+<span id="cb287-4"><a href="items.html#cb287-4" tabindex="-1"></a><span class="fu">table</span>(<span class="fu">rowSums</span>(short))</span>
+<span id="cb287-5"><a href="items.html#cb287-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb287-6"><a href="items.html#cb287-6" tabindex="-1"></a><span class="co">#&gt; 0 1 2 3 4 5 </span></span>
+<span id="cb287-7"><a href="items.html#cb287-7" tabindex="-1"></a><span class="co">#&gt; 4 3 7 3 3 4</span></span></code></pre></div>
 <p>Four children got none of the five right and four got all five. That is <strong>eight
 of twenty-four</strong> — a third of the class — for whom maximum likelihood has no
 answer at all. And for the rest:</p>
-<div class="sourceCode" id="cb267"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb267-1"><a href="items.html#cb267-1" tabindex="-1"></a>short_fit    <span class="ot">&lt;-</span> <span class="fu">RM</span>(short)</span>
-<span id="cb267-2"><a href="items.html#cb267-2" tabindex="-1"></a>short_person <span class="ot">&lt;-</span> <span class="fu">person.parameter</span>(short_fit)</span>
-<span id="cb267-3"><a href="items.html#cb267-3" tabindex="-1"></a></span>
-<span id="cb267-4"><a href="items.html#cb267-4" tabindex="-1"></a><span class="fu">c</span>(<span class="at">five_items     =</span> <span class="fu">round</span>(<span class="fu">SepRel</span>(short_person)<span class="sc">$</span>sep.rel, <span class="dv">3</span>),</span>
-<span id="cb267-5"><a href="items.html#cb267-5" tabindex="-1"></a>  <span class="at">fourteen_items =</span> <span class="fu">round</span>(<span class="fu">SepRel</span>(person)<span class="sc">$</span>sep.rel, <span class="dv">3</span>))</span>
-<span id="cb267-6"><a href="items.html#cb267-6" tabindex="-1"></a><span class="co">#&gt;     five_items fourteen_items </span></span>
-<span id="cb267-7"><a href="items.html#cb267-7" tabindex="-1"></a><span class="co">#&gt;          0.013          0.729</span></span></code></pre></div>
+<div class="sourceCode" id="cb288"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb288-1"><a href="items.html#cb288-1" tabindex="-1"></a>short_fit    <span class="ot">&lt;-</span> <span class="fu">RM</span>(short)</span>
+<span id="cb288-2"><a href="items.html#cb288-2" tabindex="-1"></a>short_person <span class="ot">&lt;-</span> <span class="fu">person.parameter</span>(short_fit)</span>
+<span id="cb288-3"><a href="items.html#cb288-3" tabindex="-1"></a></span>
+<span id="cb288-4"><a href="items.html#cb288-4" tabindex="-1"></a><span class="fu">c</span>(<span class="at">five_items     =</span> <span class="fu">round</span>(<span class="fu">SepRel</span>(short_person)<span class="sc">$</span>sep.rel, <span class="dv">3</span>),</span>
+<span id="cb288-5"><a href="items.html#cb288-5" tabindex="-1"></a>  <span class="at">fourteen_items =</span> <span class="fu">round</span>(<span class="fu">SepRel</span>(person)<span class="sc">$</span>sep.rel, <span class="dv">3</span>))</span>
+<span id="cb288-6"><a href="items.html#cb288-6" tabindex="-1"></a><span class="co">#&gt;     five_items fourteen_items </span></span>
+<span id="cb288-7"><a href="items.html#cb288-7" tabindex="-1"></a><span class="co">#&gt;          0.013          0.729</span></span></code></pre></div>
 <p>Person separation reliability collapses from <strong>0.73 to 0.01</strong>. The five-item
 test does not rank the children badly; it barely ranks them at all, because the
 measurement error is as large as the differences between them.</p>
@@ -2442,15 +2468,15 @@ level. So even a <em>perfectly targeted</em> test cannot beat</p>
 <p><span class="math display">\[
 \text{se}(\hat\theta_p) \ge \frac{2}{\sqrt{k}} .
 \]</span></p>
-<div class="sourceCode" id="cb268"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb268-1"><a href="items.html#cb268-1" tabindex="-1"></a>items_needed <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">items =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">14</span>, <span class="dv">20</span>, <span class="dv">30</span>, <span class="dv">40</span>, <span class="dv">60</span>))</span>
-<span id="cb268-2"><a href="items.html#cb268-2" tabindex="-1"></a>items_needed<span class="sc">$</span>best_case_se  <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">/</span> <span class="fu">sqrt</span>(items_needed<span class="sc">$</span>items)</span>
-<span id="cb268-3"><a href="items.html#cb268-3" tabindex="-1"></a>items_needed<span class="sc">$</span>ci95_width    <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fl">1.96</span> <span class="sc">*</span> items_needed<span class="sc">$</span>best_case_se</span>
-<span id="cb268-4"><a href="items.html#cb268-4" tabindex="-1"></a>items_needed<span class="sc">$</span>reliability   <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">+</span> items_needed<span class="sc">$</span>best_case_se<span class="sc">^</span><span class="dv">2</span>)</span>
-<span id="cb268-5"><a href="items.html#cb268-5" tabindex="-1"></a></span>
-<span id="cb268-6"><a href="items.html#cb268-6" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb268-7"><a href="items.html#cb268-7" tabindex="-1"></a>  items_needed, <span class="at">digits =</span> <span class="dv">2</span>,</span>
-<span id="cb268-8"><a href="items.html#cb268-8" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;The best a test of k items can possibly do for one child, assuming every item sits exactly at that child&#39;s level. Real tests do worse. Five items cannot produce an interval narrower than three and a half logits, which spans almost the whole range a primary class occupies.&quot;</span></span>
-<span id="cb268-9"><a href="items.html#cb268-9" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb289"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb289-1"><a href="items.html#cb289-1" tabindex="-1"></a>items_needed <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">items =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">14</span>, <span class="dv">20</span>, <span class="dv">30</span>, <span class="dv">40</span>, <span class="dv">60</span>))</span>
+<span id="cb289-2"><a href="items.html#cb289-2" tabindex="-1"></a>items_needed<span class="sc">$</span>best_case_se  <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">/</span> <span class="fu">sqrt</span>(items_needed<span class="sc">$</span>items)</span>
+<span id="cb289-3"><a href="items.html#cb289-3" tabindex="-1"></a>items_needed<span class="sc">$</span>ci95_width    <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fl">1.96</span> <span class="sc">*</span> items_needed<span class="sc">$</span>best_case_se</span>
+<span id="cb289-4"><a href="items.html#cb289-4" tabindex="-1"></a>items_needed<span class="sc">$</span>reliability   <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">+</span> items_needed<span class="sc">$</span>best_case_se<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb289-5"><a href="items.html#cb289-5" tabindex="-1"></a></span>
+<span id="cb289-6"><a href="items.html#cb289-6" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb289-7"><a href="items.html#cb289-7" tabindex="-1"></a>  items_needed, <span class="at">digits =</span> <span class="dv">2</span>,</span>
+<span id="cb289-8"><a href="items.html#cb289-8" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;The best a test of k items can possibly do for one child, assuming every item sits exactly at that child&#39;s level. Real tests do worse. Five items cannot produce an interval narrower than three and a half logits, which spans almost the whole range a primary class occupies.&quot;</span></span>
+<span id="cb289-9"><a href="items.html#cb289-9" tabindex="-1"></a>)</span></code></pre></div>
 <table>
 <caption><span id="tab:irt-items-needed">Table 8.13: </span>The best a test of k items can possibly do for one child, assuming every item sits exactly at that child's level. Real tests do worse. Five items cannot produce an interval narrower than three and a half logits, which spans almost the whole range a primary class occupies.</caption>
 <thead>
@@ -2525,35 +2551,35 @@ of a class and not enough to talk about Marie.</p>
 <h4>How many children for the items?<a href="items.html#irt-how-many-children" class="anchor-section" aria-label="Anchor link to header"></a></h4>
 <p>The other resource. This simulation repeats the whole calibration a hundred times
 for each sample size and records how precisely the items come out.</p>
-<div class="sourceCode" id="cb269"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb269-1"><a href="items.html#cb269-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">451</span>)</span>
-<span id="cb269-2"><a href="items.html#cb269-2" tabindex="-1"></a></span>
-<span id="cb269-3"><a href="items.html#cb269-3" tabindex="-1"></a>calibration_precision <span class="ot">&lt;-</span> <span class="cf">function</span>(n, <span class="at">reps =</span> <span class="dv">100</span>) {</span>
-<span id="cb269-4"><a href="items.html#cb269-4" tabindex="-1"></a>  true_b <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">2</span>, <span class="dv">2</span>, <span class="at">length.out =</span> <span class="dv">14</span>)</span>
-<span id="cb269-5"><a href="items.html#cb269-5" tabindex="-1"></a>  true_b <span class="ot">&lt;-</span> true_b <span class="sc">-</span> <span class="fu">mean</span>(true_b)</span>
-<span id="cb269-6"><a href="items.html#cb269-6" tabindex="-1"></a></span>
-<span id="cb269-7"><a href="items.html#cb269-7" tabindex="-1"></a>  se <span class="ot">&lt;-</span> <span class="fu">replicate</span>(reps, {</span>
-<span id="cb269-8"><a href="items.html#cb269-8" tabindex="-1"></a>    theta <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n)</span>
-<span id="cb269-9"><a href="items.html#cb269-9" tabindex="-1"></a>    x <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rbinom</span>(n <span class="sc">*</span> <span class="dv">14</span>, <span class="dv">1</span>, <span class="fu">plogis</span>(<span class="fu">outer</span>(theta, true_b, <span class="st">&quot;-&quot;</span>))), n, <span class="dv">14</span>)</span>
-<span id="cb269-10"><a href="items.html#cb269-10" tabindex="-1"></a>    usable <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(x) <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> <span class="fu">rowSums</span>(x) <span class="sc">&lt;</span> <span class="dv">14</span></span>
-<span id="cb269-11"><a href="items.html#cb269-11" tabindex="-1"></a>    x <span class="ot">&lt;-</span> x[usable, , drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
-<span id="cb269-12"><a href="items.html#cb269-12" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">nrow</span>(x) <span class="sc">&lt;</span> <span class="dv">3</span> <span class="sc">||</span> <span class="fu">any</span>(<span class="fu">colMeans</span>(x) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>))) <span class="fu">return</span>(<span class="cn">NA_real_</span>)</span>
-<span id="cb269-13"><a href="items.html#cb269-13" tabindex="-1"></a>    <span class="fu">mean</span>(<span class="fu">RM</span>(x)<span class="sc">$</span>se.beta)</span>
-<span id="cb269-14"><a href="items.html#cb269-14" tabindex="-1"></a>  })</span>
-<span id="cb269-15"><a href="items.html#cb269-15" tabindex="-1"></a></span>
-<span id="cb269-16"><a href="items.html#cb269-16" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">children =</span> n,</span>
-<span id="cb269-17"><a href="items.html#cb269-17" tabindex="-1"></a>             <span class="at">mean_item_se =</span> <span class="fu">mean</span>(se, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb269-18"><a href="items.html#cb269-18" tabindex="-1"></a>             <span class="at">failed_out_of_100 =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(se)))</span>
-<span id="cb269-19"><a href="items.html#cb269-19" tabindex="-1"></a>}</span>
-<span id="cb269-20"><a href="items.html#cb269-20" tabindex="-1"></a></span>
-<span id="cb269-21"><a href="items.html#cb269-21" tabindex="-1"></a>children_needed <span class="ot">&lt;-</span> <span class="fu">do.call</span>(</span>
-<span id="cb269-22"><a href="items.html#cb269-22" tabindex="-1"></a>  rbind,</span>
-<span id="cb269-23"><a href="items.html#cb269-23" tabindex="-1"></a>  <span class="fu">lapply</span>(<span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">25</span>, <span class="dv">50</span>, <span class="dv">100</span>, <span class="dv">200</span>, <span class="dv">400</span>, <span class="dv">800</span>), calibration_precision)</span>
-<span id="cb269-24"><a href="items.html#cb269-24" tabindex="-1"></a>)</span>
-<span id="cb269-25"><a href="items.html#cb269-25" tabindex="-1"></a></span>
-<span id="cb269-26"><a href="items.html#cb269-26" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb269-27"><a href="items.html#cb269-27" tabindex="-1"></a>  children_needed, <span class="at">digits =</span> <span class="dv">3</span>,</span>
-<span id="cb269-28"><a href="items.html#cb269-28" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;A hundred simulated calibrations at each sample size. &#39;Failed&#39; counts the samples in which the model could not be estimated at all because some item came out constant. With ten children that happened seventy times out of a hundred.&quot;</span></span>
-<span id="cb269-29"><a href="items.html#cb269-29" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb290"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb290-1"><a href="items.html#cb290-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">451</span>)</span>
+<span id="cb290-2"><a href="items.html#cb290-2" tabindex="-1"></a></span>
+<span id="cb290-3"><a href="items.html#cb290-3" tabindex="-1"></a>calibration_precision <span class="ot">&lt;-</span> <span class="cf">function</span>(n, <span class="at">reps =</span> <span class="dv">100</span>) {</span>
+<span id="cb290-4"><a href="items.html#cb290-4" tabindex="-1"></a>  true_b <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">2</span>, <span class="dv">2</span>, <span class="at">length.out =</span> <span class="dv">14</span>)</span>
+<span id="cb290-5"><a href="items.html#cb290-5" tabindex="-1"></a>  true_b <span class="ot">&lt;-</span> true_b <span class="sc">-</span> <span class="fu">mean</span>(true_b)</span>
+<span id="cb290-6"><a href="items.html#cb290-6" tabindex="-1"></a></span>
+<span id="cb290-7"><a href="items.html#cb290-7" tabindex="-1"></a>  se <span class="ot">&lt;-</span> <span class="fu">replicate</span>(reps, {</span>
+<span id="cb290-8"><a href="items.html#cb290-8" tabindex="-1"></a>    theta <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n)</span>
+<span id="cb290-9"><a href="items.html#cb290-9" tabindex="-1"></a>    x <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rbinom</span>(n <span class="sc">*</span> <span class="dv">14</span>, <span class="dv">1</span>, <span class="fu">plogis</span>(<span class="fu">outer</span>(theta, true_b, <span class="st">&quot;-&quot;</span>))), n, <span class="dv">14</span>)</span>
+<span id="cb290-10"><a href="items.html#cb290-10" tabindex="-1"></a>    usable <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(x) <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> <span class="fu">rowSums</span>(x) <span class="sc">&lt;</span> <span class="dv">14</span></span>
+<span id="cb290-11"><a href="items.html#cb290-11" tabindex="-1"></a>    x <span class="ot">&lt;-</span> x[usable, , drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb290-12"><a href="items.html#cb290-12" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">nrow</span>(x) <span class="sc">&lt;</span> <span class="dv">3</span> <span class="sc">||</span> <span class="fu">any</span>(<span class="fu">colMeans</span>(x) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>))) <span class="fu">return</span>(<span class="cn">NA_real_</span>)</span>
+<span id="cb290-13"><a href="items.html#cb290-13" tabindex="-1"></a>    <span class="fu">mean</span>(<span class="fu">RM</span>(x)<span class="sc">$</span>se.beta)</span>
+<span id="cb290-14"><a href="items.html#cb290-14" tabindex="-1"></a>  })</span>
+<span id="cb290-15"><a href="items.html#cb290-15" tabindex="-1"></a></span>
+<span id="cb290-16"><a href="items.html#cb290-16" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">children =</span> n,</span>
+<span id="cb290-17"><a href="items.html#cb290-17" tabindex="-1"></a>             <span class="at">mean_item_se =</span> <span class="fu">mean</span>(se, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb290-18"><a href="items.html#cb290-18" tabindex="-1"></a>             <span class="at">failed_out_of_100 =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(se)))</span>
+<span id="cb290-19"><a href="items.html#cb290-19" tabindex="-1"></a>}</span>
+<span id="cb290-20"><a href="items.html#cb290-20" tabindex="-1"></a></span>
+<span id="cb290-21"><a href="items.html#cb290-21" tabindex="-1"></a>children_needed <span class="ot">&lt;-</span> <span class="fu">do.call</span>(</span>
+<span id="cb290-22"><a href="items.html#cb290-22" tabindex="-1"></a>  rbind,</span>
+<span id="cb290-23"><a href="items.html#cb290-23" tabindex="-1"></a>  <span class="fu">lapply</span>(<span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">25</span>, <span class="dv">50</span>, <span class="dv">100</span>, <span class="dv">200</span>, <span class="dv">400</span>, <span class="dv">800</span>), calibration_precision)</span>
+<span id="cb290-24"><a href="items.html#cb290-24" tabindex="-1"></a>)</span>
+<span id="cb290-25"><a href="items.html#cb290-25" tabindex="-1"></a></span>
+<span id="cb290-26"><a href="items.html#cb290-26" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb290-27"><a href="items.html#cb290-27" tabindex="-1"></a>  children_needed, <span class="at">digits =</span> <span class="dv">3</span>,</span>
+<span id="cb290-28"><a href="items.html#cb290-28" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;A hundred simulated calibrations at each sample size. &#39;Failed&#39; counts the samples in which the model could not be estimated at all because some item came out constant. With ten children that happened seventy times out of a hundred.&quot;</span></span>
+<span id="cb290-29"><a href="items.html#cb290-29" tabindex="-1"></a>)</span></code></pre></div>
 <table>
 <caption><span id="tab:irt-calibration-simulation">Table 8.14: </span>A hundred simulated calibrations at each sample size. 'Failed' counts the samples in which the model could not be estimated at all because some item came out constant. With ten children that happened seventy times out of a hundred.</caption>
 <thead>
@@ -2605,46 +2631,46 @@ for each sample size and records how precisely the items come out.</p>
 used since Linacre's one-page note in 1994: roughly <strong>30 persons</strong> for a rough
 sense of an item's difficulty, <strong>100–150</strong> for <span class="math inline">\(\pm 0.3\)</span> logits, and
 <strong>250 or more</strong> when the calibration will be reused as an anchor for other
-tests.<a href="#fn145" class="footnote-ref" id="fnref145"><sup>145</sup></a> A single class of twenty-four is a factor of ten short of
+tests.<a href="#fn146" class="footnote-ref" id="fnref146"><sup>146</sup></a> A single class of twenty-four is a factor of ten short of
 the last of those.</p>
 </div>
 <div id="irt-two-resources" class="section level4 unnumbered hasAnchor">
 <h4>The experiment that settles it<a href="items.html#irt-two-resources" class="anchor-section" aria-label="Anchor link to header"></a></h4>
 <p>Put both levers in one table. Same simulated world, same model; once with eight
 classes instead of one, once with twenty-eight tasks instead of fourteen.</p>
-<div class="sourceCode" id="cb270"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb270-1"><a href="items.html#cb270-1" tabindex="-1"></a>make_class <span class="ot">&lt;-</span> <span class="cf">function</span>(n_children, item_difficulty, <span class="at">seed =</span> <span class="dv">2026</span>) {</span>
-<span id="cb270-2"><a href="items.html#cb270-2" tabindex="-1"></a>  <span class="fu">set.seed</span>(seed)</span>
-<span id="cb270-3"><a href="items.html#cb270-3" tabindex="-1"></a>  competence <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n_children, <span class="at">mean =</span> <span class="fl">0.3</span>, <span class="at">sd =</span> <span class="fl">1.1</span>)</span>
-<span id="cb270-4"><a href="items.html#cb270-4" tabindex="-1"></a>  prob <span class="ot">&lt;-</span> <span class="fu">plogis</span>(<span class="fu">outer</span>(competence, item_difficulty, <span class="st">&quot;-&quot;</span>))</span>
-<span id="cb270-5"><a href="items.html#cb270-5" tabindex="-1"></a>  <span class="fu">matrix</span>(<span class="fu">rbinom</span>(<span class="fu">length</span>(prob), <span class="dv">1</span>, prob), <span class="at">nrow =</span> n_children,</span>
-<span id="cb270-6"><a href="items.html#cb270-6" tabindex="-1"></a>         <span class="at">dimnames =</span> <span class="fu">list</span>(<span class="fu">sprintf</span>(<span class="st">&quot;P%03d&quot;</span>, <span class="fu">seq_len</span>(n_children)), <span class="fu">names</span>(item_difficulty)))</span>
-<span id="cb270-7"><a href="items.html#cb270-7" tabindex="-1"></a>}</span>
-<span id="cb270-8"><a href="items.html#cb270-8" tabindex="-1"></a></span>
-<span id="cb270-9"><a href="items.html#cb270-9" tabindex="-1"></a>report <span class="ot">&lt;-</span> <span class="cf">function</span>(x, label) {</span>
-<span id="cb270-10"><a href="items.html#cb270-10" tabindex="-1"></a>  fit    <span class="ot">&lt;-</span> <span class="fu">RM</span>(x)</span>
-<span id="cb270-11"><a href="items.html#cb270-11" tabindex="-1"></a>  people <span class="ot">&lt;-</span> <span class="fu">person.parameter</span>(fit)</span>
-<span id="cb270-12"><a href="items.html#cb270-12" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">design      =</span> label,</span>
-<span id="cb270-13"><a href="items.html#cb270-13" tabindex="-1"></a>             <span class="at">children    =</span> <span class="fu">nrow</span>(x),</span>
-<span id="cb270-14"><a href="items.html#cb270-14" tabindex="-1"></a>             <span class="at">items       =</span> <span class="fu">ncol</span>(x),</span>
-<span id="cb270-15"><a href="items.html#cb270-15" tabindex="-1"></a>             <span class="at">item_se     =</span> <span class="fu">round</span>(<span class="fu">mean</span>(fit<span class="sc">$</span>se.beta), <span class="dv">2</span>),</span>
-<span id="cb270-16"><a href="items.html#cb270-16" tabindex="-1"></a>             <span class="at">child_se    =</span> <span class="fu">round</span>(<span class="fu">mean</span>(people<span class="sc">$</span>se.theta[[<span class="dv">1</span>]]), <span class="dv">2</span>),</span>
-<span id="cb270-17"><a href="items.html#cb270-17" tabindex="-1"></a>             <span class="at">reliability =</span> <span class="fu">round</span>(<span class="fu">SepRel</span>(people)<span class="sc">$</span>sep.rel, <span class="dv">3</span>))</span>
-<span id="cb270-18"><a href="items.html#cb270-18" tabindex="-1"></a>}</span>
-<span id="cb270-19"><a href="items.html#cb270-19" tabindex="-1"></a></span>
-<span id="cb270-20"><a href="items.html#cb270-20" tabindex="-1"></a>long_test <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
-<span id="cb270-21"><a href="items.html#cb270-21" tabindex="-1"></a>  difficulty,</span>
-<span id="cb270-22"><a href="items.html#cb270-22" tabindex="-1"></a>  <span class="fu">setNames</span>(<span class="fu">seq</span>(<span class="sc">-</span><span class="fl">2.3</span>, <span class="fl">2.6</span>, <span class="at">length.out =</span> <span class="dv">14</span>), <span class="fu">sprintf</span>(<span class="st">&quot;extra_%02d&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">14</span>))</span>
-<span id="cb270-23"><a href="items.html#cb270-23" tabindex="-1"></a>)</span>
-<span id="cb270-24"><a href="items.html#cb270-24" tabindex="-1"></a></span>
-<span id="cb270-25"><a href="items.html#cb270-25" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb270-26"><a href="items.html#cb270-26" tabindex="-1"></a>  <span class="fu">rbind</span>(</span>
-<span id="cb270-27"><a href="items.html#cb270-27" tabindex="-1"></a>    <span class="fu">report</span>(<span class="fu">make_class</span>(<span class="dv">24</span>,  difficulty), <span class="st">&quot;one class, 14 tasks&quot;</span>),</span>
-<span id="cb270-28"><a href="items.html#cb270-28" tabindex="-1"></a>    <span class="fu">report</span>(<span class="fu">make_class</span>(<span class="dv">192</span>, difficulty), <span class="st">&quot;eight classes, 14 tasks&quot;</span>),</span>
-<span id="cb270-29"><a href="items.html#cb270-29" tabindex="-1"></a>    <span class="fu">report</span>(<span class="fu">make_class</span>(<span class="dv">24</span>,  long_test),  <span class="st">&quot;one class, 28 tasks&quot;</span>),</span>
-<span id="cb270-30"><a href="items.html#cb270-30" tabindex="-1"></a>    <span class="fu">report</span>(<span class="fu">make_class</span>(<span class="dv">192</span>, long_test),  <span class="st">&quot;eight classes, 28 tasks&quot;</span>)</span>
-<span id="cb270-31"><a href="items.html#cb270-31" tabindex="-1"></a>  ),</span>
-<span id="cb270-32"><a href="items.html#cb270-32" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;Two levers, two effects, no overlap. Eight times as many children cut the item standard error from 0.59 to 0.19 and left the children&#39;s own precision untouched. Twice as many tasks cut each child&#39;s standard error from 0.74 to 0.51 and left the item precision untouched.&quot;</span></span>
-<span id="cb270-33"><a href="items.html#cb270-33" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb291"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb291-1"><a href="items.html#cb291-1" tabindex="-1"></a>make_class <span class="ot">&lt;-</span> <span class="cf">function</span>(n_children, item_difficulty, <span class="at">seed =</span> <span class="dv">2026</span>) {</span>
+<span id="cb291-2"><a href="items.html#cb291-2" tabindex="-1"></a>  <span class="fu">set.seed</span>(seed)</span>
+<span id="cb291-3"><a href="items.html#cb291-3" tabindex="-1"></a>  competence <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n_children, <span class="at">mean =</span> <span class="fl">0.3</span>, <span class="at">sd =</span> <span class="fl">1.1</span>)</span>
+<span id="cb291-4"><a href="items.html#cb291-4" tabindex="-1"></a>  prob <span class="ot">&lt;-</span> <span class="fu">plogis</span>(<span class="fu">outer</span>(competence, item_difficulty, <span class="st">&quot;-&quot;</span>))</span>
+<span id="cb291-5"><a href="items.html#cb291-5" tabindex="-1"></a>  <span class="fu">matrix</span>(<span class="fu">rbinom</span>(<span class="fu">length</span>(prob), <span class="dv">1</span>, prob), <span class="at">nrow =</span> n_children,</span>
+<span id="cb291-6"><a href="items.html#cb291-6" tabindex="-1"></a>         <span class="at">dimnames =</span> <span class="fu">list</span>(<span class="fu">sprintf</span>(<span class="st">&quot;P%03d&quot;</span>, <span class="fu">seq_len</span>(n_children)), <span class="fu">names</span>(item_difficulty)))</span>
+<span id="cb291-7"><a href="items.html#cb291-7" tabindex="-1"></a>}</span>
+<span id="cb291-8"><a href="items.html#cb291-8" tabindex="-1"></a></span>
+<span id="cb291-9"><a href="items.html#cb291-9" tabindex="-1"></a>report <span class="ot">&lt;-</span> <span class="cf">function</span>(x, label) {</span>
+<span id="cb291-10"><a href="items.html#cb291-10" tabindex="-1"></a>  fit    <span class="ot">&lt;-</span> <span class="fu">RM</span>(x)</span>
+<span id="cb291-11"><a href="items.html#cb291-11" tabindex="-1"></a>  people <span class="ot">&lt;-</span> <span class="fu">person.parameter</span>(fit)</span>
+<span id="cb291-12"><a href="items.html#cb291-12" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">design      =</span> label,</span>
+<span id="cb291-13"><a href="items.html#cb291-13" tabindex="-1"></a>             <span class="at">children    =</span> <span class="fu">nrow</span>(x),</span>
+<span id="cb291-14"><a href="items.html#cb291-14" tabindex="-1"></a>             <span class="at">items       =</span> <span class="fu">ncol</span>(x),</span>
+<span id="cb291-15"><a href="items.html#cb291-15" tabindex="-1"></a>             <span class="at">item_se     =</span> <span class="fu">round</span>(<span class="fu">mean</span>(fit<span class="sc">$</span>se.beta), <span class="dv">2</span>),</span>
+<span id="cb291-16"><a href="items.html#cb291-16" tabindex="-1"></a>             <span class="at">child_se    =</span> <span class="fu">round</span>(<span class="fu">mean</span>(people<span class="sc">$</span>se.theta[[<span class="dv">1</span>]]), <span class="dv">2</span>),</span>
+<span id="cb291-17"><a href="items.html#cb291-17" tabindex="-1"></a>             <span class="at">reliability =</span> <span class="fu">round</span>(<span class="fu">SepRel</span>(people)<span class="sc">$</span>sep.rel, <span class="dv">3</span>))</span>
+<span id="cb291-18"><a href="items.html#cb291-18" tabindex="-1"></a>}</span>
+<span id="cb291-19"><a href="items.html#cb291-19" tabindex="-1"></a></span>
+<span id="cb291-20"><a href="items.html#cb291-20" tabindex="-1"></a>long_test <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb291-21"><a href="items.html#cb291-21" tabindex="-1"></a>  difficulty,</span>
+<span id="cb291-22"><a href="items.html#cb291-22" tabindex="-1"></a>  <span class="fu">setNames</span>(<span class="fu">seq</span>(<span class="sc">-</span><span class="fl">2.3</span>, <span class="fl">2.6</span>, <span class="at">length.out =</span> <span class="dv">14</span>), <span class="fu">sprintf</span>(<span class="st">&quot;extra_%02d&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">14</span>))</span>
+<span id="cb291-23"><a href="items.html#cb291-23" tabindex="-1"></a>)</span>
+<span id="cb291-24"><a href="items.html#cb291-24" tabindex="-1"></a></span>
+<span id="cb291-25"><a href="items.html#cb291-25" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb291-26"><a href="items.html#cb291-26" tabindex="-1"></a>  <span class="fu">rbind</span>(</span>
+<span id="cb291-27"><a href="items.html#cb291-27" tabindex="-1"></a>    <span class="fu">report</span>(<span class="fu">make_class</span>(<span class="dv">24</span>,  difficulty), <span class="st">&quot;one class, 14 tasks&quot;</span>),</span>
+<span id="cb291-28"><a href="items.html#cb291-28" tabindex="-1"></a>    <span class="fu">report</span>(<span class="fu">make_class</span>(<span class="dv">192</span>, difficulty), <span class="st">&quot;eight classes, 14 tasks&quot;</span>),</span>
+<span id="cb291-29"><a href="items.html#cb291-29" tabindex="-1"></a>    <span class="fu">report</span>(<span class="fu">make_class</span>(<span class="dv">24</span>,  long_test),  <span class="st">&quot;one class, 28 tasks&quot;</span>),</span>
+<span id="cb291-30"><a href="items.html#cb291-30" tabindex="-1"></a>    <span class="fu">report</span>(<span class="fu">make_class</span>(<span class="dv">192</span>, long_test),  <span class="st">&quot;eight classes, 28 tasks&quot;</span>)</span>
+<span id="cb291-31"><a href="items.html#cb291-31" tabindex="-1"></a>  ),</span>
+<span id="cb291-32"><a href="items.html#cb291-32" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;Two levers, two effects, no overlap. Eight times as many children cut the item standard error from 0.59 to 0.19 and left the children&#39;s own precision untouched. Twice as many tasks cut each child&#39;s standard error from 0.74 to 0.51 and left the item precision untouched.&quot;</span></span>
+<span id="cb291-33"><a href="items.html#cb291-33" tabindex="-1"></a>)</span></code></pre></div>
 <table>
 <caption><span id="tab:irt-two-resources">Table 8.15: </span>Two levers, two effects, no overlap. Eight times as many children cut the item standard error from 0.59 to 0.19 and left the children's own precision untouched. Twice as many tasks cut each child's standard error from 0.74 to 0.51 and left the item precision untouched.</caption>
 <colgroup>
@@ -2724,6 +2750,15 @@ of perfectly targeted items that could achieve it is <input class='webex-solveme
 <p>Her colleague suggests testing all eight Year 3 classes with the same fourteen
 tasks instead, "because more data is better". After that, each child's standard
 error will be <select class='webex-select'><option value='blank'></option><option value=''>about half as large</option><option value=''>about a third as large</option><option value='answer'>essentially unchanged</option><option value=''>impossible to say</option></select>.</p>
+<div class="webex-solution">
+<button>
+Solutions
+</button>
+<ul>
+<li><strong>16:</strong> <span class="math inline">\(0.5 = 2/\sqrt{k}\)</span> gives <span class="math inline">\(\sqrt{k} = 4\)</span>, so <span class="math inline">\(k = 16\)</span>.</li>
+<li><strong>Essentially unchanged:</strong> more children tell us more about the <em>tasks</em>. Each child still answers the same fourteen.</li>
+</ul>
+</div>
 </div>
 </div>
 </div>
@@ -2762,10 +2797,10 @@ would have happened otherwise</em>.</p>
 <!-- </div> -->
 <div class="footnotes">
 <hr />
-<ol start="143">
-<li id="fn143"><p>Mair, P., &amp; Hatzinger, R. (2007). Extended Rasch modeling: The <code>eRm</code> package for the application of IRT models in R. <em>Journal of Statistical Software</em>, 20(9), 1–20. <a href="https://doi.org/10.18637/jss.v020.i09" class="uri">https://doi.org/10.18637/jss.v020.i09</a><a href="items.html#fnref143" class="footnote-back">↩︎</a></p></li>
-<li id="fn144"><p>Warm, T. A. (1989). Weighted likelihood estimation of ability in item response theory. <em>Psychometrika</em>, 54(3), 427–450. <a href="https://doi.org/10.1007/BF02294627" class="uri">https://doi.org/10.1007/BF02294627</a><a href="items.html#fnref144" class="footnote-back">↩︎</a></p></li>
-<li id="fn145"><p>Linacre, J. M. (1994). Sample size and item calibration stability. <em>Rasch Measurement Transactions</em>, 7(4), 328. The often-quoted table gives 16–36 persons for ±1 logit at 99% confidence, 64–144 for ±0.5 logit at 95%, and 108–243 for ±0.3 logit at 95% with a well-targeted test.<a href="items.html#fnref145" class="footnote-back">↩︎</a></p></li>
+<ol start="144">
+<li id="fn144"><p>Mair, P., &amp; Hatzinger, R. (2007). Extended Rasch modeling: The <code>eRm</code> package for the application of IRT models in R. <em>Journal of Statistical Software</em>, 20(9), 1–20. <a href="https://doi.org/10.18637/jss.v020.i09" class="uri">https://doi.org/10.18637/jss.v020.i09</a><a href="items.html#fnref144" class="footnote-back">↩︎</a></p></li>
+<li id="fn145"><p>Warm, T. A. (1989). Weighted likelihood estimation of ability in item response theory. <em>Psychometrika</em>, 54(3), 427–450. <a href="https://doi.org/10.1007/BF02294627" class="uri">https://doi.org/10.1007/BF02294627</a><a href="items.html#fnref145" class="footnote-back">↩︎</a></p></li>
+<li id="fn146"><p>Linacre, J. M. (1994). Sample size and item calibration stability. <em>Rasch Measurement Transactions</em>, 7(4), 328. The often-quoted table gives 16–36 persons for ±1 logit at 99% confidence, 64–144 for ±0.5 logit at 95%, and 108–243 for ±0.3 logit at 95% with a well-targeted test.<a href="items.html#fnref146" class="footnote-back">↩︎</a></p></li>
 </ol>
 </div>
 <script>
