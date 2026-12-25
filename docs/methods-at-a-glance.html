@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="en-GB" xml:lang="en-GB">
+<head>
+
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>Methods at a Glance | Becoming Fluent in Data</title>
+  <meta name="description" content="Learn data analysis from the ground up, with R: from reading a table to regression, latent variables and causal inference. Every method starts with an everyday picture and a small example worked out by hand." />
+  <meta name="generator" content="bookdown 0.47 and GitBook 2.6.7" />
+
+  <meta property="og:title" content="Methods at a Glance | Becoming Fluent in Data" />
+  <meta property="og:type" content="book" />
+  <meta property="og:image" content="https://becoming-fluent-in-data.com/images/Cover-web.jpg" />
+  <meta property="og:description" content="Learn data analysis from the ground up, with R: from reading a table to regression, latent variables and causal inference. Every method starts with an everyday picture and a small example worked out by hand." />
+  <meta name="github-repo" content="MarcoKuehne/marcokuehne.github.io" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Methods at a Glance | Becoming Fluent in Data" />
+  
+  <meta name="twitter:description" content="Learn data analysis from the ground up, with R: from reading a table to regression, latent variables and causal inference. Every method starts with an everyday picture and a small example worked out by hand." />
+  <meta name="twitter:image" content="https://becoming-fluent-in-data.com/images/Cover-web.jpg" />
+
+<meta name="author" content="Marco Kühne" />
+
+
+<meta name="date" content="2026-12-25" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  
+  <link rel="shortcut icon" href="images/Logo.ico" type="image/x-icon" />
+<link rel="prev" href="index.html"/>
+<link rel="next" href="software.html"/>
+<script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fuse.js@6.4.6/dist/fuse.min.js"></script>
+<link href="libs/gitbook-2.6.7/css/style.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-table.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-bookdown.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-highlight.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-search.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-fontsettings.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-clipboard.css" rel="stylesheet" />
+
+
+
+
+
+
+
+
+<link href="libs/anchor-sections-1.1.0/anchor-sections.css" rel="stylesheet" />
+<link href="libs/anchor-sections-1.1.0/anchor-sections-hash.css" rel="stylesheet" />
+<script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
+<link href="libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet" />
+<script src="libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<link href="libs/tippyjs-3.2.0/themes/google.css" rel="stylesheet" />
+<link href="libs/tippyjs-3.2.0/themes/light-border.css" rel="stylesheet" />
+<link href="libs/tippyjs-3.2.0/themes/light.css" rel="stylesheet" />
+<link href="libs/tippyjs-3.2.0/themes/translucent.css" rel="stylesheet" />
+<script src="libs/tippyjs-3.2.0/tippy.all.min.js"></script>
+<script src="libs/tippy-binding-0.1.0/tippy.js"></script>
+<link href="libs/datatables-css-0.0.0/datatables-crosstalk.css" rel="stylesheet" />
+<script src="libs/datatables-binding-0.34.0/datatables.js"></script>
+<link href="libs/dt-core-1.13.6/css/jquery.dataTables.min.css" rel="stylesheet" />
+<link href="libs/dt-core-1.13.6/css/jquery.dataTables.extra.css" rel="stylesheet" />
+<script src="libs/dt-core-1.13.6/js/jquery.dataTables.min.js"></script>
+<link href="libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet" />
+<script src="libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
+<script src="libs/kePrint-0.0.1/kePrint.js"></script>
+<link href="libs/lightable-0.0.1/lightable.css" rel="stylesheet" />
+<link href="libs/bsTable-3.3.7/bootstrapTable.min.css" rel="stylesheet" />
+<script src="libs/bsTable-3.3.7/bootstrapTable.js"></script>
+<link href="libs/leaflet-1.3.1/leaflet.css" rel="stylesheet" />
+<script src="libs/leaflet-1.3.1/leaflet.js"></script>
+<link href="libs/leafletfix-1.0.0/leafletfix.css" rel="stylesheet" />
+<script src="libs/proj4-2.6.2/proj4.min.js"></script>
+<script src="libs/Proj4Leaflet-1.0.1/proj4leaflet.js"></script>
+<link href="libs/rstudio_leaflet-1.3.1/rstudio_leaflet.css" rel="stylesheet" />
+<script src="libs/leaflet-binding-2.2.3/leaflet.js"></script>
+<script src="libs/HomeButton-0.0.1/home-button.js"></script>
+<script src="libs/HomeButton-0.0.1/easy-button-src.min.js"></script>
+<link href="libs/University-CSS-0.0.1/University_home-button.css" rel="stylesheet" />
+<script src="libs/clipboard-0.0.1/setClipboardText.js"></script>
+<link href="libs/mapviewCSS-0.0.1/mapview-popup.css" rel="stylesheet" />
+<link href="libs/mapviewCSS-0.0.1/mapview.css" rel="stylesheet" />
+<link href="libs/nouislider-7.0.10/jquery.nouislider.min.css" rel="stylesheet" />
+<script src="libs/nouislider-7.0.10/jquery.nouislider.min.js"></script>
+<link href="libs/selectize-0.12.0/selectize.bootstrap3.css" rel="stylesheet" />
+<script src="libs/selectize-0.12.0/selectize.min.js"></script>
+<script type="application/json" class="js-hypothesis-config">
+{
+"showHighlights": false
+}
+</script>
+<script async defer src="https://hypothes.is/embed.js"></script>
+
+
+
+<style type="text/css">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #204a87; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #8f5902; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #204a87; font-weight: bold; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+
+<style type="text/css">
+  
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+</style>
+<style type="text/css">
+/* Used with Pandoc 2.11+ new --citeproc when CSL is used */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}
+</style>
+
+<link rel="stylesheet" href="www/webex.css" type="text/css" />
+<link rel="stylesheet" href="css/style.css" type="text/css" />
+<link rel="stylesheet" href="css/boxes.css" type="text/css" />
+</head>
+
+<body>
+
+
+
+  <div class="book without-animation with-summary font-size-2 font-family-1" data-basepath=".">
+
+    <div class="book-summary">
+      <nav role="navigation">
+
+<ul class="summary">
+<li><a href="https://becoming-fluent-in-data.com/">Becoming Fluent in Data</a></li>
+<li><p class="aligncenter"><img src="images/Logo.png" width="60%" height="60%"></p></li>
+
+<li class="divider"></li>
+<li class="part"><span><b>I Introduction</b></span></li>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html"><i class="fa fa-check"></i>Preface</a>
+<ul>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html#from-dust-and-dark"><i class="fa fa-check"></i>From Dust and dark</a></li>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html#learning-like-a-dolphin-swims"><i class="fa fa-check"></i>Learning like a dolphin swims</a></li>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html#teach-learn-repeat"><i class="fa fa-check"></i>Teach – Learn – Repeat</a></li>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html#doing-something-meaningful-with-data"><i class="fa fa-check"></i>Doing something meaningful with data</a></li>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html#about-this-book"><i class="fa fa-check"></i>About this book</a></li>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html#about-the-author"><i class="fa fa-check"></i>About the author</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path="methods-at-a-glance.html"><a href="methods-at-a-glance.html"><i class="fa fa-check"></i>Methods at a Glance</a>
+<ul>
+<li class="chapter" data-level="" data-path="methods-at-a-glance.html"><a href="methods-at-a-glance.html#met-find"><i class="fa fa-check"></i>Find a Term</a></li>
+<li class="chapter" data-level="" data-path="methods-at-a-glance.html"><a href="methods-at-a-glance.html#met-book"><i class="fa fa-check"></i>The Whole Book</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path="software.html"><a href="software.html"><i class="fa fa-check"></i>Software</a>
+<ul>
+<li class="chapter" data-level="" data-path="why-code.html"><a href="why-code.html"><i class="fa fa-check"></i>Why code?</a>
+<ul>
+<li class="chapter" data-level="" data-path="why-code.html"><a href="why-code.html#why-r"><i class="fa fa-check"></i>Why R?</a></li>
+<li class="chapter" data-level="" data-path="why-code.html"><a href="why-code.html#why-the-tidyverse"><i class="fa fa-check"></i>Why the tidyverse?</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path="intro-to-r.html"><a href="intro-to-r.html"><i class="fa fa-check"></i>Intro to R</a>
+<ul>
+<li class="chapter" data-level="" data-path="intro-to-r.html"><a href="intro-to-r.html#r-is-a-calculator"><i class="fa fa-check"></i>R is a calculator</a></li>
+<li class="chapter" data-level="" data-path="intro-to-r.html"><a href="intro-to-r.html#r-is-more-than-a-calculator"><i class="fa fa-check"></i>R is more than a calculator</a></li>
+<li class="chapter" data-level="" data-path="intro-to-r.html"><a href="intro-to-r.html#objects-giving-things-a-name"><i class="fa fa-check"></i>Objects: giving things a name</a></li>
+<li class="chapter" data-level="" data-path="intro-to-r.html"><a href="intro-to-r.html#vectors"><i class="fa fa-check"></i>Vectors</a></li>
+<li class="chapter" data-level="" data-path="intro-to-r.html"><a href="intro-to-r.html#types-of-values"><i class="fa fa-check"></i>Types of values</a></li>
+<li class="chapter" data-level="" data-path="intro-to-r.html"><a href="intro-to-r.html#data-frames"><i class="fa fa-check"></i>Data frames</a></li>
+<li class="chapter" data-level="" data-path="intro-to-r.html"><a href="intro-to-r.html#functions-and-their-arguments"><i class="fa fa-check"></i>Functions and their arguments</a></li>
+<li class="chapter" data-level="" data-path="intro-to-r.html"><a href="intro-to-r.html#packages"><i class="fa fa-check"></i>Packages</a></li>
+<li class="chapter" data-level="" data-path="intro-to-r.html"><a href="intro-to-r.html#plots-in-base-r"><i class="fa fa-check"></i>Plots in base R</a></li>
+<li class="chapter" data-level="" data-path="intro-to-r.html"><a href="intro-to-r.html#when-something-goes-wrong"><i class="fa fa-check"></i>When something goes wrong</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path="intro-to-tidyverse.html"><a href="intro-to-tidyverse.html"><i class="fa fa-check"></i>Intro to the Tidyverse</a>
+<ul>
+<li class="chapter" data-level="" data-path="intro-to-tidyverse.html"><a href="intro-to-tidyverse.html#meet-the-penguins"><i class="fa fa-check"></i>Meet the penguins</a></li>
+<li class="chapter" data-level="" data-path="intro-to-tidyverse.html"><a href="intro-to-tidyverse.html#reading-data-with-readr"><i class="fa fa-check"></i>Reading data with readr</a></li>
+<li class="chapter" data-level="" data-path="intro-to-tidyverse.html"><a href="intro-to-tidyverse.html#the-verbs-of-dplyr"><i class="fa fa-check"></i>The verbs of dplyr</a></li>
+<li class="chapter" data-level="" data-path="intro-to-tidyverse.html"><a href="intro-to-tidyverse.html#graphs-with-ggplot2"><i class="fa fa-check"></i>Graphs with ggplot2</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path="rstudio-projects.html"><a href="rstudio-projects.html"><i class="fa fa-check"></i>RStudio and projects</a>
+<ul>
+<li class="chapter" data-level="" data-path="rstudio-projects.html"><a href="rstudio-projects.html#the-four-panes"><i class="fa fa-check"></i>The four panes</a></li>
+<li class="chapter" data-level="" data-path="rstudio-projects.html"><a href="rstudio-projects.html#the-project-is-the-unit-of-work"><i class="fa fa-check"></i>The project is the unit of work</a></li>
+<li class="chapter" data-level="" data-path="rstudio-projects.html"><a href="rstudio-projects.html#where-is-my-data"><i class="fa fa-check"></i>Where is my data?</a></li>
+<li class="chapter" data-level="" data-path="rstudio-projects.html"><a href="rstudio-projects.html#absolute-and-relative-paths"><i class="fa fa-check"></i>Absolute and relative paths</a></li>
+<li class="chapter" data-level="" data-path="rstudio-projects.html"><a href="rstudio-projects.html#a-folder-that-scales"><i class="fa fa-check"></i>A folder that scales</a></li>
+<li class="chapter" data-level="" data-path="rstudio-projects.html"><a href="rstudio-projects.html#restart-r-often"><i class="fa fa-check"></i>Restart R, often</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path="version-control.html"><a href="version-control.html"><i class="fa fa-check"></i>Version control, briefly</a>
+<ul>
+<li class="chapter" data-level="" data-path="version-control.html"><a href="version-control.html#the-thing-you-already-know-from-wikipedia"><i class="fa fa-check"></i>The thing you already know from Wikipedia</a></li>
+<li class="chapter" data-level="" data-path="version-control.html"><a href="version-control.html#github-is-also-a-library"><i class="fa fa-check"></i>GitHub is also a library</a></li>
+<li class="chapter" data-level="" data-path="version-control.html"><a href="version-control.html#your-own-history"><i class="fa fa-check"></i>Your own history</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path="where-this-leaves-us.html"><a href="where-this-leaves-us.html"><i class="fa fa-check"></i>Where this leaves us</a></li>
+</ul></li>
+<li class="part"><span><b>II Data</b></span></li>
+<li class="chapter" data-level="1" data-path="foundations.html"><a href="foundations.html"><i class="fa fa-check"></i><b>1</b> Foundations</a>
+<ul>
+<li class="chapter" data-level="1.1" data-path="data-is-everywhere.html"><a href="data-is-everywhere.html"><i class="fa fa-check"></i><b>1.1</b> Data is everywhere</a>
+<ul>
+<li class="chapter" data-level="1.1.1" data-path="data-is-everywhere.html"><a href="data-is-everywhere.html#why-we-measure"><i class="fa fa-check"></i><b>1.1.1</b> Why we measure</a></li>
+<li class="chapter" data-level="1.1.2" data-path="data-is-everywhere.html"><a href="data-is-everywhere.html#means-of-measuring"><i class="fa fa-check"></i><b>1.1.2</b> Means of measuring</a></li>
+<li class="chapter" data-level="1.1.3" data-path="data-is-everywhere.html"><a href="data-is-everywhere.html#types-of-data"><i class="fa fa-check"></i><b>1.1.3</b> Types of data</a></li>
+<li class="chapter" data-level="1.1.4" data-path="data-is-everywhere.html"><a href="data-is-everywhere.html#can-we-measure-everything"><i class="fa fa-check"></i><b>1.1.4</b> Can we measure everything?</a></li>
+<li class="chapter" data-level="1.1.5" data-path="data-is-everywhere.html"><a href="data-is-everywhere.html#the-reality-behind-the-data"><i class="fa fa-check"></i><b>1.1.5</b> The reality behind the data</a></li>
+</ul></li>
+<li class="chapter" data-level="1.2" data-path="stories-and-visuals.html"><a href="stories-and-visuals.html"><i class="fa fa-check"></i><b>1.2</b> Stories and Visuals</a>
+<ul>
+<li class="chapter" data-level="1.2.1" data-path="stories-and-visuals.html"><a href="stories-and-visuals.html#facts"><i class="fa fa-check"></i><b>1.2.1</b> Facts</a></li>
+<li class="chapter" data-level="1.2.2" data-path="stories-and-visuals.html"><a href="stories-and-visuals.html#visualization"><i class="fa fa-check"></i><b>1.2.2</b> Visualisation</a></li>
+<li class="chapter" data-level="1.2.3" data-path="stories-and-visuals.html"><a href="stories-and-visuals.html#telling-a-story"><i class="fa fa-check"></i><b>1.2.3</b> Telling a story</a></li>
+<li class="chapter" data-level="1.2.4" data-path="stories-and-visuals.html"><a href="stories-and-visuals.html#mans-best-friend"><i class="fa fa-check"></i><b>1.2.4</b> Man's best friend</a></li>
+<li class="chapter" data-level="1.2.5" data-path="stories-and-visuals.html"><a href="stories-and-visuals.html#less-is-more"><i class="fa fa-check"></i><b>1.2.5</b> Less is more</a></li>
+<li class="chapter" data-level="1.2.6" data-path="stories-and-visuals.html"><a href="stories-and-visuals.html#never-use-pie-charts"><i class="fa fa-check"></i><b>1.2.6</b> Never use pie charts</a></li>
+<li class="chapter" data-level="1.2.7" data-path="stories-and-visuals.html"><a href="stories-and-visuals.html#stories-bars"><i class="fa fa-check"></i><b>1.2.7</b> Then why use bars at all?</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="2" data-path="structured-data.html"><a href="structured-data.html"><i class="fa fa-check"></i><b>2</b> Structured Data</a>
+<ul>
+<li class="chapter" data-level="2.1" data-path="tabular-data.html"><a href="tabular-data.html"><i class="fa fa-check"></i><b>2.1</b> Tabular Data</a>
+<ul>
+<li class="chapter" data-level="2.1.1" data-path="tabular-data.html"><a href="tabular-data.html#types-of-tabular-data"><i class="fa fa-check"></i><b>2.1.1</b> Types of Tabular Data</a></li>
+</ul></li>
+<li class="chapter" data-level="2.2" data-path="panel-data.html"><a href="panel-data.html"><i class="fa fa-check"></i><b>2.2</b> Panel Data</a>
+<ul>
+<li class="chapter" data-level="2.2.1" data-path="panel-data.html"><a href="panel-data.html#unemployment"><i class="fa fa-check"></i><b>2.2.1</b> Unemployment</a></li>
+<li class="chapter" data-level="2.2.2" data-path="panel-data.html"><a href="panel-data.html#application"><i class="fa fa-check"></i><b>2.2.2</b> Application</a></li>
+<li class="chapter" data-level="2.2.3" data-path="panel-data.html"><a href="panel-data.html#panel-studies"><i class="fa fa-check"></i><b>2.2.3</b> Panel Studies</a></li>
+</ul></li>
+<li class="chapter" data-level="2.3" data-path="time-data.html"><a href="time-data.html"><i class="fa fa-check"></i><b>2.3</b> Time Data</a>
+<ul>
+<li class="chapter" data-level="2.3.1" data-path="time-data.html"><a href="time-data.html#measuring-time"><i class="fa fa-check"></i><b>2.3.1</b> Measuring Time</a></li>
+<li class="chapter" data-level="2.3.2" data-path="time-data.html"><a href="time-data.html#measuring-dates"><i class="fa fa-check"></i><b>2.3.2</b> Measuring Dates</a></li>
+<li class="chapter" data-level="2.3.3" data-path="time-data.html"><a href="time-data.html#your-first-time-in-r"><i class="fa fa-check"></i><b>2.3.3</b> Your First Time (in R)</a></li>
+<li class="chapter" data-level="2.3.4" data-path="time-data.html"><a href="time-data.html#time-zones"><i class="fa fa-check"></i><b>2.3.4</b> Time Zones</a></li>
+<li class="chapter" data-level="2.3.5" data-path="time-data.html"><a href="time-data.html#time-management-in-r"><i class="fa fa-check"></i><b>2.3.5</b> Time Management in R</a></li>
+<li class="chapter" data-level="2.3.6" data-path="time-data.html"><a href="time-data.html#coffee-spending"><i class="fa fa-check"></i><b>2.3.6</b> Coffee Spending</a></li>
+<li class="chapter" data-level="2.3.7" data-path="time-data.html"><a href="time-data.html#run-chart-grouped-cleaned"><i class="fa fa-check"></i><b>2.3.7</b> Run Chart Grouped Cleaned</a></li>
+</ul></li>
+<li class="chapter" data-level="2.4" data-path="remote-data.html"><a href="remote-data.html"><i class="fa fa-check"></i><b>2.4</b> Remote Data</a>
+<ul>
+<li class="chapter" data-level="2.4.1" data-path="remote-data.html"><a href="remote-data.html#databases"><i class="fa fa-check"></i><b>2.4.1</b> Databases</a></li>
+<li class="chapter" data-level="2.4.2" data-path="remote-data.html"><a href="remote-data.html#web-apis"><i class="fa fa-check"></i><b>2.4.2</b> Web APIs</a></li>
+<li class="chapter" data-level="2.4.3" data-path="remote-data.html"><a href="remote-data.html#the-same-idea-twice"><i class="fa fa-check"></i><b>2.4.3</b> The same idea twice</a></li>
+</ul></li>
+<li class="chapter" data-level="2.5" data-path="files-and-formats.html"><a href="files-and-formats.html"><i class="fa fa-check"></i><b>2.5</b> Files and Formats</a>
+<ul>
+<li class="chapter" data-level="2.5.1" data-path="files-and-formats.html"><a href="files-and-formats.html#fmt-columns"><i class="fa fa-check"></i><b>2.5.1</b> The tyranny of the column</a></li>
+<li class="chapter" data-level="2.5.2" data-path="files-and-formats.html"><a href="files-and-formats.html#fmt-codebook"><i class="fa fa-check"></i><b>2.5.2</b> The codebook never went away</a></li>
+<li class="chapter" data-level="2.5.3" data-path="files-and-formats.html"><a href="files-and-formats.html#fmt-what-is-a-file"><i class="fa fa-check"></i><b>2.5.3</b> What a file is, and what a format is</a></li>
+<li class="chapter" data-level="2.5.4" data-path="files-and-formats.html"><a href="files-and-formats.html#fmt-text-editor"><i class="fa fa-check"></i><b>2.5.4</b> Everything is a text file (until it is not)</a></li>
+<li class="chapter" data-level="2.5.5" data-path="files-and-formats.html"><a href="files-and-formats.html#fmt-nested"><i class="fa fa-check"></i><b>2.5.5</b> When the rectangle ends</a></li>
+<li class="chapter" data-level="2.5.6" data-path="files-and-formats.html"><a href="files-and-formats.html#fmt-columnar"><i class="fa fa-check"></i><b>2.5.6</b> When one machine is not enough</a></li>
+<li class="chapter" data-level="2.5.7" data-path="files-and-formats.html"><a href="files-and-formats.html#fmt-bridge"><i class="fa fa-check"></i><b>2.5.7</b> Where this leaves us</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="3" data-path="unstructured-data.html"><a href="unstructured-data.html"><i class="fa fa-check"></i><b>3</b> Unstructured Data</a>
+<ul>
+<li class="chapter" data-level="3.1" data-path="web-data.html"><a href="web-data.html"><i class="fa fa-check"></i><b>3.1</b> Web Data</a>
+<ul>
+<li class="chapter" data-level="3.1.1" data-path="web-data.html"><a href="web-data.html#most-expensive-paintings"><i class="fa fa-check"></i><b>3.1.1</b> Most expensive paintings</a></li>
+<li class="chapter" data-level="3.1.2" data-path="web-data.html"><a href="web-data.html#student-numbers-at-viadrina"><i class="fa fa-check"></i><b>3.1.2</b> Student numbers at Viadrina</a></li>
+<li class="chapter" data-level="3.1.3" data-path="web-data.html"><a href="web-data.html#what-scraping-is-good-for"><i class="fa fa-check"></i><b>3.1.3</b> What scraping is good for</a></li>
+</ul></li>
+<li class="chapter" data-level="3.2" data-path="text-data.html"><a href="text-data.html"><i class="fa fa-check"></i><b>3.2</b> Text Data</a>
+<ul>
+<li class="chapter" data-level="3.2.1" data-path="text-data.html"><a href="text-data.html#txt-question"><i class="fa fa-check"></i><b>3.2.1</b> Is Text Just a Long String in a Cell?</a></li>
+<li class="chapter" data-level="3.2.2" data-path="text-data.html"><a href="text-data.html#txt-cell"><i class="fa fa-check"></i><b>3.2.2</b> Rung 0: Text in a Cell</a></li>
+<li class="chapter" data-level="3.2.3" data-path="text-data.html"><a href="text-data.html#txt-tidy"><i class="fa fa-check"></i><b>3.2.3</b> Rung 1: One Token per Row</a></li>
+<li class="chapter" data-level="3.2.4" data-path="text-data.html"><a href="text-data.html#txt-dtm"><i class="fa fa-check"></i><b>3.2.4</b> Rung 2: The Document-Term Matrix</a></li>
+<li class="chapter" data-level="3.2.5" data-path="text-data.html"><a href="text-data.html#txt-embed"><i class="fa fa-check"></i><b>3.2.5</b> Rung 3: Embeddings</a></li>
+<li class="chapter" data-level="3.2.6" data-path="text-data.html"><a href="text-data.html#txt-sentiment"><i class="fa fa-check"></i><b>3.2.6</b> Sentiment: A Method Worth Distrusting</a></li>
+<li class="chapter" data-level="3.2.7" data-path="text-data.html"><a href="text-data.html#txt-llm"><i class="fa fa-check"></i><b>3.2.7</b> What About Language Models?</a></li>
+<li class="chapter" data-level="3.2.8" data-path="text-data.html"><a href="text-data.html#txt-principles"><i class="fa fa-check"></i><b>3.2.8</b> Four Principles</a></li>
+<li class="chapter" data-level="3.2.9" data-path="text-data.html"><a href="text-data.html#txt-limits"><i class="fa fa-check"></i><b>3.2.9</b> What the Numbers Do Not Say</a></li>
+</ul></li>
+<li class="chapter" data-level="3.3" data-path="geo-data.html"><a href="geo-data.html"><i class="fa fa-check"></i><b>3.3</b> Geo Data</a>
+<ul>
+<li class="chapter" data-level="3.3.1" data-path="geo-data.html"><a href="geo-data.html#geo-coordinates"><i class="fa fa-check"></i><b>3.3.1</b> Geo coordinates</a></li>
+<li class="chapter" data-level="3.3.2" data-path="geo-data.html"><a href="geo-data.html#points-and-polygons"><i class="fa fa-check"></i><b>3.3.2</b> Points And Polygons</a></li>
+<li class="chapter" data-level="3.3.3" data-path="geo-data.html"><a href="geo-data.html#google-takeout"><i class="fa fa-check"></i><b>3.3.3</b> Google Takeout</a></li>
+<li class="chapter" data-level="3.3.4" data-path="geo-data.html"><a href="geo-data.html#blood-donation"><i class="fa fa-check"></i><b>3.3.4</b> Blood Donation</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="4" data-path="imperfect-data.html"><a href="imperfect-data.html"><i class="fa fa-check"></i><b>4</b> Imperfect Data</a>
+<ul>
+<li class="chapter" data-level="4.1" data-path="missing-data.html"><a href="missing-data.html"><i class="fa fa-check"></i><b>4.1</b> Missing Data</a>
+<ul>
+<li class="chapter" data-level="4.1.1" data-path="missing-data.html"><a href="missing-data.html#md-why"><i class="fa fa-check"></i><b>4.1.1</b> What Is Missing, and What It Costs</a></li>
+<li class="chapter" data-level="4.1.2" data-path="missing-data.html"><a href="missing-data.html#md-codes"><i class="fa fa-check"></i><b>4.1.2</b> How Absence Gets Written Down</a></li>
+<li class="chapter" data-level="4.1.3" data-path="missing-data.html"><a href="missing-data.html#md-in-r"><i class="fa fa-check"></i><b>4.1.3</b> What R Does With <code>NA</code></a></li>
+<li class="chapter" data-level="4.1.4" data-path="missing-data.html"><a href="missing-data.html#md-listwise"><i class="fa fa-check"></i><b>4.1.4</b> Why Everyone Does Complete-Case Analysis</a></li>
+<li class="chapter" data-level="4.1.5" data-path="missing-data.html"><a href="missing-data.html#md-mechanisms"><i class="fa fa-check"></i><b>4.1.5</b> Three Mechanisms</a></li>
+<li class="chapter" data-level="4.1.6" data-path="missing-data.html"><a href="missing-data.html#md-pattern"><i class="fa fa-check"></i><b>4.1.6</b> Looking at the Pattern</a></li>
+<li class="chapter" data-level="4.1.7" data-path="missing-data.html"><a href="missing-data.html#md-remedies"><i class="fa fa-check"></i><b>4.1.7</b> What Can Be Done</a></li>
+<li class="chapter" data-level="4.1.8" data-path="missing-data.html"><a href="missing-data.html#md-models"><i class="fa fa-check"></i><b>4.1.8</b> Which Models Need Complete Data?</a></li>
+<li class="chapter" data-level="4.1.9" data-path="missing-data.html"><a href="missing-data.html#md-reporting"><i class="fa fa-check"></i><b>4.1.9</b> What Should Be Reported</a></li>
+<li class="chapter" data-level="4.1.10" data-path="missing-data.html"><a href="missing-data.html#md-people"><i class="fa fa-check"></i><b>4.1.10</b> The People Behind the Gaps</a></li>
+</ul></li>
+<li class="chapter" data-level="4.2" data-path="synthetic-data.html"><a href="synthetic-data.html"><i class="fa fa-check"></i><b>4.2</b> Synthetic Data</a>
+<ul>
+<li class="chapter" data-level="4.2.1" data-path="synthetic-data.html"><a href="synthetic-data.html#syn-waves"><i class="fa fa-check"></i><b>4.2.1</b> Three Waves</a></li>
+<li class="chapter" data-level="4.2.2" data-path="synthetic-data.html"><a href="synthetic-data.html#syn-rubin"><i class="fa fa-check"></i><b>4.2.2</b> Rubin's Inversion</a></li>
+<li class="chapter" data-level="4.2.3" data-path="synthetic-data.html"><a href="synthetic-data.html#syn-byhand"><i class="fa fa-check"></i><b>4.2.3</b> Building One by Hand</a></li>
+<li class="chapter" data-level="4.2.4" data-path="synthetic-data.html"><a href="synthetic-data.html#syn-evidence"><i class="fa fa-check"></i><b>4.2.4</b> Does It Actually Work?</a></li>
+<li class="chapter" data-level="4.2.5" data-path="synthetic-data.html"><a href="synthetic-data.html#syn-privacy"><i class="fa fa-check"></i><b>4.2.5</b> The Privacy Illusion</a></li>
+<li class="chapter" data-level="4.2.6" data-path="synthetic-data.html"><a href="synthetic-data.html#syn-moments"><i class="fa fa-check"></i><b>4.2.6</b> A Fourth Way: Share the Moments</a></li>
+<li class="chapter" data-level="4.2.7" data-path="synthetic-data.html"><a href="synthetic-data.html#syn-silicon"><i class="fa fa-check"></i><b>4.2.7</b> The Second Wave Is Not the Third</a></li>
+<li class="chapter" data-level="4.2.8" data-path="synthetic-data.html"><a href="synthetic-data.html#syn-breaks"><i class="fa fa-check"></i><b>4.2.8</b> Where It Breaks</a></li>
+<li class="chapter" data-level="4.2.9" data-path="synthetic-data.html"><a href="synthetic-data.html#syn-conditions"><i class="fa fa-check"></i><b>4.2.9</b> What Would Have to Be True</a></li>
+<li class="chapter" data-level="4.2.10" data-path="synthetic-data.html"><a href="synthetic-data.html#syn-uses"><i class="fa fa-check"></i><b>4.2.10</b> What It Is Good For</a></li>
+<li class="chapter" data-level="4.2.11" data-path="synthetic-data.html"><a href="synthetic-data.html#syn-map"><i class="fa fa-check"></i><b>4.2.11</b> The Map Is Not the Territory</a></li>
+</ul></li>
+</ul></li>
+<li class="part"><span><b>III Analysis</b></span></li>
+<li class="chapter" data-level="5" data-path="compare.html"><a href="compare.html"><i class="fa fa-check"></i><b>5</b> Compare</a>
+<ul>
+<li class="chapter" data-level="5.1" data-path="relationships.html"><a href="relationships.html"><i class="fa fa-check"></i><b>5.1</b> Relationships</a>
+<ul>
+<li class="chapter" data-level="5.1.1" data-path="relationships.html"><a href="relationships.html#storks-deliver-babies"><i class="fa fa-check"></i><b>5.1.1</b> Storks Deliver Babies</a></li>
+<li class="chapter" data-level="5.1.2" data-path="relationships.html"><a href="relationships.html#statistics"><i class="fa fa-check"></i><b>5.1.2</b> Statistics</a></li>
+<li class="chapter" data-level="5.1.3" data-path="relationships.html"><a href="relationships.html#visualizations"><i class="fa fa-check"></i><b>5.1.3</b> Visualisations</a></li>
+<li class="chapter" data-level="5.1.4" data-path="relationships.html"><a href="relationships.html#spurious-relationships"><i class="fa fa-check"></i><b>5.1.4</b> Spurious Relationships</a></li>
+<li class="chapter" data-level="" data-path="relationships.html"><a href="relationships.html#readings"><i class="fa fa-check"></i>Readings</a></li>
+</ul></li>
+<li class="chapter" data-level="5.2" data-path="comparing-means.html"><a href="comparing-means.html"><i class="fa fa-check"></i><b>5.2</b> Comparing Means</a>
+<ul>
+<li class="chapter" data-level="5.2.1" data-path="comparing-means.html"><a href="comparing-means.html#cm-guinness"><i class="fa fa-check"></i><b>5.2.1</b> A brewer invents modern statistics</a></li>
+<li class="chapter" data-level="5.2.2" data-path="comparing-means.html"><a href="comparing-means.html#cm-data"><i class="fa fa-check"></i><b>5.2.2</b> The data: seven cohorts of students</a></li>
+<li class="chapter" data-level="5.2.3" data-path="comparing-means.html"><a href="comparing-means.html#cm-signal"><i class="fa fa-check"></i><b>5.2.3</b> Signal and noise</a></li>
+<li class="chapter" data-level="5.2.4" data-path="comparing-means.html"><a href="comparing-means.html#cm-one-sample"><i class="fa fa-check"></i><b>5.2.4</b> One mean against a benchmark</a></li>
+<li class="chapter" data-level="5.2.5" data-path="comparing-means.html"><a href="comparing-means.html#cm-two-sample"><i class="fa fa-check"></i><b>5.2.5</b> Two independent groups</a></li>
+<li class="chapter" data-level="5.2.6" data-path="comparing-means.html"><a href="comparing-means.html#cm-paired"><i class="fa fa-check"></i><b>5.2.6</b> Paired observations</a></li>
+<li class="chapter" data-level="5.2.7" data-path="comparing-means.html"><a href="comparing-means.html#cm-onwards"><i class="fa fa-check"></i><b>5.2.7</b> Where this is going</a></li>
+</ul></li>
+<li class="chapter" data-level="5.3" data-path="partitioning-variation.html"><a href="partitioning-variation.html"><i class="fa fa-check"></i><b>5.3</b> Partitioning Variation</a>
+<ul>
+<li class="chapter" data-level="5.3.1" data-path="partitioning-variation.html"><a href="partitioning-variation.html#pv-rothamsted"><i class="fa fa-check"></i><b>5.3.1</b> Muck and mathematics</a></li>
+<li class="chapter" data-level="5.3.2" data-path="partitioning-variation.html"><a href="partitioning-variation.html#pv-idea"><i class="fa fa-check"></i><b>5.3.2</b> The idea: total = between + within</a></li>
+<li class="chapter" data-level="5.3.3" data-path="partitioning-variation.html"><a href="partitioning-variation.html#pv-multiple"><i class="fa fa-check"></i><b>5.3.3</b> Why not just run many t-tests?</a></li>
+<li class="chapter" data-level="5.3.4" data-path="partitioning-variation.html"><a href="partitioning-variation.html#pv-dogs"><i class="fa fa-check"></i><b>5.3.4</b> Do big dogs die younger, part two</a></li>
+<li class="chapter" data-level="5.3.5" data-path="partitioning-variation.html"><a href="partitioning-variation.html#pv-regression"><i class="fa fa-check"></i><b>5.3.5</b> ANOVA is also a regression</a></li>
+<li class="chapter" data-level="5.3.6" data-path="partitioning-variation.html"><a href="partitioning-variation.html#pv-ancova"><i class="fa fa-check"></i><b>5.3.6</b> ANCOVA: the control variable enters</a></li>
+<li class="chapter" data-level="5.3.7" data-path="partitioning-variation.html"><a href="partitioning-variation.html#pv-beyond"><i class="fa fa-check"></i><b>5.3.7</b> Beyond the mean</a></li>
+<li class="chapter" data-level="" data-path="partitioning-variation.html"><a href="partitioning-variation.html#pv-readings"><i class="fa fa-check"></i>Readings</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="6" data-path="model.html"><a href="model.html"><i class="fa fa-check"></i><b>6</b> Model</a>
+<ul>
+<li class="chapter" data-level="6.1" data-path="regression.html"><a href="regression.html"><i class="fa fa-check"></i><b>6.1</b> Regression</a>
+<ul>
+<li class="chapter" data-level="6.1.1" data-path="regression.html"><a href="regression.html#old-but-gold"><i class="fa fa-check"></i><b>6.1.1</b> Old but Gold</a></li>
+<li class="chapter" data-level="6.1.2" data-path="regression.html"><a href="regression.html#reg-data-is-everywhere"><i class="fa fa-check"></i><b>6.1.2</b> Data is everywhere</a></li>
+<li class="chapter" data-level="6.1.3" data-path="regression.html"><a href="regression.html#for-the-truly-dedicated"><i class="fa fa-check"></i><b>6.1.3</b> The algebra behind lm()</a></li>
+<li class="chapter" data-level="6.1.4" data-path="regression.html"><a href="regression.html#survival-of-the-fittest-line"><i class="fa fa-check"></i><b>6.1.4</b> Survival of the Fittest Line</a></li>
+<li class="chapter" data-level="6.1.5" data-path="regression.html"><a href="regression.html#on-the-shoulders-of-giants"><i class="fa fa-check"></i><b>6.1.5</b> On the Shoulders of Giants</a></li>
+</ul></li>
+<li class="chapter" data-level="6.2" data-path="linear-models.html"><a href="linear-models.html"><i class="fa fa-check"></i><b>6.2</b> Linear Models</a>
+<ul>
+<li class="chapter" data-level="6.2.1" data-path="linear-models.html"><a href="linear-models.html#what-you-deserve-is-what-you-get"><i class="fa fa-check"></i><b>6.2.1</b> What You Deserve Is What You Get</a></li>
+<li class="chapter" data-level="6.2.2" data-path="linear-models.html"><a href="linear-models.html#data-sample"><i class="fa fa-check"></i><b>6.2.2</b> Data &amp; Sample</a></li>
+<li class="chapter" data-level="6.2.3" data-path="linear-models.html"><a href="linear-models.html#lin-data-visualisation"><i class="fa fa-check"></i><b>6.2.3</b> Data Visualisation</a></li>
+<li class="chapter" data-level="6.2.4" data-path="linear-models.html"><a href="linear-models.html#simplest-regression"><i class="fa fa-check"></i><b>6.2.4</b> Simplest Regression</a></li>
+<li class="chapter" data-level="6.2.5" data-path="linear-models.html"><a href="linear-models.html#simple-regression"><i class="fa fa-check"></i><b>6.2.5</b> Simple Regression</a></li>
+<li class="chapter" data-level="6.2.6" data-path="linear-models.html"><a href="linear-models.html#parallel-slopes"><i class="fa fa-check"></i><b>6.2.6</b> Parallel Slopes</a></li>
+<li class="chapter" data-level="6.2.7" data-path="linear-models.html"><a href="linear-models.html#model-comparison"><i class="fa fa-check"></i><b>6.2.7</b> Model Comparison</a></li>
+<li class="chapter" data-level="6.2.8" data-path="linear-models.html"><a href="linear-models.html#transform-to-perform"><i class="fa fa-check"></i><b>6.2.8</b> Transform to Perform</a></li>
+</ul></li>
+<li class="chapter" data-level="6.3" data-path="decomposing-differences.html"><a href="decomposing-differences.html"><i class="fa fa-check"></i><b>6.3</b> Decomposing Differences</a></li>
+<li class="chapter" data-level="6.4" data-path="logistic-models.html"><a href="logistic-models.html"><i class="fa fa-check"></i><b>6.4</b> Logistic Models</a>
+<ul>
+<li class="chapter" data-level="6.4.1" data-path="logistic-models.html"><a href="logistic-models.html#log-think-inside-the-box"><i class="fa fa-check"></i><b>6.4.1</b> Think Inside the Box</a></li>
+<li class="chapter" data-level="6.4.2" data-path="logistic-models.html"><a href="logistic-models.html#log-probability-to-odds"><i class="fa fa-check"></i><b>6.4.2</b> From Probability to Odds</a></li>
+<li class="chapter" data-level="6.4.3" data-path="logistic-models.html"><a href="logistic-models.html#log-odds-to-log-odds"><i class="fa fa-check"></i><b>6.4.3</b> From Odds to Log Odds</a></li>
+<li class="chapter" data-level="6.4.4" data-path="logistic-models.html"><a href="logistic-models.html#log-titanic"><i class="fa fa-check"></i><b>6.4.4</b> Titanic Survival</a></li>
+<li class="chapter" data-level="6.4.5" data-path="logistic-models.html"><a href="logistic-models.html#log-bigger-picture"><i class="fa fa-check"></i><b>6.4.5</b> The Bigger Picture</a></li>
+<li class="chapter" data-level="" data-path="logistic-models.html"><a href="logistic-models.html#log-readings"><i class="fa fa-check"></i>Readings</a></li>
+</ul></li>
+<li class="chapter" data-level="6.5" data-path="interactions.html"><a href="interactions.html"><i class="fa fa-check"></i><b>6.5</b> Interactions</a>
+<ul>
+<li class="chapter" data-level="6.5.1" data-path="interactions.html"><a href="interactions.html#motivation"><i class="fa fa-check"></i><b>6.5.1</b> Motivation</a></li>
+<li class="chapter" data-level="6.5.2" data-path="interactions.html"><a href="interactions.html#int-data-sample"><i class="fa fa-check"></i><b>6.5.2</b> Data &amp; Sample</a></li>
+<li class="chapter" data-level="6.5.3" data-path="interactions.html"><a href="interactions.html#throwback-parallel-slopes"><i class="fa fa-check"></i><b>6.5.3</b> Throwback Parallel Slopes</a></li>
+<li class="chapter" data-level="6.5.4" data-path="interactions.html"><a href="interactions.html#regression-with-moderators"><i class="fa fa-check"></i><b>6.5.4</b> Regression with Moderators</a></li>
+<li class="chapter" data-level="6.5.5" data-path="interactions.html"><a href="interactions.html#int-model-comparison"><i class="fa fa-check"></i><b>6.5.5</b> Model Comparison</a></li>
+</ul></li>
+<li class="chapter" data-level="6.6" data-path="marginal-effects.html"><a href="marginal-effects.html"><i class="fa fa-check"></i><b>6.6</b> Marginal Effects</a></li>
+<li class="chapter" data-level="6.7" data-path="generalised-models.html"><a href="generalised-models.html"><i class="fa fa-check"></i><b>6.7</b> Generalised Models</a></li>
+<li class="chapter" data-level="6.8" data-path="learning-from-data.html"><a href="learning-from-data.html"><i class="fa fa-check"></i><b>6.8</b> Learning from Data</a></li>
+<li class="chapter" data-level="6.9" data-path="tests-as-models.html"><a href="tests-as-models.html"><i class="fa fa-check"></i><b>6.9</b> Common Tests Are Linear Models</a>
+<ul>
+<li class="chapter" data-level="6.9.1" data-path="tests-as-models.html"><a href="tests-as-models.html#tm-one-model"><i class="fa fa-check"></i><b>6.9.1</b> The one model</a></li>
+<li class="chapter" data-level="6.9.2" data-path="tests-as-models.html"><a href="tests-as-models.html#tm-one-sample"><i class="fa fa-check"></i><b>6.9.2</b> One mean is an intercept</a></li>
+<li class="chapter" data-level="6.9.3" data-path="tests-as-models.html"><a href="tests-as-models.html#tm-paired"><i class="fa fa-check"></i><b>6.9.3</b> A paired test is a one-sample test on differences</a></li>
+<li class="chapter" data-level="6.9.4" data-path="tests-as-models.html"><a href="tests-as-models.html#tm-two-sample"><i class="fa fa-check"></i><b>6.9.4</b> Two groups is a dummy variable</a></li>
+<li class="chapter" data-level="6.9.5" data-path="tests-as-models.html"><a href="tests-as-models.html#tm-correlation"><i class="fa fa-check"></i><b>6.9.5</b> Correlation is a slope</a></li>
+<li class="chapter" data-level="6.9.6" data-path="tests-as-models.html"><a href="tests-as-models.html#tm-anova"><i class="fa fa-check"></i><b>6.9.6</b> Many groups is many dummies</a></li>
+<li class="chapter" data-level="6.9.7" data-path="tests-as-models.html"><a href="tests-as-models.html#tm-repeated"><i class="fa fa-check"></i><b>6.9.7</b> Repeated measures: subjects are just another factor</a></li>
+<li class="chapter" data-level="6.9.8" data-path="tests-as-models.html"><a href="tests-as-models.html#tm-levene"><i class="fa fa-check"></i><b>6.9.8</b> Even the assumption checks are models</a></li>
+<li class="chapter" data-level="6.9.9" data-path="tests-as-models.html"><a href="tests-as-models.html#tm-glm"><i class="fa fa-check"></i><b>6.9.9</b> One step sideways: counts and proportions</a></li>
+<li class="chapter" data-level="6.9.10" data-path="tests-as-models.html"><a href="tests-as-models.html#tm-nested"><i class="fa fa-check"></i><b>6.9.10</b> Comparing two models is also a test</a></li>
+<li class="chapter" data-level="6.9.11" data-path="tests-as-models.html"><a href="tests-as-models.html#tm-list"><i class="fa fa-check"></i><b>6.9.11</b> The extended list</a></li>
+<li class="chapter" data-level="6.9.12" data-path="tests-as-models.html"><a href="tests-as-models.html#tm-why"><i class="fa fa-check"></i><b>6.9.12</b> Why this matters</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="7" data-path="structure.html"><a href="structure.html"><i class="fa fa-check"></i><b>7</b> Structure</a>
+<ul>
+<li class="chapter" data-level="7.1" data-path="time.html"><a href="time.html"><i class="fa fa-check"></i><b>7.1</b> Time</a></li>
+<li class="chapter" data-level="7.2" data-path="longitudinal-data.html"><a href="longitudinal-data.html"><i class="fa fa-check"></i><b>7.2</b> Longitudinal Data</a></li>
+<li class="chapter" data-level="7.3" data-path="multilevel-models.html"><a href="multilevel-models.html"><i class="fa fa-check"></i><b>7.3</b> Multilevel Models</a></li>
+<li class="chapter" data-level="7.4" data-path="places.html"><a href="places.html"><i class="fa fa-check"></i><b>7.4</b> Places</a></li>
+</ul></li>
+<li class="chapter" data-level="8" data-path="reveal.html"><a href="reveal.html"><i class="fa fa-check"></i><b>8</b> Reveal</a>
+<ul>
+<li class="chapter" data-level="8.1" data-path="components.html"><a href="components.html"><i class="fa fa-check"></i><b>8.1</b> Components</a>
+<ul>
+<li class="chapter" data-level="8.1.1" data-path="components.html"><a href="components.html#pca-class"><i class="fa fa-check"></i><b>8.1.1</b> The Data: Eleven Children, Four Tests</a></li>
+<li class="chapter" data-level="8.1.2" data-path="components.html"><a href="components.html#pca-ruler"><i class="fa fa-check"></i><b>8.1.2</b> Two Variables: Finding the Best Line</a></li>
+<li class="chapter" data-level="8.1.3" data-path="components.html"><a href="components.html#pca-by-hand"><i class="fa fa-check"></i><b>8.1.3</b> Two Variables: The Arithmetic</a></li>
+<li class="chapter" data-level="8.1.4" data-path="components.html"><a href="components.html#pca-four-columns"><i class="fa fa-check"></i><b>8.1.4</b> Four Variables: Four Components</a></li>
+<li class="chapter" data-level="8.1.5" data-path="components.html"><a href="components.html#pca-how-many"><i class="fa fa-check"></i><b>8.1.5</b> How Many Components to Keep?</a></li>
+<li class="chapter" data-level="8.1.6" data-path="components.html"><a href="components.html#pca-map"><i class="fa fa-check"></i><b>8.1.6</b> Two Components: A Map of the Class</a></li>
+<li class="chapter" data-level="8.1.7" data-path="components.html"><a href="components.html#pca-shadow"><i class="fa fa-check"></i><b>8.1.7</b> What the Map Hides</a></li>
+<li class="chapter" data-level="8.1.8" data-path="components.html"><a href="components.html#pca-real-data"><i class="fa fa-check"></i><b>8.1.8</b> Real Data: Can We Rank States by Crime?</a></li>
+<li class="chapter" data-level="" data-path="components.html"><a href="components.html#pca-readings"><i class="fa fa-check"></i>Readings</a></li>
+</ul></li>
+<li class="chapter" data-level="8.2" data-path="clusters.html"><a href="clusters.html"><i class="fa fa-check"></i><b>8.2</b> Clusters</a></li>
+<li class="chapter" data-level="8.3" data-path="latent-variables.html"><a href="latent-variables.html"><i class="fa fa-check"></i><b>8.3</b> Hidden Causes</a>
+<ul>
+<li class="chapter" data-level="8.3.1" data-path="latent-variables.html"><a href="latent-variables.html#lv-concept-to-data"><i class="fa fa-check"></i><b>8.3.1</b> How a Concept Becomes Data</a></li>
+<li class="chapter" data-level="8.3.2" data-path="latent-variables.html"><a href="latent-variables.html#lv-single-item"><i class="fa fa-check"></i><b>8.3.2</b> One Item Can Be Enough: Happiness and Risk</a></li>
+<li class="chapter" data-level="8.3.3" data-path="latent-variables.html"><a href="latent-variables.html#lv-composite"><i class="fa fa-check"></i><b>8.3.3</b> Several Items, One Score: The Big Five</a></li>
+<li class="chapter" data-level="8.3.4" data-path="latent-variables.html"><a href="latent-variables.html#lv-model-necessary"><i class="fa fa-check"></i><b>8.3.4</b> When a Model Is Necessary: Competence and Intelligence</a></li>
+<li class="chapter" data-level="8.3.5" data-path="latent-variables.html"><a href="latent-variables.html#lv-how-many"><i class="fa fa-check"></i><b>8.3.5</b> How Many Latent Variables?</a></li>
+<li class="chapter" data-level="8.3.6" data-path="latent-variables.html"><a href="latent-variables.html#lv-model-does"><i class="fa fa-check"></i><b>8.3.6</b> What a Latent Model Does</a></li>
+<li class="chapter" data-level="8.3.7" data-path="latent-variables.html"><a href="latent-variables.html#lv-first-map"><i class="fa fa-check"></i><b>8.3.7</b> A First Map of Latent-Variable Models</a></li>
+</ul></li>
+<li class="chapter" data-level="8.4" data-path="exploratory-factors.html"><a href="exploratory-factors.html"><i class="fa fa-check"></i><b>8.4</b> Finding Factors</a>
+<ul>
+<li class="chapter" data-level="8.4.1" data-path="exploratory-factors.html"><a href="exploratory-factors.html#efa-common-factor-idea"><i class="fa fa-check"></i><b>8.4.1</b> The Common-Factor Idea</a></li>
+<li class="chapter" data-level="8.4.2" data-path="exploratory-factors.html"><a href="exploratory-factors.html#efa-common-vs-total"><i class="fa fa-check"></i><b>8.4.2</b> Common Variance Is Not Total Variance</a></li>
+<li class="chapter" data-level="8.4.3" data-path="exploratory-factors.html"><a href="exploratory-factors.html#efa-four-decisions"><i class="fa fa-check"></i><b>8.4.3</b> The Four Main EFA Decisions</a></li>
+<li class="chapter" data-level="8.4.4" data-path="exploratory-factors.html"><a href="exploratory-factors.html#efa-number-factors"><i class="fa fa-check"></i><b>8.4.4</b> How Many Factors?</a></li>
+<li class="chapter" data-level="8.4.5" data-path="exploratory-factors.html"><a href="exploratory-factors.html#efa-extraction"><i class="fa fa-check"></i><b>8.4.5</b> Extracting the Factors</a></li>
+<li class="chapter" data-level="8.4.6" data-path="exploratory-factors.html"><a href="exploratory-factors.html#efa-rotation"><i class="fa fa-check"></i><b>8.4.6</b> Why Rotation Is Necessary</a></li>
+<li class="chapter" data-level="8.4.7" data-path="exploratory-factors.html"><a href="exploratory-factors.html#efa-reading-solution"><i class="fa fa-check"></i><b>8.4.7</b> Reading a Factor Solution</a></li>
+<li class="chapter" data-level="8.4.8" data-path="exploratory-factors.html"><a href="exploratory-factors.html#efa-r-workflow"><i class="fa fa-check"></i><b>8.4.8</b> A Compact EFA Workflow in R</a></li>
+<li class="chapter" data-level="8.4.9" data-path="exploratory-factors.html"><a href="exploratory-factors.html#efa-problems"><i class="fa fa-check"></i><b>8.4.9</b> What Can Go Wrong?</a></li>
+<li class="chapter" data-level="8.4.10" data-path="exploratory-factors.html"><a href="exploratory-factors.html#efa-to-cfa"><i class="fa fa-check"></i><b>8.4.10</b> From Exploration to Confirmation</a></li>
+<li class="chapter" data-level="8.4.11" data-path="exploratory-factors.html"><a href="exploratory-factors.html#efa-reporting"><i class="fa fa-check"></i><b>8.4.11</b> Reporting an Exploratory Analysis</a></li>
+</ul></li>
+<li class="chapter" data-level="8.5" data-path="confirmatory-factors.html"><a href="confirmatory-factors.html"><i class="fa fa-check"></i><b>8.5</b> Testing Factors</a>
+<ul>
+<li class="chapter" data-level="8.5.1" data-path="confirmatory-factors.html"><a href="confirmatory-factors.html#cfa-measurement-claim"><i class="fa fa-check"></i><b>8.5.1</b> From a Pattern to a Measurement Claim</a></li>
+<li class="chapter" data-level="8.5.2" data-path="confirmatory-factors.html"><a href="confirmatory-factors.html#cfa-fixed-free"><i class="fa fa-check"></i><b>8.5.2</b> Fixed and Free Parameters</a></li>
+<li class="chapter" data-level="8.5.3" data-path="confirmatory-factors.html"><a href="confirmatory-factors.html#cfa-identification"><i class="fa fa-check"></i><b>8.5.3</b> Identification and Scaling</a></li>
+<li class="chapter" data-level="8.5.4" data-path="confirmatory-factors.html"><a href="confirmatory-factors.html#cfa-estimation"><i class="fa fa-check"></i><b>8.5.4</b> Estimation</a></li>
+<li class="chapter" data-level="8.5.5" data-path="confirmatory-factors.html"><a href="confirmatory-factors.html#cfa-reading-parameters"><i class="fa fa-check"></i><b>8.5.5</b> Reading the Parameters</a></li>
+<li class="chapter" data-level="8.5.6" data-path="confirmatory-factors.html"><a href="confirmatory-factors.html#cfa-common-models"><i class="fa fa-check"></i><b>8.5.6</b> Common Confirmatory Factor Models</a></li>
+<li class="chapter" data-level="8.5.7" data-path="confirmatory-factors.html"><a href="confirmatory-factors.html#cfa-evaluation"><i class="fa fa-check"></i><b>8.5.7</b> Evaluating a Confirmatory Model</a></li>
+<li class="chapter" data-level="8.5.8" data-path="confirmatory-factors.html"><a href="confirmatory-factors.html#cfa-beyond-cutoffs"><i class="fa fa-check"></i><b>8.5.8</b> Beyond Universal Cutoffs</a></li>
+<li class="chapter" data-level="8.5.9" data-path="confirmatory-factors.html"><a href="confirmatory-factors.html#cfa-r-workflow"><i class="fa fa-check"></i><b>8.5.9</b> A Compact CFA Workflow in R</a></li>
+<li class="chapter" data-level="8.5.10" data-path="confirmatory-factors.html"><a href="confirmatory-factors.html#cfa-reporting"><i class="fa fa-check"></i><b>8.5.10</b> What Should Be Reported?</a></li>
+<li class="chapter" data-level="8.5.11" data-path="confirmatory-factors.html"><a href="confirmatory-factors.html#cfa-to-sem"><i class="fa fa-check"></i><b>8.5.11</b> From Measurement to Structure</a></li>
+</ul></li>
+<li class="chapter" data-level="8.6" data-path="items.html"><a href="items.html"><i class="fa fa-check"></i><b>8.6</b> Abilities</a>
+<ul>
+<li class="chapter" data-level="8.6.1" data-path="items.html"><a href="items.html#irt-person-item-scale"><i class="fa fa-check"></i><b>8.6.1</b> The Rasch Model in One Line</a></li>
+<li class="chapter" data-level="8.6.2" data-path="items.html"><a href="items.html#irt-class"><i class="fa fa-check"></i><b>8.6.2</b> One Class, Fourteen Tasks</a></li>
+<li class="chapter" data-level="8.6.3" data-path="items.html"><a href="items.html#irt-r-example"><i class="fa fa-check"></i><b>8.6.3</b> Estimating the Model</a></li>
+<li class="chapter" data-level="8.6.4" data-path="items.html"><a href="items.html#irt-score-options"><i class="fa fa-check"></i><b>8.6.4</b> One Child, Five Summaries</a></li>
+<li class="chapter" data-level="8.6.5" data-path="items.html"><a href="items.html#irt-how-many"><i class="fa fa-check"></i><b>8.6.5</b> How Many Children, How Many Items?</a></li>
+<li class="chapter" data-level="8.6.6" data-path="items.html"><a href="items.html#irt-connections"><i class="fa fa-check"></i><b>8.6.6</b> What to Take Away</a></li>
+<li class="chapter" data-level="" data-path="items.html"><a href="items.html#irt-readings"><i class="fa fa-check"></i>Readings</a></li>
+</ul></li>
+<li class="chapter" data-level="8.7" data-path="structural-equations.html"><a href="structural-equations.html"><i class="fa fa-check"></i><b>8.7</b> Paths</a>
+<ul>
+<li class="chapter" data-level="8.7.1" data-path="structural-equations.html"><a href="structural-equations.html#sem-path-models"><i class="fa fa-check"></i><b>8.7.1</b> Path Models as Systems of Regressions</a></li>
+<li class="chapter" data-level="8.7.2" data-path="structural-equations.html"><a href="structural-equations.html#sem-measurement-structural"><i class="fa fa-check"></i><b>8.7.2</b> Measurement Model Plus Structural Model</a></li>
+<li class="chapter" data-level="8.7.3" data-path="structural-equations.html"><a href="structural-equations.html#sem-latent-mediation"><i class="fa fa-check"></i><b>8.7.3</b> A Simple Latent Mediation Model</a></li>
+<li class="chapter" data-level="8.7.4" data-path="structural-equations.html"><a href="structural-equations.html#sem-measurement-first"><i class="fa fa-check"></i><b>8.7.4</b> Measurement Comes First</a></li>
+<li class="chapter" data-level="8.7.5" data-path="structural-equations.html"><a href="structural-equations.html#sem-not-causal"><i class="fa fa-check"></i><b>8.7.5</b> SEM Is Not Automatically Causal</a></li>
+<li class="chapter" data-level="8.7.6" data-path="structural-equations.html"><a href="structural-equations.html#sem-higher-order-clarification"><i class="fa fa-check"></i><b>8.7.6</b> Where Higher-Order and Bifactor Models Belong</a></li>
+<li class="chapter" data-level="8.7.7" data-path="structural-equations.html"><a href="structural-equations.html#sem-fit"><i class="fa fa-check"></i><b>8.7.7</b> Model Fit Continues, but the Questions Multiply</a></li>
+<li class="chapter" data-level="8.7.8" data-path="structural-equations.html"><a href="structural-equations.html#sem-future"><i class="fa fa-check"></i><b>8.7.8</b> What This Section Will Add Later</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="9" data-path="identify.html"><a href="identify.html"><i class="fa fa-check"></i><b>9</b> Identify</a>
+<ul>
+<li class="chapter" data-level="9.1" data-path="experiments.html"><a href="experiments.html"><i class="fa fa-check"></i><b>9.1</b> Experiments</a>
+<ul>
+<li class="chapter" data-level="9.1.1" data-path="experiments.html"><a href="experiments.html#exp-problem"><i class="fa fa-check"></i><b>9.1.1</b> The Problem Every Causal Question Has</a></li>
+<li class="chapter" data-level="9.1.2" data-path="experiments.html"><a href="experiments.html#exp-gold-standard"><i class="fa fa-check"></i><b>9.1.2</b> The Gold Standard, and Who Built It</a></li>
+<li class="chapter" data-level="9.1.3" data-path="experiments.html"><a href="experiments.html#exp-designs"><i class="fa fa-check"></i><b>9.1.3</b> The Catalogue of Designs</a></li>
+<li class="chapter" data-level="9.1.4" data-path="experiments.html"><a href="experiments.html#exp-thornton"><i class="fa fa-check"></i><b>9.1.4</b> Paying People to Learn Their HIV Status</a></li>
+<li class="chapter" data-level="9.1.5" data-path="experiments.html"><a href="experiments.html#exp-potential-outcomes"><i class="fa fa-check"></i><b>9.1.5</b> What We Want and Cannot Have</a></li>
+<li class="chapter" data-level="9.1.6" data-path="experiments.html"><a href="experiments.html#exp-selection"><i class="fa fa-check"></i><b>9.1.6</b> Why Economists Rarely Get to Randomise</a></li>
+<li class="chapter" data-level="9.1.7" data-path="experiments.html"><a href="experiments.html#exp-lalonde"><i class="fa fa-check"></i><b>9.1.7</b> LaLonde's Challenge</a></li>
+<li class="chapter" data-level="9.1.8" data-path="experiments.html"><a href="experiments.html#exp-identification"><i class="fa fa-check"></i><b>9.1.8</b> Identification Is Not Estimation</a></li>
+<li class="chapter" data-level="9.1.9" data-path="experiments.html"><a href="experiments.html#exp-limits"><i class="fa fa-check"></i><b>9.1.9</b> When the Design Runs Out</a></li>
+<li class="chapter" data-level="9.1.10" data-path="experiments.html"><a href="experiments.html#exp-natural"><i class="fa fa-check"></i><b>9.1.10</b> Natural Experiments</a></li>
+<li class="chapter" data-level="9.1.11" data-path="experiments.html"><a href="experiments.html#exp-sources"><i class="fa fa-check"></i><b>9.1.11</b> Where Exogenous Variation Comes From</a></li>
+<li class="chapter" data-level="9.1.12" data-path="experiments.html"><a href="experiments.html#exp-data-strategy"><i class="fa fa-check"></i><b>9.1.12</b> The Data Strategy Behind the Identification Strategy</a></li>
+<li class="chapter" data-level="" data-path="experiments.html"><a href="experiments.html#exp-readings"><i class="fa fa-check"></i>Readings</a></li>
+</ul></li>
+<li class="chapter" data-level="9.2" data-path="matching-and-balancing.html"><a href="matching-and-balancing.html"><i class="fa fa-check"></i><b>9.2</b> Matching and Balancing</a>
+<ul>
+<li class="chapter" data-level="9.2.1" data-path="matching-and-balancing.html"><a href="matching-and-balancing.html#mat-cia"><i class="fa fa-check"></i><b>9.2.1</b> The Assumption You Cannot Test</a></li>
+<li class="chapter" data-level="9.2.2" data-path="matching-and-balancing.html"><a href="matching-and-balancing.html#mat-data"><i class="fa fa-check"></i><b>9.2.2</b> A Wage Premium We Built Ourselves</a></li>
+<li class="chapter" data-level="9.2.3" data-path="matching-and-balancing.html"><a href="matching-and-balancing.html#mat-propensity-score"><i class="fa fa-check"></i><b>9.2.3</b> The Propensity Score</a></li>
+<li class="chapter" data-level="9.2.4" data-path="matching-and-balancing.html"><a href="matching-and-balancing.html#mat-matching"><i class="fa fa-check"></i><b>9.2.4</b> Matching on the Score</a></li>
+<li class="chapter" data-level="9.2.5" data-path="matching-and-balancing.html"><a href="matching-and-balancing.html#mat-common-support"><i class="fa fa-check"></i><b>9.2.5</b> Common Support</a></li>
+<li class="chapter" data-level="9.2.6" data-path="matching-and-balancing.html"><a href="matching-and-balancing.html#mat-balance"><i class="fa fa-check"></i><b>9.2.6</b> Balance Is the Diagnostic</a></li>
+<li class="chapter" data-level="9.2.7" data-path="matching-and-balancing.html"><a href="matching-and-balancing.html#mat-estimands"><i class="fa fa-check"></i><b>9.2.7</b> Whose Effect Is It?</a></li>
+<li class="chapter" data-level="9.2.8" data-path="matching-and-balancing.html"><a href="matching-and-balancing.html#mat-weighting"><i class="fa fa-check"></i><b>9.2.8</b> Weighting Instead of Discarding</a></li>
+<li class="chapter" data-level="9.2.9" data-path="matching-and-balancing.html"><a href="matching-and-balancing.html#mat-doubly-robust"><i class="fa fa-check"></i><b>9.2.9</b> Two Chances to Be Right</a></li>
+<li class="chapter" data-level="9.2.10" data-path="matching-and-balancing.html"><a href="matching-and-balancing.html#mat-standard-errors"><i class="fa fa-check"></i><b>9.2.10</b> Standard Errors After Matching</a></li>
+<li class="chapter" data-level="9.2.11" data-path="matching-and-balancing.html"><a href="matching-and-balancing.html#mat-comparison"><i class="fa fa-check"></i><b>9.2.11</b> Nine Answers to the Same Question</a></li>
+<li class="chapter" data-level="9.2.12" data-path="matching-and-balancing.html"><a href="matching-and-balancing.html#mat-truth"><i class="fa fa-check"></i><b>9.2.12</b> Opening the Envelope</a></li>
+<li class="chapter" data-level="9.2.13" data-path="matching-and-balancing.html"><a href="matching-and-balancing.html#mat-limits"><i class="fa fa-check"></i><b>9.2.13</b> What Matching Cannot Do</a></li>
+<li class="chapter" data-level="" data-path="matching-and-balancing.html"><a href="matching-and-balancing.html#mat-readings"><i class="fa fa-check"></i>Readings</a></li>
+</ul></li>
+<li class="chapter" data-level="9.3" data-path="difference-in-differences.html"><a href="difference-in-differences.html"><i class="fa fa-check"></i><b>9.3</b> Difference-in-Differences</a>
+<ul>
+<li class="chapter" data-level="9.3.1" data-path="difference-in-differences.html"><a href="difference-in-differences.html#did-2x2"><i class="fa fa-check"></i><b>9.3.1</b> The Idea in One Table</a></li>
+<li class="chapter" data-level="9.3.2" data-path="difference-in-differences.html"><a href="difference-in-differences.html#did-parallel"><i class="fa fa-check"></i><b>9.3.2</b> Parallel Trends</a></li>
+<li class="chapter" data-level="9.3.3" data-path="difference-in-differences.html"><a href="difference-in-differences.html#did-data"><i class="fa fa-check"></i><b>9.3.3</b> A Programme We Can Check</a></li>
+<li class="chapter" data-level="9.3.4" data-path="difference-in-differences.html"><a href="difference-in-differences.html#did-canonical"><i class="fa fa-check"></i><b>9.3.4</b> The Canonical Comparison</a></li>
+<li class="chapter" data-level="9.3.5" data-path="difference-in-differences.html"><a href="difference-in-differences.html#did-event-study"><i class="fa fa-check"></i><b>9.3.5</b> Event Studies</a></li>
+<li class="chapter" data-level="9.3.6" data-path="difference-in-differences.html"><a href="difference-in-differences.html#did-violations"><i class="fa fa-check"></i><b>9.3.6</b> When Trends Are Not Parallel</a></li>
+<li class="chapter" data-level="9.3.7" data-path="difference-in-differences.html"><a href="difference-in-differences.html#did-pretesting"><i class="fa fa-check"></i><b>9.3.7</b> Pre-Trend Tests Are Weaker Than They Look</a></li>
+<li class="chapter" data-level="9.3.8" data-path="difference-in-differences.html"><a href="difference-in-differences.html#did-standard-errors"><i class="fa fa-check"></i><b>9.3.8</b> Standard Errors</a></li>
+<li class="chapter" data-level="9.3.9" data-path="difference-in-differences.html"><a href="difference-in-differences.html#did-staggered"><i class="fa fa-check"></i><b>9.3.9</b> Everyone Starts at a Different Time</a></li>
+<li class="chapter" data-level="9.3.10" data-path="difference-in-differences.html"><a href="difference-in-differences.html#did-forbidden"><i class="fa fa-check"></i><b>9.3.10</b> The Forbidden Comparison</a></li>
+<li class="chapter" data-level="9.3.11" data-path="difference-in-differences.html"><a href="difference-in-differences.html#did-modern"><i class="fa fa-check"></i><b>9.3.11</b> Estimators That Survive Staggering</a></li>
+<li class="chapter" data-level="9.3.12" data-path="difference-in-differences.html"><a href="difference-in-differences.html#did-truth"><i class="fa fa-check"></i><b>9.3.12</b> Opening the Envelope</a></li>
+<li class="chapter" data-level="9.3.13" data-path="difference-in-differences.html"><a href="difference-in-differences.html#did-limits"><i class="fa fa-check"></i><b>9.3.13</b> What Difference-in-Differences Cannot Do</a></li>
+<li class="chapter" data-level="" data-path="difference-in-differences.html"><a href="difference-in-differences.html#did-readings"><i class="fa fa-check"></i>Readings</a></li>
+</ul></li>
+<li class="chapter" data-level="9.4" data-path="discontinuities.html"><a href="discontinuities.html"><i class="fa fa-check"></i><b>9.4</b> Discontinuities</a>
+<ul>
+<li class="chapter" data-level="9.4.1" data-path="discontinuities.html"><a href="discontinuities.html#rdd-a-line"><i class="fa fa-check"></i><b>9.4.1</b> A Line Drawn Through a List of Schools</a></li>
+<li class="chapter" data-level="9.4.2" data-path="discontinuities.html"><a href="discontinuities.html#rdd-what-thistlethwaite-and-campbell-were-trying-to-fix"><i class="fa fa-check"></i><b>9.4.2</b> What Thistlethwaite and Campbell Were Trying to Fix</a></li>
+<li class="chapter" data-level="9.4.3" data-path="discontinuities.html"><a href="discontinuities.html#rdd-waiting-for-life-to-arrive"><i class="fa fa-check"></i><b>9.4.3</b> Waiting for Life to Arrive</a></li>
+<li class="chapter" data-level="9.4.4" data-path="discontinuities.html"><a href="discontinuities.html#rdd-a-catalogue-of-thresholds"><i class="fa fa-check"></i><b>9.4.4</b> A Catalogue of Thresholds</a></li>
+<li class="chapter" data-level="9.4.5" data-path="discontinuities.html"><a href="discontinuities.html#rdd-sharp-and-fuzzy"><i class="fa fa-check"></i><b>9.4.5</b> Sharp and Fuzzy</a></li>
+<li class="chapter" data-level="9.4.6" data-path="discontinuities.html"><a href="discontinuities.html#rdd-the-identifying-assumption"><i class="fa fa-check"></i><b>9.4.6</b> The Identifying Assumption</a></li>
+<li class="chapter" data-level="9.4.7" data-path="discontinuities.html"><a href="discontinuities.html#rdd-a-programme-we-can-check"><i class="fa fa-check"></i><b>9.4.7</b> A Programme We Can Check</a></li>
+<li class="chapter" data-level="9.4.8" data-path="discontinuities.html"><a href="discontinuities.html#rdd-what-the-naive-comparison-says"><i class="fa fa-check"></i><b>9.4.8</b> What the Naive Comparison Says</a></li>
+<li class="chapter" data-level="9.4.9" data-path="discontinuities.html"><a href="discontinuities.html#rdd-the-jump-by-hand"><i class="fa fa-check"></i><b>9.4.9</b> The Jump, by Hand</a></li>
+<li class="chapter" data-level="9.4.10" data-path="discontinuities.html"><a href="discontinuities.html#rdd-the-picture-is-a-choice-too"><i class="fa fa-check"></i><b>9.4.10</b> The Picture Is a Choice Too</a></li>
+<li class="chapter" data-level="9.4.11" data-path="discontinuities.html"><a href="discontinuities.html#rdd-doing-it-properly"><i class="fa fa-check"></i><b>9.4.11</b> Doing It Properly: rdrobust</a></li>
+<li class="chapter" data-level="9.4.12" data-path="discontinuities.html"><a href="discontinuities.html#rdd-how-wide-should-the-window-be"><i class="fa fa-check"></i><b>9.4.12</b> How Wide Should the Window Be?</a></li>
+<li class="chapter" data-level="9.4.13" data-path="discontinuities.html"><a href="discontinuities.html#rdd-why-not-just-fit-a-polynomial"><i class="fa fa-check"></i><b>9.4.13</b> Why Not Just Fit a Polynomial?</a></li>
+<li class="chapter" data-level="9.4.14" data-path="discontinuities.html"><a href="discontinuities.html#rdd-the-first-stage-and-the-fuzzy-estimate"><i class="fa fa-check"></i><b>9.4.14</b> The First Stage and the Fuzzy Estimate</a></li>
+<li class="chapter" data-level="9.4.15" data-path="discontinuities.html"><a href="discontinuities.html#rdd-can-the-score-be-gamed"><i class="fa fa-check"></i><b>9.4.15</b> Can the Score Be Gamed?</a></li>
+<li class="chapter" data-level="9.4.16" data-path="discontinuities.html"><a href="discontinuities.html#rdd-placebo-cut-offs"><i class="fa fa-check"></i><b>9.4.16</b> Placebo Cut-offs</a></li>
+<li class="chapter" data-level="9.4.17" data-path="discontinuities.html"><a href="discontinuities.html#rdd-when-the-score-is-published-in-nine-steps"><i class="fa fa-check"></i><b>9.4.17</b> When the Score Is Published in Nine Steps</a></li>
+<li class="chapter" data-level="9.4.18" data-path="discontinuities.html"><a href="discontinuities.html#rdd-the-design-in-the-wild"><i class="fa fa-check"></i><b>9.4.18</b> The Design in the Wild</a></li>
+<li class="chapter" data-level="9.4.19" data-path="discontinuities.html"><a href="discontinuities.html#rdd-what-regression-discontinuity-cannot-do"><i class="fa fa-check"></i><b>9.4.19</b> What Regression Discontinuity Cannot Do</a></li>
+<li class="chapter" data-level="" data-path="discontinuities.html"><a href="discontinuities.html#rdd-readings"><i class="fa fa-check"></i>Readings</a></li>
+</ul></li>
+<li class="chapter" data-level="9.5" data-path="instruments.html"><a href="instruments.html"><i class="fa fa-check"></i><b>9.5</b> Instruments</a>
+<ul>
+<li class="chapter" data-level="9.5.1" data-path="instruments.html"><a href="instruments.html#iv-a-letter"><i class="fa fa-check"></i><b>9.5.1</b> A Letter That Nobody Has to Open</a></li>
+<li class="chapter" data-level="9.5.2" data-path="instruments.html"><a href="instruments.html#iv-what-philip-wright-could-not-see"><i class="fa fa-check"></i><b>9.5.2</b> What Philip Wright Could Not See</a></li>
+<li class="chapter" data-level="9.5.3" data-path="instruments.html"><a href="instruments.html#iv-from-measurement-error-to-simultaneity"><i class="fa fa-check"></i><b>9.5.3</b> From Measurement Error to Simultaneity</a></li>
+<li class="chapter" data-level="9.5.4" data-path="instruments.html"><a href="instruments.html#iv-what-changed-was-the-instrument"><i class="fa fa-check"></i><b>9.5.4</b> What Changed Was the Instrument</a></li>
+<li class="chapter" data-level="9.5.5" data-path="instruments.html"><a href="instruments.html#iv-the-idea-in-four-numbers"><i class="fa fa-check"></i><b>9.5.5</b> The Idea in Four Numbers</a></li>
+<li class="chapter" data-level="9.5.6" data-path="instruments.html"><a href="instruments.html#iv-a-programme-we-can-check"><i class="fa fa-check"></i><b>9.5.6</b> A Programme We Can Check</a></li>
+<li class="chapter" data-level="9.5.7" data-path="instruments.html"><a href="instruments.html#iv-what-the-naive-comparison-says"><i class="fa fa-check"></i><b>9.5.7</b> What the Naive Comparison Says</a></li>
+<li class="chapter" data-level="9.5.8" data-path="instruments.html"><a href="instruments.html#iv-the-wald-ratio-by-hand"><i class="fa fa-check"></i><b>9.5.8</b> The Wald Ratio by Hand</a></li>
+<li class="chapter" data-level="9.5.9" data-path="instruments.html"><a href="instruments.html#iv-two-stages"><i class="fa fa-check"></i><b>9.5.9</b> Two Stages, and Why the Second One Lies</a></li>
+<li class="chapter" data-level="9.5.10" data-path="instruments.html"><a href="instruments.html#iv-who-is-the-answer-about"><i class="fa fa-check"></i><b>9.5.10</b> Who Is the Answer About?</a></li>
+<li class="chapter" data-level="9.5.11" data-path="instruments.html"><a href="instruments.html#iv-when-the-instrument-is-weak"><i class="fa fa-check"></i><b>9.5.11</b> When the Instrument Is Weak</a></li>
+<li class="chapter" data-level="9.5.12" data-path="instruments.html"><a href="instruments.html#iv-the-f-statistic"><i class="fa fa-check"></i><b>9.5.12</b> The F Statistic and Its Thresholds</a></li>
+<li class="chapter" data-level="9.5.13" data-path="instruments.html"><a href="instruments.html#iv-inference-that-survives"><i class="fa fa-check"></i><b>9.5.13</b> Inference That Survives a Weak Instrument</a></li>
+<li class="chapter" data-level="9.5.14" data-path="instruments.html"><a href="instruments.html#iv-testing-what-can-be-tested"><i class="fa fa-check"></i><b>9.5.14</b> Testing What Can Be Tested</a></li>
+<li class="chapter" data-level="9.5.15" data-path="instruments.html"><a href="instruments.html#iv-the-exclusion-restriction"><i class="fa fa-check"></i><b>9.5.15</b> The Exclusion Restriction Is an Argument</a></li>
+<li class="chapter" data-level="9.5.16" data-path="instruments.html"><a href="instruments.html#iv-returns-to-schooling-with-real-data"><i class="fa fa-check"></i><b>9.5.16</b> Returns to Schooling with Real Data</a></li>
+<li class="chapter" data-level="9.5.17" data-path="instruments.html"><a href="instruments.html#iv-an-instrument-designed-on-purpose"><i class="fa fa-check"></i><b>9.5.17</b> An Instrument Somebody Designed on Purpose</a></li>
+<li class="chapter" data-level="9.5.18" data-path="instruments.html"><a href="instruments.html#iv-opening-the-envelope"><i class="fa fa-check"></i><b>9.5.18</b> Opening the Envelope</a></li>
+<li class="chapter" data-level="9.5.19" data-path="instruments.html"><a href="instruments.html#iv-what-instrumental-variables-cannot-do"><i class="fa fa-check"></i><b>9.5.19</b> What Instrumental Variables Cannot Do</a></li>
+<li class="chapter" data-level="" data-path="instruments.html"><a href="instruments.html#iv-readings"><i class="fa fa-check"></i>Readings</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="10" data-path="extract.html"><a href="extract.html"><i class="fa fa-check"></i><b>10</b> Extract</a>
+<ul>
+<li class="chapter" data-level="10.1" data-path="text-mining.html"><a href="text-mining.html"><i class="fa fa-check"></i><b>10.1</b> Text Mining</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path="resources.html"><a href="resources.html"><i class="fa fa-check"></i>Resources</a>
+<ul>
+<li class="chapter" data-level="" data-path="resources.html"><a href="resources.html#res-start"><i class="fa fa-check"></i>Start Here</a></li>
+<li class="chapter" data-level="" data-path="resources.html"><a href="resources.html#res-concepts"><i class="fa fa-check"></i>What Data Are</a></li>
+<li class="chapter" data-level="" data-path="resources.html"><a href="resources.html#res-craft"><i class="fa fa-check"></i>Learning R and the Craft</a></li>
+<li class="chapter" data-level="" data-path="resources.html"><a href="resources.html#res-bookdown"><i class="fa fa-check"></i>Books Built the Same Way</a></li>
+<li class="chapter" data-level="" data-path="resources.html"><a href="resources.html#res-showing"><i class="fa fa-check"></i>Showing Data</a></li>
+<li class="chapter" data-level="" data-path="resources.html"><a href="resources.html#res-modelling"><i class="fa fa-check"></i>Comparing and Modelling</a></li>
+<li class="chapter" data-level="" data-path="resources.html"><a href="resources.html#res-causality"><i class="fa fa-check"></i>Causality and Identification</a></li>
+<li class="chapter" data-level="" data-path="resources.html"><a href="resources.html#res-scraping"><i class="fa fa-check"></i>Getting Data Out of the Web</a></li>
+<li class="chapter" data-level="" data-path="resources.html"><a href="resources.html#res-text"><i class="fa fa-check"></i>Text, Space and the Rest</a></li>
+<li class="chapter" data-level="" data-path="resources.html"><a href="resources.html#res-measurement"><i class="fa fa-check"></i>Measurement and Latent Variables</a></li>
+<li class="chapter" data-level="" data-path="resources.html"><a href="resources.html#res-data"><i class="fa fa-check"></i>Where the Data Come From</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path="references.html"><a href="references.html"><i class="fa fa-check"></i>References</a></li>
+<li class="divider"></li>
+<li><a href="https://marco-kuehne.com/" target="_blank">Visit my personal page</a></li>
+
+</ul>
+
+      </nav>
+    </div>
+
+    <div class="book-body">
+      <div class="body-inner">
+        <div class="book-header" role="navigation">
+          <h1>
+            <i class="fa fa-circle-o-notch fa-spin"></i><a href="./">Becoming Fluent in Data</a>
+          </h1>
+        </div>
+
+        <div class="page-wrapper" tabindex="-1" role="main">
+          <div class="page-inner">
+
+            <section class="normal" id="section-">
+<br>
+<div class = infobox>
+This book is <b>Work in Progress</b>. I appreciate your feedback to make the book better.
+</div>
+<div id="methods-at-a-glance" class="section level1 unnumbered hasAnchor">
+<h1>Methods at a Glance<a href="methods-at-a-glance.html#methods-at-a-glance" class="anchor-section" aria-label="Anchor link to header"></a></h1>
+<div class="analysis-subtitle">
+<p>Every section and every term by its full name</p>
+</div>
+<p>The navigation on the left uses short names: <em>Testing Factors</em>, <em>Abilities</em>, <em>Paths</em>. They say what a section is about, but not what the
+method is called. This page does. Look up a term or an abbreviation in the first table, or read the second one from top to bottom to see
+how the book is built.</p>
+<div id="met-find" class="section level3 unnumbered hasAnchor">
+<h3>Find a Term<a href="methods-at-a-glance.html#met-find" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>Type the beginning of a word or an abbreviation, for example <code>ROC</code>, <code>CFA</code> or <code>IV</code>. The term takes you to the place where it is explained.</p>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-f49f37c8c9651cf74795" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-f49f37c8c9651cf74795">{"x":{"filter":"none","vertical":false,"caption":"<caption>Methods and terms, with the place where each one is explained.<\/caption>","data":[["<a style=\"text-decoration:none;\" href=\"index.html#def-data-literacy\">Data literacy<\/a>","<a style=\"text-decoration:none;\" href=\"index.html#def-data-literacy\">Data fluency<\/a>","<a style=\"text-decoration:none;\" href=\"intro-to-r.html#def-arithmetic-operators\">Arithmetic operators<\/a>","<a style=\"text-decoration:none;\" href=\"intro-to-r.html#vectors\">Vector<\/a>","<a style=\"text-decoration:none;\" href=\"intro-to-r.html#data-frames\">Data frame<\/a>","<a style=\"text-decoration:none;\" href=\"intro-to-r.html#functions-and-their-arguments\">Function<\/a>","<a style=\"text-decoration:none;\" href=\"intro-to-r.html#packages\">R package<\/a>","<a style=\"text-decoration:none;\" href=\"intro-to-tidyverse.html#the-verbs-of-dplyr\">dplyr verbs<\/a>","<a style=\"text-decoration:none;\" href=\"intro-to-tidyverse.html#the-pipe\">Pipe<\/a>","<a style=\"text-decoration:none;\" href=\"intro-to-tidyverse.html#def-relational-operators\">Relational operators<\/a>","<a style=\"text-decoration:none;\" href=\"intro-to-tidyverse.html#def-relational-operators\">Logical operators<\/a>","<a style=\"text-decoration:none;\" href=\"intro-to-tidyverse.html#graphs-with-ggplot2\">ggplot2<\/a>","<a style=\"text-decoration:none;\" href=\"rstudio-projects.html#def-three-names-for-two-things\">RStudio<\/a>","<a style=\"text-decoration:none;\" href=\"rstudio-projects.html#the-project-is-the-unit-of-work\">RStudio project<\/a>","<a style=\"text-decoration:none;\" href=\"rstudio-projects.html#absolute-and-relative-paths\">Relative path<\/a>","<a style=\"text-decoration:none;\" href=\"version-control.html#the-thing-you-already-know-from-wikipedia\">Git and GitHub<\/a>","<a style=\"text-decoration:none;\" href=\"data-is-everywhere.html#origin-of-data\">Primary and secondary data<\/a>","<a style=\"text-decoration:none;\" href=\"data-is-everywhere.html#analysis-of-data\">Qualitative and quantitative data<\/a>","<a style=\"text-decoration:none;\" href=\"data-is-everywhere.html#structure-of-data\">Rectangular data<\/a>","<a style=\"text-decoration:none;\" href=\"data-is-everywhere.html#the-level-of-access\">Open data<\/a>","<a style=\"text-decoration:none;\" href=\"data-is-everywhere.html#def-variables\">Manifest variable<\/a>","<a style=\"text-decoration:none;\" href=\"data-is-everywhere.html#def-operationalisation\">Operationalisation<\/a>","<a style=\"text-decoration:none;\" href=\"stories-and-visuals.html#def-data-ink-ratio\">Data-ink ratio<\/a>","<a style=\"text-decoration:none;\" href=\"stories-and-visuals.html#never-use-pie-charts\">Pie chart<\/a>","<a style=\"text-decoration:none;\" href=\"stories-and-visuals.html#stories-bars\">Bar chart<\/a>","<a style=\"text-decoration:none;\" href=\"tabular-data.html#def-tidy-data\">Tidy data<\/a>","<a style=\"text-decoration:none;\" href=\"tabular-data.html#cross-section\">Cross-section<\/a>","<a style=\"text-decoration:none;\" href=\"tabular-data.html#repeated-cross-section\">Repeated cross-section<\/a>","<a style=\"text-decoration:none;\" href=\"tabular-data.html#time-series\">Time series<\/a>","<a style=\"text-decoration:none;\" href=\"tabular-data.html#tab-panel-data\">Panel data<\/a>","<a style=\"text-decoration:none;\" href=\"panel-data.html#measurement\">Unemployment rate<\/a>","<a style=\"text-decoration:none;\" href=\"panel-data.html#panel-studies\">Panel studies<\/a>","<a style=\"text-decoration:none;\" href=\"time-data.html#your-first-time-in-r\">Date formats<\/a>","<a style=\"text-decoration:none;\" href=\"time-data.html#time-zones\">Time zone<\/a>","<a style=\"text-decoration:none;\" href=\"time-data.html#decimal-time\">Decimal time<\/a>","<a style=\"text-decoration:none;\" href=\"time-data.html#run-chart\">Run chart<\/a>","<a style=\"text-decoration:none;\" href=\"remote-data.html#def-relational-database\">Relational database<\/a>","<a style=\"text-decoration:none;\" href=\"remote-data.html#def-relational-database\">SQL<\/a>","<a style=\"text-decoration:none;\" href=\"remote-data.html#joining-across-tables\">Join<\/a>","<a style=\"text-decoration:none;\" href=\"remote-data.html#def-application-programming-interface\">API<\/a>","<a style=\"text-decoration:none;\" href=\"files-and-formats.html#fmt-codebook\">Codebook<\/a>","<a style=\"text-decoration:none;\" href=\"files-and-formats.html#def-file\">File format<\/a>","<a style=\"text-decoration:none;\" href=\"files-and-formats.html#def-plain-text-file\">Plain text file<\/a>","<a style=\"text-decoration:none;\" href=\"files-and-formats.html#def-plain-text-file\">Character encoding<\/a>","<a style=\"text-decoration:none;\" href=\"files-and-formats.html#def-json\">JSON<\/a>","<a style=\"text-decoration:none;\" href=\"files-and-formats.html#fmt-columnar\">Parquet<\/a>","<a style=\"text-decoration:none;\" href=\"web-data.html\">Web scraping<\/a>","<a style=\"text-decoration:none;\" href=\"web-data.html#web-paintings-scrape\">CSS selector<\/a>","<a style=\"text-decoration:none;\" href=\"text-data.html#def-text-data\">Text data<\/a>","<a style=\"text-decoration:none;\" href=\"text-data.html#def-token\">Token<\/a>","<a style=\"text-decoration:none;\" href=\"text-data.html#txt-stopwords\">Stopwords<\/a>","<a style=\"text-decoration:none;\" href=\"text-data.html#def-document-term-matrix\">Document-term matrix<\/a>","<a style=\"text-decoration:none;\" href=\"text-data.html#txt-embed\">Word embedding<\/a>","<a style=\"text-decoration:none;\" href=\"text-data.html#def-sentiment-analysis\">Sentiment analysis<\/a>","<a style=\"text-decoration:none;\" href=\"text-data.html#txt-llm\">Language models<\/a>","<a style=\"text-decoration:none;\" href=\"geo-data.html#latitude-and-longitude\">Latitude and longitude<\/a>","<a style=\"text-decoration:none;\" href=\"geo-data.html#coordinate-reference-system\">Coordinate reference system<\/a>","<a style=\"text-decoration:none;\" href=\"geo-data.html#distance-measurement\">Distance on the globe<\/a>","<a style=\"text-decoration:none;\" href=\"geo-data.html#shapefiles\">Shapefile<\/a>","<a style=\"text-decoration:none;\" href=\"missing-data.html#md-why\">Item and unit nonresponse<\/a>","<a style=\"text-decoration:none;\" href=\"missing-data.html#def-missing-data\">Missing data<\/a>","<a style=\"text-decoration:none;\" href=\"missing-data.html#md-sentinels\">Sentinel codes<\/a>","<a style=\"text-decoration:none;\" href=\"missing-data.html#md-listwise\">Complete-case analysis<\/a>","<a style=\"text-decoration:none;\" href=\"missing-data.html#md-mcar\">Missing completely at random<\/a>","<a style=\"text-decoration:none;\" href=\"missing-data.html#md-mar\">Missing at random<\/a>","<a style=\"text-decoration:none;\" href=\"missing-data.html#md-mnar\">Missing not at random<\/a>","<a style=\"text-decoration:none;\" href=\"missing-data.html#md-remedy-mean\">Mean imputation<\/a>","<a style=\"text-decoration:none;\" href=\"missing-data.html#md-remedy-reg\">Regression imputation<\/a>","<a style=\"text-decoration:none;\" href=\"missing-data.html#md-remedy-mi\">Multiple imputation<\/a>","<a style=\"text-decoration:none;\" href=\"missing-data.html#md-remedy-mice\">Multiple imputation by chained equations<\/a>","<a style=\"text-decoration:none;\" href=\"synthetic-data.html#def-fully-synthetic-data\">Fully synthetic data<\/a>","<a style=\"text-decoration:none;\" href=\"synthetic-data.html#def-fully-synthetic-data\">Partially synthetic data<\/a>","<a style=\"text-decoration:none;\" href=\"synthetic-data.html#syn-moments\">Sufficient statistic<\/a>","<a style=\"text-decoration:none;\" href=\"synthetic-data.html#syn-silicon\">Silicon samples<\/a>","<a style=\"text-decoration:none;\" href=\"relationships.html#def-variance\">Variance<\/a>","<a style=\"text-decoration:none;\" href=\"relationships.html#standard-deviation\">Standard deviation<\/a>","<a style=\"text-decoration:none;\" href=\"relationships.html#def-empirical-rule\">Empirical rule<\/a>","<a style=\"text-decoration:none;\" href=\"relationships.html#def-covariance\">Covariance<\/a>","<a style=\"text-decoration:none;\" href=\"relationships.html#def-correlation-coefficient\">Correlation coefficient<\/a>","<a style=\"text-decoration:none;\" href=\"relationships.html#def-p-value\">p-value<\/a>","<a style=\"text-decoration:none;\" href=\"relationships.html#standardisation\">Standardisation<\/a>","<a style=\"text-decoration:none;\" href=\"relationships.html#spurious-relationships\">Spurious relationship<\/a>","<a style=\"text-decoration:none;\" href=\"comparing-means.html#def-standard-error-of-the-mean\">Standard error<\/a>","<a style=\"text-decoration:none;\" href=\"comparing-means.html#def-95-confidence-interval\">Confidence interval<\/a>","<a style=\"text-decoration:none;\" href=\"comparing-means.html#def-degrees-of-freedom\">Degrees of freedom<\/a>","<a style=\"text-decoration:none;\" href=\"comparing-means.html#cm-one-sample\">One-sample t-test<\/a>","<a style=\"text-decoration:none;\" href=\"comparing-means.html#cm-two-sample\">Two-sample t-test<\/a>","<a style=\"text-decoration:none;\" href=\"comparing-means.html#def-paired\">Paired t-test<\/a>","<a style=\"text-decoration:none;\" href=\"partitioning-variation.html#def-analysis-of-variance\">Analysis of variance<\/a>","<a style=\"text-decoration:none;\" href=\"partitioning-variation.html#def-analysis-of-variance\">F-statistic<\/a>","<a style=\"text-decoration:none;\" href=\"partitioning-variation.html#pv-multiple\">Multiple comparisons problem<\/a>","<a style=\"text-decoration:none;\" href=\"partitioning-variation.html#pv-dogs\">Tukey's honestly significant difference<\/a>","<a style=\"text-decoration:none;\" href=\"partitioning-variation.html#def-eta-squared\">Eta squared<\/a>","<a style=\"text-decoration:none;\" href=\"partitioning-variation.html#pv-ancova\">Analysis of covariance<\/a>","<a style=\"text-decoration:none;\" href=\"regression.html#def-research-question\">Research question<\/a>","<a style=\"text-decoration:none;\" href=\"regression.html#def-tabular-data\">Tabular data<\/a>","<a style=\"text-decoration:none;\" href=\"regression.html#def-mathematical-function\">Function in mathematics<\/a>","<a style=\"text-decoration:none;\" href=\"regression.html#def-linear-function\">Linear function<\/a>","<a style=\"text-decoration:none;\" href=\"regression.html#def-error\">Residual<\/a>","<a style=\"text-decoration:none;\" href=\"regression.html#for-the-truly-dedicated\">Ordinary least squares<\/a>","<a style=\"text-decoration:none;\" href=\"linear-models.html#simple-regression\">Simple regression<\/a>","<a style=\"text-decoration:none;\" href=\"linear-models.html#x-is-a-dummy\">Dummy variable<\/a>","<a style=\"text-decoration:none;\" href=\"linear-models.html#x-is-categorical\">Categorical predictor<\/a>","<a style=\"text-decoration:none;\" href=\"linear-models.html#parallel-slopes\">Multiple regression<\/a>","<a style=\"text-decoration:none;\" href=\"linear-models.html#def-r-square\">R squared<\/a>","<a style=\"text-decoration:none;\" href=\"linear-models.html#def-adjusted\">Adjusted R squared<\/a>","<a style=\"text-decoration:none;\" href=\"linear-models.html#def-regression-coefficients-interpretation\">Logarithmic transformation<\/a>","<a style=\"text-decoration:none;\" href=\"decomposing-differences.html\">Decomposition of group differences<\/a>","<a style=\"text-decoration:none;\" href=\"logistic-models.html#log-probability-to-odds\">Odds<\/a>","<a style=\"text-decoration:none;\" href=\"logistic-models.html#log-odds-to-log-odds\">Log odds<\/a>","<a style=\"text-decoration:none;\" href=\"logistic-models.html#def-logistic-regression\">Logistic regression<\/a>","<a style=\"text-decoration:none;\" href=\"logistic-models.html#def-maximum-likelihood\">Maximum likelihood<\/a>","<a style=\"text-decoration:none;\" href=\"logistic-models.html#def-odds-ratio\">Odds ratio<\/a>","<a style=\"text-decoration:none;\" href=\"logistic-models.html#def-chi-square-test-of-independence\">Chi-square test<\/a>","<a style=\"text-decoration:none;\" href=\"logistic-models.html#def-akaike-information-criterion\">Akaike information criterion<\/a>","<a style=\"text-decoration:none;\" href=\"logistic-models.html#def-akaike-information-criterion\">Bayesian information criterion<\/a>","<a style=\"text-decoration:none;\" href=\"logistic-models.html#def-sensitivity\">Sensitivity<\/a>","<a style=\"text-decoration:none;\" href=\"logistic-models.html#def-false-alarm-rate\">False alarm rate<\/a>","<a style=\"text-decoration:none;\" href=\"logistic-models.html#def-roc-curve\">ROC curve<\/a>","<a style=\"text-decoration:none;\" href=\"logistic-models.html#def-auc\">Area under the curve<\/a>","<a style=\"text-decoration:none;\" href=\"interactions.html#motivation\">Interaction effect<\/a>","<a style=\"text-decoration:none;\" href=\"marginal-effects.html\">Marginal effects<\/a>","<a style=\"text-decoration:none;\" href=\"generalised-models.html\">Generalised linear models<\/a>","<a style=\"text-decoration:none;\" href=\"learning-from-data.html\">Machine learning<\/a>","<a style=\"text-decoration:none;\" href=\"tests-as-models.html#tm-correlation\">Rank correlation<\/a>","<a style=\"text-decoration:none;\" href=\"tests-as-models.html#tm-repeated\">Repeated-measures ANOVA<\/a>","<a style=\"text-decoration:none;\" href=\"tests-as-models.html#tm-levene\">Levene's test<\/a>","<a style=\"text-decoration:none;\" href=\"tests-as-models.html#tm-glm\">Poisson regression<\/a>","<a style=\"text-decoration:none;\" href=\"tests-as-models.html#tm-nested\">Chow test<\/a>","<a style=\"text-decoration:none;\" href=\"tests-as-models.html#tm-list\">Wilcoxon and Mann-Whitney test<\/a>","<a style=\"text-decoration:none;\" href=\"tests-as-models.html#tm-list\">Kruskal-Wallis test<\/a>","<a style=\"text-decoration:none;\" href=\"time.html\">Time-series models<\/a>","<a style=\"text-decoration:none;\" href=\"longitudinal-data.html\">Repeated measurements<\/a>","<a style=\"text-decoration:none;\" href=\"multilevel-models.html\">Multilevel models<\/a>","<a style=\"text-decoration:none;\" href=\"places.html\">Small-area estimation<\/a>","<a style=\"text-decoration:none;\" href=\"components.html\">Principal component analysis<\/a>","<a style=\"text-decoration:none;\" href=\"components.html#def-principal-component\">Principal component<\/a>","<a style=\"text-decoration:none;\" href=\"components.html#pca-how-many\">Kaiser's rule<\/a>","<a style=\"text-decoration:none;\" href=\"components.html#pca-how-many\">Scree plot<\/a>","<a style=\"text-decoration:none;\" href=\"components.html#def-eigenvalues\">Eigenvalue<\/a>","<a style=\"text-decoration:none;\" href=\"clusters.html\">Cluster analysis<\/a>","<a style=\"text-decoration:none;\" href=\"latent-variables.html#lv-concept-to-data\">Latent variable<\/a>","<a style=\"text-decoration:none;\" href=\"latent-variables.html#lv-path-diagram\">Path diagram<\/a>","<a style=\"text-decoration:none;\" href=\"latent-variables.html#lv-composite\">Composite score<\/a>","<a style=\"text-decoration:none;\" href=\"latent-variables.html#lv-first-map\">Latent class analysis<\/a>","<a style=\"text-decoration:none;\" href=\"exploratory-factors.html\">Exploratory factor analysis<\/a>","<a style=\"text-decoration:none;\" href=\"exploratory-factors.html#efa-common-factor-idea\">Factor loading<\/a>","<a style=\"text-decoration:none;\" href=\"exploratory-factors.html#efa-number-factors\">Parallel analysis<\/a>","<a style=\"text-decoration:none;\" href=\"exploratory-factors.html#efa-rotation\">Factor rotation<\/a>","<a style=\"text-decoration:none;\" href=\"exploratory-factors.html#efa-cross-loadings\">Cross-loading<\/a>","<a style=\"text-decoration:none;\" href=\"exploratory-factors.html#efa-communalities\">Communality<\/a>","<a style=\"text-decoration:none;\" href=\"confirmatory-factors.html\">Confirmatory factor analysis<\/a>","<a style=\"text-decoration:none;\" href=\"confirmatory-factors.html#cfa-identification\">Identification of a factor model<\/a>","<a style=\"text-decoration:none;\" href=\"confirmatory-factors.html#cfa-second-order\">Second-order factor<\/a>","<a style=\"text-decoration:none;\" href=\"confirmatory-factors.html#cfa-bifactor\">Bifactor model<\/a>","<a style=\"text-decoration:none;\" href=\"confirmatory-factors.html#cfa-correlated-residuals\">Testlet<\/a>","<a style=\"text-decoration:none;\" href=\"confirmatory-factors.html#cfa-global-fit\">Fit indices<\/a>","<a style=\"text-decoration:none;\" href=\"confirmatory-factors.html#cfa-local-fit\">Modification index<\/a>","<a style=\"text-decoration:none;\" href=\"items.html\">Item response theory<\/a>","<a style=\"text-decoration:none;\" href=\"items.html#irt-person-item-scale\">Rasch model<\/a>","<a style=\"text-decoration:none;\" href=\"items.html#def-logit\">Logit<\/a>","<a style=\"text-decoration:none;\" href=\"items.html#irt-step-items\">Item difficulty<\/a>","<a style=\"text-decoration:none;\" href=\"items.html#irt-step-wright\">Person-item map<\/a>","<a style=\"text-decoration:none;\" href=\"items.html#irt-score-rules\">Ability estimates<\/a>","<a style=\"text-decoration:none;\" href=\"items.html#irt-score-rules\">Plausible values<\/a>","<a style=\"text-decoration:none;\" href=\"items.html#def-calibration\">Item calibration<\/a>","<a style=\"text-decoration:none;\" href=\"structural-equations.html\">Structural equation modelling<\/a>","<a style=\"text-decoration:none;\" href=\"structural-equations.html#sem-path-models\">Path analysis<\/a>","<a style=\"text-decoration:none;\" href=\"structural-equations.html#sem-latent-mediation\">Mediation<\/a>","<a style=\"text-decoration:none;\" href=\"experiments.html#def-randomisation\">Randomisation<\/a>","<a style=\"text-decoration:none;\" href=\"experiments.html#exp-problem\">Fundamental problem of causal inference<\/a>","<a style=\"text-decoration:none;\" href=\"experiments.html#def-randomised-controlled-trial\">Randomised controlled trial<\/a>","<a style=\"text-decoration:none;\" href=\"experiments.html#def-randomised-controlled-trial\">Field, laboratory and survey experiment<\/a>","<a style=\"text-decoration:none;\" href=\"experiments.html#def-potential-outcomes\">Potential outcomes<\/a>","<a style=\"text-decoration:none;\" href=\"experiments.html#def-average-treatment-effect\">Average treatment effect<\/a>","<a style=\"text-decoration:none;\" href=\"experiments.html#def-average-treatment-effect\">Average treatment effect on the treated<\/a>","<a style=\"text-decoration:none;\" href=\"experiments.html#def-selection-into-treatment\">Selection bias<\/a>","<a style=\"text-decoration:none;\" href=\"experiments.html#def-identified\">Identification<\/a>","<a style=\"text-decoration:none;\" href=\"experiments.html#exp-limits\">Internal and external validity<\/a>","<a style=\"text-decoration:none;\" href=\"experiments.html#def-natural-experiment\">Natural experiment<\/a>","<a style=\"text-decoration:none;\" href=\"matching-and-balancing.html#def-conditional-independence\">Conditional independence<\/a>","<a style=\"text-decoration:none;\" href=\"matching-and-balancing.html#def-conditional-independence\">SUTVA<\/a>","<a style=\"text-decoration:none;\" href=\"matching-and-balancing.html#def-propensity-score\">Propensity score<\/a>","<a style=\"text-decoration:none;\" href=\"matching-and-balancing.html#mat-matching\">Matching<\/a>","<a style=\"text-decoration:none;\" href=\"matching-and-balancing.html#mat-common-support\">Common support<\/a>","<a style=\"text-decoration:none;\" href=\"matching-and-balancing.html#mat-balance\">Standardised mean difference<\/a>","<a style=\"text-decoration:none;\" href=\"matching-and-balancing.html#mat-weighting\">Overlap weights<\/a>","<a style=\"text-decoration:none;\" href=\"matching-and-balancing.html#def-inverse-probability-weighting\">Inverse probability weighting<\/a>","<a style=\"text-decoration:none;\" href=\"matching-and-balancing.html#def-doubly-robust\">Doubly robust estimation<\/a>","<a style=\"text-decoration:none;\" href=\"matching-and-balancing.html#def-hidden-confounder\">Sensitivity analysis for hidden confounders<\/a>","<a style=\"text-decoration:none;\" href=\"matching-and-balancing.html#mat-limits\">Coarsened exact matching<\/a>","<a style=\"text-decoration:none;\" href=\"matching-and-balancing.html#mat-limits\">Entropy balancing<\/a>","<a style=\"text-decoration:none;\" href=\"difference-in-differences.html#did-2x2\">Difference-in-differences<\/a>","<a style=\"text-decoration:none;\" href=\"difference-in-differences.html#def-parallel-trends\">Parallel trends<\/a>","<a style=\"text-decoration:none;\" href=\"difference-in-differences.html#def-parallel-trends\">No anticipation<\/a>","<a style=\"text-decoration:none;\" href=\"difference-in-differences.html#did-event-study\">Event study<\/a>","<a style=\"text-decoration:none;\" href=\"difference-in-differences.html#did-violations\">Ashenfelter's dip<\/a>","<a style=\"text-decoration:none;\" href=\"difference-in-differences.html#did-staggered\">Two-way fixed effects<\/a>","<a style=\"text-decoration:none;\" href=\"difference-in-differences.html#did-staggered\">Staggered adoption<\/a>","<a style=\"text-decoration:none;\" href=\"difference-in-differences.html#did-forbidden\">Goodman-Bacon decomposition<\/a>","<a style=\"text-decoration:none;\" href=\"difference-in-differences.html#did-modern\">Callaway-Sant'Anna estimator<\/a>","<a style=\"text-decoration:none;\" href=\"discontinuities.html#def-regression-discontinuity-design\">Regression discontinuity design<\/a>","<a style=\"text-decoration:none;\" href=\"discontinuities.html#def-sharp\">Sharp design<\/a>","<a style=\"text-decoration:none;\" href=\"discontinuities.html#def-sharp\">Fuzzy design<\/a>","<a style=\"text-decoration:none;\" href=\"discontinuities.html#def-continuity\">Continuity assumption<\/a>","<a style=\"text-decoration:none;\" href=\"discontinuities.html#rdd-how-wide-should-the-window-be\">Bandwidth<\/a>","<a style=\"text-decoration:none;\" href=\"discontinuities.html#rdd-can-the-score-be-gamed\">Density test<\/a>","<a style=\"text-decoration:none;\" href=\"discontinuities.html#rdd-placebo-cut-offs\">Placebo cut-off<\/a>","<a style=\"text-decoration:none;\" href=\"discontinuities.html#def-kinks\">Regression kink design<\/a>","<a style=\"text-decoration:none;\" href=\"instruments.html#def-instrument\">Instrumental variable<\/a>","<a style=\"text-decoration:none;\" href=\"instruments.html#def-instrument\">Relevance, independence, exclusion<\/a>","<a style=\"text-decoration:none;\" href=\"instruments.html#iv-the-idea-in-four-numbers\">Intention-to-treat effect<\/a>","<a style=\"text-decoration:none;\" href=\"instruments.html#iv-the-idea-in-four-numbers\">First stage<\/a>","<a style=\"text-decoration:none;\" href=\"instruments.html#iv-the-wald-ratio-by-hand\">Wald estimator<\/a>","<a style=\"text-decoration:none;\" href=\"instruments.html#iv-two-stages\">Two-stage least squares<\/a>","<a style=\"text-decoration:none;\" href=\"instruments.html#iv-who-is-the-answer-about\">Local average treatment effect<\/a>","<a style=\"text-decoration:none;\" href=\"instruments.html#def-complier\">Complier<\/a>","<a style=\"text-decoration:none;\" href=\"instruments.html#iv-when-the-instrument-is-weak\">Weak instrument<\/a>","<a style=\"text-decoration:none;\" href=\"instruments.html#iv-the-f-statistic\">First-stage F statistic<\/a>","<a style=\"text-decoration:none;\" href=\"instruments.html#iv-inference-that-survives\">Anderson-Rubin test<\/a>","<a style=\"text-decoration:none;\" href=\"instruments.html#iv-testing-what-can-be-tested\">Overidentification test<\/a>","<a style=\"text-decoration:none;\" href=\"text-mining.html\">Text mining<\/a>"],["","","+, -, *, /, ^","","","argument","library","select, filter, mutate, summarise, group_by","%&gt;%, |&gt;","==, !=, &gt;, &lt;, %in%","&amp;, |, !","layers, aesthetics","IDE, Posit, Positron",".Rproj","absolute path, working directory","version control","","","","open licence","observed variable","","Tufte","","bar plot","","cross-sectional data","","","longitudinal data, long format","labour force","SOEP, PSID, BHPS, HILDA","as.Date","UTC","","","table, key","Structured Query Language, query","left_join","application programming interface, web API","value labels, metadata, DDI","file extension","CSV, TXT","UTF-8","nested data, JavaScript Object Notation","Feather, DuckDB, columnar format","data scraping, HTML","html_element","unstructured data","tokenisation, bigram","","DTM, bag of words","embeddings, vectors","dictionary approach","LLM","geo coordinates","CRS, WGS 84","haversine, Vincenty","polygon","",null,"-99, 999","listwise deletion","MCAR","MAR","MNAR","","stochastic imputation","MI, Rubin's rules","MICE","synthpop","","moments","simulated respondents, LLM","Var, s²","SD","68-95-99.7 rule","Cov","Pearson's r","significance","z-score","confounding variable","SE","CI","df","","Student's t-test, Welch's t-test, independent samples","dependent samples","ANOVA","F-test","multiple testing","HSD, post hoc test","η², effect size","ANCOVA","","table","independent variable, dependent variable","intercept, slope","error term","OLS, sum of squared residuals","","binary variable, indicator","factor, reference category, one-hot encoding","parallel slopes, control variables","R², coefficient of determination","adjusted R²","log-linear, log-log, elasticity","Oaxaca-Blinder decomposition","","logit","logit model","ML, MLE","OR","χ², chi-squared, contingency table","AIC","BIC","true positive rate, recall","false positive rate, 1 − specificity","receiver operating characteristic","AUC","moderation, effect heterogeneity","AME","GLM","ML, statistical learning, prediction","Spearman's rho","","equal variances","counts, G-test","nested models, F-test","rank tests, nonparametric","","","longitudinal analysis","hierarchical models, mixed models, random effects","spatial models","PCA","loadings, scores","","","eigenvector","","hidden cause, construct, factor","","scale score, sum score","LCA, latent profile","EFA","","","oblique, orthogonal, oblimin, varimax","","","CFA","","higher-order model","","correlated residuals","CFI, TLI, RMSEA, SRMR","","IRT, 2PL, 3PL","1PL","","","Wright map","WLE, MAP, EAP","PV","","SEM","","indirect effect, direct effect","random assignment","counterfactual","RCT","","causal effect, Rubin causal model","ATE","ATT","self-selection","identification strategy, estimand","","quasi-experiment","CIA, unconfoundedness, ignorability, selection on observables","stable unit treatment value assumption","PS","nearest neighbour, PSM","overlap, positivity, caliper","SMD, balance table, love plot","ATO","IPW","IPWRA, AIPW","E-value, Rosenbaum bounds","CEM","","DiD, DD, 2×2 design","common trends","","leads and lags, pre-trends","","TWFE","staggered treatment","forbidden comparison","group-time effects, Sun-Abraham","RDD, RD, cut-off, running variable","","","","local linear regression","McCrary test, manipulation, donut","","RKD, geographic discontinuity","IV, instrument","exclusion restriction","ITT, reduced form","","Wald ratio","2SLS, TSLS","LATE","always-taker, never-taker, defier, monotonicity","","Stock-Yogo","AR confidence set","Sargan test, Hansen J",""],["<a style=\"text-decoration:none;\" href=\"index.html\">Preface<\/a>","<a style=\"text-decoration:none;\" href=\"index.html\">Preface<\/a>","<a style=\"text-decoration:none;\" href=\"intro-to-r.html\">Intro to R<\/a>","<a style=\"text-decoration:none;\" href=\"intro-to-r.html\">Intro to R<\/a>","<a style=\"text-decoration:none;\" href=\"intro-to-r.html\">Intro to R<\/a>","<a style=\"text-decoration:none;\" href=\"intro-to-r.html\">Intro to R<\/a>","<a style=\"text-decoration:none;\" href=\"intro-to-r.html\">Intro to R<\/a>","<a style=\"text-decoration:none;\" href=\"intro-to-tidyverse.html\">Intro to the Tidyverse<\/a>","<a style=\"text-decoration:none;\" href=\"intro-to-tidyverse.html\">Intro to the Tidyverse<\/a>","<a style=\"text-decoration:none;\" href=\"intro-to-tidyverse.html\">Intro to the Tidyverse<\/a>","<a style=\"text-decoration:none;\" href=\"intro-to-tidyverse.html\">Intro to the Tidyverse<\/a>","<a style=\"text-decoration:none;\" href=\"intro-to-tidyverse.html\">Intro to the Tidyverse<\/a>","<a style=\"text-decoration:none;\" href=\"rstudio-projects.html\">RStudio and projects<\/a>","<a style=\"text-decoration:none;\" href=\"rstudio-projects.html\">RStudio and projects<\/a>","<a style=\"text-decoration:none;\" href=\"rstudio-projects.html\">RStudio and projects<\/a>","<a style=\"text-decoration:none;\" href=\"version-control.html\">Version control, briefly<\/a>","<a style=\"text-decoration:none;\" href=\"data-is-everywhere.html\">1.1 Data is everywhere<\/a>","<a style=\"text-decoration:none;\" href=\"data-is-everywhere.html\">1.1 Data is everywhere<\/a>","<a style=\"text-decoration:none;\" href=\"data-is-everywhere.html\">1.1 Data is everywhere<\/a>","<a style=\"text-decoration:none;\" href=\"data-is-everywhere.html\">1.1 Data is everywhere<\/a>","<a style=\"text-decoration:none;\" href=\"data-is-everywhere.html\">1.1 Data is everywhere<\/a>","<a style=\"text-decoration:none;\" href=\"data-is-everywhere.html\">1.1 Data is everywhere<\/a>","<a style=\"text-decoration:none;\" href=\"stories-and-visuals.html\">1.2 Stories and Visuals<\/a>","<a style=\"text-decoration:none;\" href=\"stories-and-visuals.html\">1.2 Stories and Visuals<\/a>","<a style=\"text-decoration:none;\" href=\"stories-and-visuals.html\">1.2 Stories and Visuals<\/a>","<a style=\"text-decoration:none;\" href=\"tabular-data.html\">2.1 Tabular Data<\/a>","<a style=\"text-decoration:none;\" href=\"tabular-data.html\">2.1 Tabular Data<\/a>","<a style=\"text-decoration:none;\" href=\"tabular-data.html\">2.1 Tabular Data<\/a>","<a style=\"text-decoration:none;\" href=\"tabular-data.html\">2.1 Tabular Data<\/a>","<a style=\"text-decoration:none;\" href=\"tabular-data.html\">2.1 Tabular Data<\/a>","<a style=\"text-decoration:none;\" href=\"panel-data.html\">2.2 Panel Data<\/a>","<a style=\"text-decoration:none;\" href=\"panel-data.html\">2.2 Panel Data<\/a>","<a style=\"text-decoration:none;\" href=\"time-data.html\">2.3 Time Data<\/a>","<a style=\"text-decoration:none;\" href=\"time-data.html\">2.3 Time Data<\/a>","<a style=\"text-decoration:none;\" href=\"time-data.html\">2.3 Time Data<\/a>","<a style=\"text-decoration:none;\" href=\"time-data.html\">2.3 Time Data<\/a>","<a style=\"text-decoration:none;\" href=\"remote-data.html\">2.4 Remote Data<\/a>","<a style=\"text-decoration:none;\" href=\"remote-data.html\">2.4 Remote Data<\/a>","<a style=\"text-decoration:none;\" href=\"remote-data.html\">2.4 Remote Data<\/a>","<a style=\"text-decoration:none;\" href=\"remote-data.html\">2.4 Remote Data<\/a>","<a style=\"text-decoration:none;\" href=\"files-and-formats.html\">2.5 Files and Formats<\/a>","<a style=\"text-decoration:none;\" href=\"files-and-formats.html\">2.5 Files and Formats<\/a>","<a style=\"text-decoration:none;\" href=\"files-and-formats.html\">2.5 Files and Formats<\/a>","<a style=\"text-decoration:none;\" href=\"files-and-formats.html\">2.5 Files and Formats<\/a>","<a style=\"text-decoration:none;\" href=\"files-and-formats.html\">2.5 Files and Formats<\/a>","<a style=\"text-decoration:none;\" href=\"files-and-formats.html\">2.5 Files and Formats<\/a>","<a style=\"text-decoration:none;\" href=\"web-data.html\">3.1 Web Data<\/a>","<a style=\"text-decoration:none;\" href=\"web-data.html\">3.1 Web Data<\/a>","<a style=\"text-decoration:none;\" href=\"text-data.html\">3.2 Text Data<\/a>","<a style=\"text-decoration:none;\" href=\"text-data.html\">3.2 Text Data<\/a>","<a style=\"text-decoration:none;\" href=\"text-data.html\">3.2 Text Data<\/a>","<a style=\"text-decoration:none;\" href=\"text-data.html\">3.2 Text Data<\/a>","<a style=\"text-decoration:none;\" href=\"text-data.html\">3.2 Text Data<\/a>","<a style=\"text-decoration:none;\" href=\"text-data.html\">3.2 Text Data<\/a>","<a style=\"text-decoration:none;\" href=\"text-data.html\">3.2 Text Data<\/a>","<a style=\"text-decoration:none;\" href=\"geo-data.html\">3.3 Geo Data<\/a>","<a style=\"text-decoration:none;\" href=\"geo-data.html\">3.3 Geo Data<\/a>","<a style=\"text-decoration:none;\" href=\"geo-data.html\">3.3 Geo Data<\/a>","<a style=\"text-decoration:none;\" href=\"geo-data.html\">3.3 Geo Data<\/a>","<a style=\"text-decoration:none;\" href=\"missing-data.html\">4.1 Missing Data<\/a>","<a style=\"text-decoration:none;\" href=\"missing-data.html\">4.1 Missing Data<\/a>","<a style=\"text-decoration:none;\" href=\"missing-data.html\">4.1 Missing Data<\/a>","<a style=\"text-decoration:none;\" href=\"missing-data.html\">4.1 Missing Data<\/a>","<a style=\"text-decoration:none;\" href=\"missing-data.html\">4.1 Missing Data<\/a>","<a style=\"text-decoration:none;\" href=\"missing-data.html\">4.1 Missing Data<\/a>","<a style=\"text-decoration:none;\" href=\"missing-data.html\">4.1 Missing Data<\/a>","<a style=\"text-decoration:none;\" href=\"missing-data.html\">4.1 Missing Data<\/a>","<a style=\"text-decoration:none;\" href=\"missing-data.html\">4.1 Missing Data<\/a>","<a style=\"text-decoration:none;\" href=\"missing-data.html\">4.1 Missing Data<\/a>","<a style=\"text-decoration:none;\" href=\"missing-data.html\">4.1 Missing Data<\/a>","<a style=\"text-decoration:none;\" href=\"synthetic-data.html\">4.2 Synthetic Data<\/a>","<a style=\"text-decoration:none;\" href=\"synthetic-data.html\">4.2 Synthetic Data<\/a>","<a style=\"text-decoration:none;\" href=\"synthetic-data.html\">4.2 Synthetic Data<\/a>","<a style=\"text-decoration:none;\" href=\"synthetic-data.html\">4.2 Synthetic Data<\/a>","<a style=\"text-decoration:none;\" href=\"relationships.html\">5.1 Relationships<\/a>","<a style=\"text-decoration:none;\" href=\"relationships.html\">5.1 Relationships<\/a>","<a style=\"text-decoration:none;\" href=\"relationships.html\">5.1 Relationships<\/a>","<a style=\"text-decoration:none;\" href=\"relationships.html\">5.1 Relationships<\/a>","<a style=\"text-decoration:none;\" href=\"relationships.html\">5.1 Relationships<\/a>","<a style=\"text-decoration:none;\" href=\"relationships.html\">5.1 Relationships<\/a>","<a style=\"text-decoration:none;\" href=\"relationships.html\">5.1 Relationships<\/a>","<a style=\"text-decoration:none;\" href=\"relationships.html\">5.1 Relationships<\/a>","<a style=\"text-decoration:none;\" href=\"comparing-means.html\">5.2 Comparing Means<\/a>","<a style=\"text-decoration:none;\" href=\"comparing-means.html\">5.2 Comparing Means<\/a>","<a style=\"text-decoration:none;\" href=\"comparing-means.html\">5.2 Comparing Means<\/a>","<a style=\"text-decoration:none;\" href=\"comparing-means.html\">5.2 Comparing Means<\/a>","<a style=\"text-decoration:none;\" href=\"comparing-means.html\">5.2 Comparing Means<\/a>","<a style=\"text-decoration:none;\" href=\"comparing-means.html\">5.2 Comparing Means<\/a>","<a style=\"text-decoration:none;\" href=\"partitioning-variation.html\">5.3 Partitioning Variation<\/a>","<a style=\"text-decoration:none;\" href=\"partitioning-variation.html\">5.3 Partitioning Variation<\/a>","<a style=\"text-decoration:none;\" href=\"partitioning-variation.html\">5.3 Partitioning Variation<\/a>","<a style=\"text-decoration:none;\" href=\"partitioning-variation.html\">5.3 Partitioning Variation<\/a>","<a style=\"text-decoration:none;\" href=\"partitioning-variation.html\">5.3 Partitioning Variation<\/a>","<a style=\"text-decoration:none;\" href=\"partitioning-variation.html\">5.3 Partitioning Variation<\/a>","<a style=\"text-decoration:none;\" href=\"regression.html\">6.1 Regression<\/a>","<a style=\"text-decoration:none;\" href=\"regression.html\">6.1 Regression<\/a>","<a style=\"text-decoration:none;\" href=\"regression.html\">6.1 Regression<\/a>","<a style=\"text-decoration:none;\" href=\"regression.html\">6.1 Regression<\/a>","<a style=\"text-decoration:none;\" href=\"regression.html\">6.1 Regression<\/a>","<a style=\"text-decoration:none;\" href=\"regression.html\">6.1 Regression<\/a>","<a style=\"text-decoration:none;\" href=\"linear-models.html\">6.2 Linear Models<\/a>","<a style=\"text-decoration:none;\" href=\"linear-models.html\">6.2 Linear Models<\/a>","<a style=\"text-decoration:none;\" href=\"linear-models.html\">6.2 Linear Models<\/a>","<a style=\"text-decoration:none;\" href=\"linear-models.html\">6.2 Linear Models<\/a>","<a style=\"text-decoration:none;\" href=\"linear-models.html\">6.2 Linear Models<\/a>","<a style=\"text-decoration:none;\" href=\"linear-models.html\">6.2 Linear Models<\/a>","<a style=\"text-decoration:none;\" href=\"linear-models.html\">6.2 Linear Models<\/a>","<a style=\"text-decoration:none;\" href=\"decomposing-differences.html\">6.3 Decomposing Differences<\/a> <span style=\"color:#7d858c; font-style:italic;\">in progress<\/span>","<a style=\"text-decoration:none;\" href=\"logistic-models.html\">6.4 Logistic Models<\/a>","<a style=\"text-decoration:none;\" href=\"logistic-models.html\">6.4 Logistic Models<\/a>","<a style=\"text-decoration:none;\" href=\"logistic-models.html\">6.4 Logistic Models<\/a>","<a style=\"text-decoration:none;\" href=\"logistic-models.html\">6.4 Logistic Models<\/a>","<a style=\"text-decoration:none;\" href=\"logistic-models.html\">6.4 Logistic Models<\/a>","<a style=\"text-decoration:none;\" href=\"logistic-models.html\">6.4 Logistic Models<\/a>","<a style=\"text-decoration:none;\" href=\"logistic-models.html\">6.4 Logistic Models<\/a>","<a style=\"text-decoration:none;\" href=\"logistic-models.html\">6.4 Logistic Models<\/a>","<a style=\"text-decoration:none;\" href=\"logistic-models.html\">6.4 Logistic Models<\/a>","<a style=\"text-decoration:none;\" href=\"logistic-models.html\">6.4 Logistic Models<\/a>","<a style=\"text-decoration:none;\" href=\"logistic-models.html\">6.4 Logistic Models<\/a>","<a style=\"text-decoration:none;\" href=\"logistic-models.html\">6.4 Logistic Models<\/a>","<a style=\"text-decoration:none;\" href=\"interactions.html\">6.5 Interactions<\/a>","<a style=\"text-decoration:none;\" href=\"marginal-effects.html\">6.6 Marginal Effects<\/a> <span style=\"color:#7d858c; font-style:italic;\">in progress<\/span>","<a style=\"text-decoration:none;\" href=\"generalised-models.html\">6.7 Generalised Models<\/a> <span style=\"color:#7d858c; font-style:italic;\">in progress<\/span>","<a style=\"text-decoration:none;\" href=\"learning-from-data.html\">6.8 Learning from Data<\/a> <span style=\"color:#7d858c; font-style:italic;\">in progress<\/span>","<a style=\"text-decoration:none;\" href=\"tests-as-models.html\">6.9 Common Tests Are Linear Models<\/a>","<a style=\"text-decoration:none;\" href=\"tests-as-models.html\">6.9 Common Tests Are Linear Models<\/a>","<a style=\"text-decoration:none;\" href=\"tests-as-models.html\">6.9 Common Tests Are Linear Models<\/a>","<a style=\"text-decoration:none;\" href=\"tests-as-models.html\">6.9 Common Tests Are Linear Models<\/a>","<a style=\"text-decoration:none;\" href=\"tests-as-models.html\">6.9 Common Tests Are Linear Models<\/a>","<a style=\"text-decoration:none;\" href=\"tests-as-models.html\">6.9 Common Tests Are Linear Models<\/a>","<a style=\"text-decoration:none;\" href=\"tests-as-models.html\">6.9 Common Tests Are Linear Models<\/a>","<a style=\"text-decoration:none;\" href=\"time.html\">7.1 Time<\/a> <span style=\"color:#7d858c; font-style:italic;\">in progress<\/span>","<a style=\"text-decoration:none;\" href=\"longitudinal-data.html\">7.2 Longitudinal Data<\/a> <span style=\"color:#7d858c; font-style:italic;\">in progress<\/span>","<a style=\"text-decoration:none;\" href=\"multilevel-models.html\">7.3 Multilevel Models<\/a> <span style=\"color:#7d858c; font-style:italic;\">in progress<\/span>","<a style=\"text-decoration:none;\" href=\"places.html\">7.4 Places<\/a> <span style=\"color:#7d858c; font-style:italic;\">in progress<\/span>","<a style=\"text-decoration:none;\" href=\"components.html\">8.1 Components<\/a>","<a style=\"text-decoration:none;\" href=\"components.html\">8.1 Components<\/a>","<a style=\"text-decoration:none;\" href=\"components.html\">8.1 Components<\/a>","<a style=\"text-decoration:none;\" href=\"components.html\">8.1 Components<\/a>","<a style=\"text-decoration:none;\" href=\"components.html\">8.1 Components<\/a>","<a style=\"text-decoration:none;\" href=\"clusters.html\">8.2 Clusters<\/a> <span style=\"color:#7d858c; font-style:italic;\">in progress<\/span>","<a style=\"text-decoration:none;\" href=\"latent-variables.html\">8.3 Hidden Causes<\/a>","<a style=\"text-decoration:none;\" href=\"latent-variables.html\">8.3 Hidden Causes<\/a>","<a style=\"text-decoration:none;\" href=\"latent-variables.html\">8.3 Hidden Causes<\/a>","<a style=\"text-decoration:none;\" href=\"latent-variables.html\">8.3 Hidden Causes<\/a>","<a style=\"text-decoration:none;\" href=\"exploratory-factors.html\">8.4 Finding Factors<\/a>","<a style=\"text-decoration:none;\" href=\"exploratory-factors.html\">8.4 Finding Factors<\/a>","<a style=\"text-decoration:none;\" href=\"exploratory-factors.html\">8.4 Finding Factors<\/a>","<a style=\"text-decoration:none;\" href=\"exploratory-factors.html\">8.4 Finding Factors<\/a>","<a style=\"text-decoration:none;\" href=\"exploratory-factors.html\">8.4 Finding Factors<\/a>","<a style=\"text-decoration:none;\" href=\"exploratory-factors.html\">8.4 Finding Factors<\/a>","<a style=\"text-decoration:none;\" href=\"confirmatory-factors.html\">8.5 Testing Factors<\/a>","<a style=\"text-decoration:none;\" href=\"confirmatory-factors.html\">8.5 Testing Factors<\/a>","<a style=\"text-decoration:none;\" href=\"confirmatory-factors.html\">8.5 Testing Factors<\/a>","<a style=\"text-decoration:none;\" href=\"confirmatory-factors.html\">8.5 Testing Factors<\/a>","<a style=\"text-decoration:none;\" href=\"confirmatory-factors.html\">8.5 Testing Factors<\/a>","<a style=\"text-decoration:none;\" href=\"confirmatory-factors.html\">8.5 Testing Factors<\/a>","<a style=\"text-decoration:none;\" href=\"confirmatory-factors.html\">8.5 Testing Factors<\/a>","<a style=\"text-decoration:none;\" href=\"items.html\">8.6 Abilities<\/a>","<a style=\"text-decoration:none;\" href=\"items.html\">8.6 Abilities<\/a>","<a style=\"text-decoration:none;\" href=\"items.html\">8.6 Abilities<\/a>","<a style=\"text-decoration:none;\" href=\"items.html\">8.6 Abilities<\/a>","<a style=\"text-decoration:none;\" href=\"items.html\">8.6 Abilities<\/a>","<a style=\"text-decoration:none;\" href=\"items.html\">8.6 Abilities<\/a>","<a style=\"text-decoration:none;\" href=\"items.html\">8.6 Abilities<\/a>","<a style=\"text-decoration:none;\" href=\"items.html\">8.6 Abilities<\/a>","<a style=\"text-decoration:none;\" href=\"structural-equations.html\">8.7 Paths<\/a>","<a style=\"text-decoration:none;\" href=\"structural-equations.html\">8.7 Paths<\/a>","<a style=\"text-decoration:none;\" href=\"structural-equations.html\">8.7 Paths<\/a>","<a style=\"text-decoration:none;\" href=\"experiments.html\">9.1 Experiments<\/a>","<a style=\"text-decoration:none;\" href=\"experiments.html\">9.1 Experiments<\/a>","<a style=\"text-decoration:none;\" href=\"experiments.html\">9.1 Experiments<\/a>","<a style=\"text-decoration:none;\" href=\"experiments.html\">9.1 Experiments<\/a>","<a style=\"text-decoration:none;\" href=\"experiments.html\">9.1 Experiments<\/a>","<a style=\"text-decoration:none;\" href=\"experiments.html\">9.1 Experiments<\/a>","<a style=\"text-decoration:none;\" href=\"experiments.html\">9.1 Experiments<\/a>","<a style=\"text-decoration:none;\" href=\"experiments.html\">9.1 Experiments<\/a>","<a style=\"text-decoration:none;\" href=\"experiments.html\">9.1 Experiments<\/a>","<a style=\"text-decoration:none;\" href=\"experiments.html\">9.1 Experiments<\/a>","<a style=\"text-decoration:none;\" href=\"experiments.html\">9.1 Experiments<\/a>","<a style=\"text-decoration:none;\" href=\"matching-and-balancing.html\">9.2 Matching and Balancing<\/a>","<a style=\"text-decoration:none;\" href=\"matching-and-balancing.html\">9.2 Matching and Balancing<\/a>","<a style=\"text-decoration:none;\" href=\"matching-and-balancing.html\">9.2 Matching and Balancing<\/a>","<a style=\"text-decoration:none;\" href=\"matching-and-balancing.html\">9.2 Matching and Balancing<\/a>","<a style=\"text-decoration:none;\" href=\"matching-and-balancing.html\">9.2 Matching and Balancing<\/a>","<a style=\"text-decoration:none;\" href=\"matching-and-balancing.html\">9.2 Matching and Balancing<\/a>","<a style=\"text-decoration:none;\" href=\"matching-and-balancing.html\">9.2 Matching and Balancing<\/a>","<a style=\"text-decoration:none;\" href=\"matching-and-balancing.html\">9.2 Matching and Balancing<\/a>","<a style=\"text-decoration:none;\" href=\"matching-and-balancing.html\">9.2 Matching and Balancing<\/a>","<a style=\"text-decoration:none;\" href=\"matching-and-balancing.html\">9.2 Matching and Balancing<\/a>","<a style=\"text-decoration:none;\" href=\"matching-and-balancing.html\">9.2 Matching and Balancing<\/a>","<a style=\"text-decoration:none;\" href=\"matching-and-balancing.html\">9.2 Matching and Balancing<\/a>","<a style=\"text-decoration:none;\" href=\"difference-in-differences.html\">9.3 Difference-in-Differences<\/a>","<a style=\"text-decoration:none;\" href=\"difference-in-differences.html\">9.3 Difference-in-Differences<\/a>","<a style=\"text-decoration:none;\" href=\"difference-in-differences.html\">9.3 Difference-in-Differences<\/a>","<a style=\"text-decoration:none;\" href=\"difference-in-differences.html\">9.3 Difference-in-Differences<\/a>","<a style=\"text-decoration:none;\" href=\"difference-in-differences.html\">9.3 Difference-in-Differences<\/a>","<a style=\"text-decoration:none;\" href=\"difference-in-differences.html\">9.3 Difference-in-Differences<\/a>","<a style=\"text-decoration:none;\" href=\"difference-in-differences.html\">9.3 Difference-in-Differences<\/a>","<a style=\"text-decoration:none;\" href=\"difference-in-differences.html\">9.3 Difference-in-Differences<\/a>","<a style=\"text-decoration:none;\" href=\"difference-in-differences.html\">9.3 Difference-in-Differences<\/a>","<a style=\"text-decoration:none;\" href=\"discontinuities.html\">9.4 Discontinuities<\/a>","<a style=\"text-decoration:none;\" href=\"discontinuities.html\">9.4 Discontinuities<\/a>","<a style=\"text-decoration:none;\" href=\"discontinuities.html\">9.4 Discontinuities<\/a>","<a style=\"text-decoration:none;\" href=\"discontinuities.html\">9.4 Discontinuities<\/a>","<a style=\"text-decoration:none;\" href=\"discontinuities.html\">9.4 Discontinuities<\/a>","<a style=\"text-decoration:none;\" href=\"discontinuities.html\">9.4 Discontinuities<\/a>","<a style=\"text-decoration:none;\" href=\"discontinuities.html\">9.4 Discontinuities<\/a>","<a style=\"text-decoration:none;\" href=\"discontinuities.html\">9.4 Discontinuities<\/a>","<a style=\"text-decoration:none;\" href=\"instruments.html\">9.5 Instruments<\/a>","<a style=\"text-decoration:none;\" href=\"instruments.html\">9.5 Instruments<\/a>","<a style=\"text-decoration:none;\" href=\"instruments.html\">9.5 Instruments<\/a>","<a style=\"text-decoration:none;\" href=\"instruments.html\">9.5 Instruments<\/a>","<a style=\"text-decoration:none;\" href=\"instruments.html\">9.5 Instruments<\/a>","<a style=\"text-decoration:none;\" href=\"instruments.html\">9.5 Instruments<\/a>","<a style=\"text-decoration:none;\" href=\"instruments.html\">9.5 Instruments<\/a>","<a style=\"text-decoration:none;\" href=\"instruments.html\">9.5 Instruments<\/a>","<a style=\"text-decoration:none;\" href=\"instruments.html\">9.5 Instruments<\/a>","<a style=\"text-decoration:none;\" href=\"instruments.html\">9.5 Instruments<\/a>","<a style=\"text-decoration:none;\" href=\"instruments.html\">9.5 Instruments<\/a>","<a style=\"text-decoration:none;\" href=\"instruments.html\">9.5 Instruments<\/a>","<a style=\"text-decoration:none;\" href=\"text-mining.html\">10.1 Text Mining<\/a> <span style=\"color:#7d858c; font-style:italic;\">in progress<\/span>"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>Term<\/th>\n      <th>Also called<\/th>\n      <th>Section<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"lengthMenu":[[10,25,50,-1],["10","25","50","All"]],"order":[[0,"asc"]],"columnDefs":[{"className":"dt-left","targets":"_all"},{"name":"Term","targets":0},{"name":"Also called","targets":1},{"name":"Section","targets":2}],"language":{"search":"Search:","searchPlaceholder":"ROC, CFA, IV ..."},"autoWidth":false,"orderClasses":false},"callback":"function(table) {\n\n    var box = $('input[type=search]', table.table().container());\n    var typed = '';\n    table.on('draw', function() { box.val(typed); });     // keep what was typed in the box\n    box.off().on('input', function() {\n      typed = this.value;\n      var words = typed.trim().split(/\\s+/).filter(String).map(function(w) {\n        return '(?=.*(^|[^A-Za-z0-9])' + w.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&') + ')';\n      });\n      table.search(words.length ? '^' + words.join('') : '', true, false).draw();\n    });\n}"},"evals":["callback"],"jsHooks":[]}</script>
+</div>
+<div id="met-book" class="section level3 unnumbered hasAnchor">
+<h3>The Whole Book<a href="methods-at-a-glance.html#met-book" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<table class="table table-condensed" style="margin-left: auto; margin-right: auto;">
+<caption>
+<span id="tab:met-overview">Table 0.1: </span>All numbered sections in the order of the book.
+</caption>
+<thead>
+<tr>
+<th style="text-align:left;">
+</th>
+<th style="text-align:left;">
+Short name
+</th>
+<th style="text-align:left;">
+In full
+</th>
+<th style="text-align:left;">
+Terms explained there
+</th>
+</tr>
+</thead>
+<tbody>
+<tr grouplength="2">
+<td colspan="4" style="border-bottom: 1px solid;">
+<strong>1 Foundations</strong>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+1.1
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="data-is-everywhere.html">Data is everywhere</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Measurement and types of data
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="data-is-everywhere.html#origin-of-data">Primary and secondary data</a>, <a style="text-decoration:none;" href="data-is-everywhere.html#analysis-of-data">Qualitative and quantitative data</a>, <a style="text-decoration:none;" href="data-is-everywhere.html#structure-of-data">Rectangular data</a>, <a style="text-decoration:none;" href="data-is-everywhere.html#the-level-of-access">Open data</a>, <a style="text-decoration:none;" href="data-is-everywhere.html#def-variables">Manifest variable</a>, <a style="text-decoration:none;" href="data-is-everywhere.html#def-operationalisation">Operationalisation</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+1.2
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="stories-and-visuals.html">Stories and Visuals</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Data visualisation and storytelling
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="stories-and-visuals.html#def-data-ink-ratio">Data-ink ratio</a>, <a style="text-decoration:none;" href="stories-and-visuals.html#never-use-pie-charts">Pie chart</a>, <a style="text-decoration:none;" href="stories-and-visuals.html#stories-bars">Bar chart</a>
+</td>
+</tr>
+<tr grouplength="5">
+<td colspan="4" style="border-bottom: 1px solid;">
+<strong>2 Structured Data</strong>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+2.1
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="tabular-data.html">Tabular Data</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Cross-sections, time series, and panels
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="tabular-data.html#def-tidy-data">Tidy data</a>, <a style="text-decoration:none;" href="tabular-data.html#cross-section">Cross-section</a>, <a style="text-decoration:none;" href="tabular-data.html#repeated-cross-section">Repeated cross-section</a>, <a style="text-decoration:none;" href="tabular-data.html#time-series">Time series</a>, <a style="text-decoration:none;" href="tabular-data.html#tab-panel-data">Panel data</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+2.2
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="panel-data.html">Panel Data</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+The same units over time
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="panel-data.html#measurement">Unemployment rate</a>, <a style="text-decoration:none;" href="panel-data.html#panel-studies">Panel studies</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+2.3
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="time-data.html">Time Data</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Dates, times, and time zones
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="time-data.html#your-first-time-in-r">Date formats</a>, <a style="text-decoration:none;" href="time-data.html#time-zones">Time zone</a>, <a style="text-decoration:none;" href="time-data.html#decimal-time">Decimal time</a>, <a style="text-decoration:none;" href="time-data.html#run-chart">Run chart</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+2.4
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="remote-data.html">Remote Data</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Databases (SQL) and web interfaces (API)
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="remote-data.html#def-relational-database">Relational database</a>, <a style="text-decoration:none;" href="remote-data.html#def-relational-database">SQL</a>, <a style="text-decoration:none;" href="remote-data.html#joining-across-tables">Join</a>, <a style="text-decoration:none;" href="remote-data.html#def-application-programming-interface">API</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+2.5
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="files-and-formats.html">Files and Formats</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Text files, codebooks, JSON, and Parquet
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="files-and-formats.html#fmt-codebook">Codebook</a>, <a style="text-decoration:none;" href="files-and-formats.html#def-file">File format</a>, <a style="text-decoration:none;" href="files-and-formats.html#def-plain-text-file">Plain text file</a>, <a style="text-decoration:none;" href="files-and-formats.html#def-plain-text-file">Character encoding</a>, <a style="text-decoration:none;" href="files-and-formats.html#def-json">JSON</a>, <a style="text-decoration:none;" href="files-and-formats.html#fmt-columnar">Parquet</a>
+</td>
+</tr>
+<tr grouplength="3">
+<td colspan="4" style="border-bottom: 1px solid;">
+<strong>3 Unstructured Data</strong>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+3.1
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="web-data.html">Web Data</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Web scraping
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="web-data.html">Web scraping</a>, <a style="text-decoration:none;" href="web-data.html#web-paintings-scrape">CSS selector</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+3.2
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="text-data.html">Text Data</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Tokens, embeddings, and sentiment analysis
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="text-data.html#def-text-data">Text data</a>, <a style="text-decoration:none;" href="text-data.html#def-token">Token</a>, <a style="text-decoration:none;" href="text-data.html#txt-stopwords">Stopwords</a>, <a style="text-decoration:none;" href="text-data.html#def-document-term-matrix">Document-term matrix</a>, <a style="text-decoration:none;" href="text-data.html#txt-embed">Word embedding</a>, <a style="text-decoration:none;" href="text-data.html#def-sentiment-analysis">Sentiment analysis</a>, <a style="text-decoration:none;" href="text-data.html#txt-llm">Language models</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+3.3
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="geo-data.html">Geo Data</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Coordinates, distances, and maps
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="geo-data.html#latitude-and-longitude">Latitude and longitude</a>, <a style="text-decoration:none;" href="geo-data.html#coordinate-reference-system">Coordinate reference system</a>, <a style="text-decoration:none;" href="geo-data.html#distance-measurement">Distance on the globe</a>, <a style="text-decoration:none;" href="geo-data.html#shapefiles">Shapefile</a>
+</td>
+</tr>
+<tr grouplength="2">
+<td colspan="4" style="border-bottom: 1px solid;">
+<strong>4 Imperfect Data</strong>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+4.1
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="missing-data.html">Missing Data</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Missing-data mechanisms and multiple imputation
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="missing-data.html#md-why">Item and unit nonresponse</a>, <a style="text-decoration:none;" href="missing-data.html#def-missing-data">Missing data</a>, <a style="text-decoration:none;" href="missing-data.html#md-sentinels">Sentinel codes</a>, <a style="text-decoration:none;" href="missing-data.html#md-listwise">Complete-case analysis</a>, <a style="text-decoration:none;" href="missing-data.html#md-mcar">Missing completely at random</a>, <a style="text-decoration:none;" href="missing-data.html#md-mar">Missing at random</a>, <a style="text-decoration:none;" href="missing-data.html#md-mnar">Missing not at random</a>, <a style="text-decoration:none;" href="missing-data.html#md-remedy-mean">Mean imputation</a>, <a style="text-decoration:none;" href="missing-data.html#md-remedy-reg">Regression imputation</a>, <a style="text-decoration:none;" href="missing-data.html#md-remedy-mi">Multiple imputation</a>, <a style="text-decoration:none;" href="missing-data.html#md-remedy-mice">Multiple imputation by chained equations</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+4.2
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="synthetic-data.html">Synthetic Data</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Artificial records and simulated respondents
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="synthetic-data.html#def-fully-synthetic-data">Fully synthetic data</a>, <a style="text-decoration:none;" href="synthetic-data.html#def-fully-synthetic-data">Partially synthetic data</a>, <a style="text-decoration:none;" href="synthetic-data.html#syn-moments">Sufficient statistic</a>, <a style="text-decoration:none;" href="synthetic-data.html#syn-silicon">Silicon samples</a>
+</td>
+</tr>
+<tr grouplength="3">
+<td colspan="4" style="border-bottom: 1px solid;">
+<strong>5 Compare</strong>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+5.1
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="relationships.html">Relationships</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Variance, covariance, and correlation
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="relationships.html#def-variance">Variance</a>, <a style="text-decoration:none;" href="relationships.html#standard-deviation">Standard deviation</a>, <a style="text-decoration:none;" href="relationships.html#def-empirical-rule">Empirical rule</a>, <a style="text-decoration:none;" href="relationships.html#def-covariance">Covariance</a>, <a style="text-decoration:none;" href="relationships.html#def-correlation-coefficient">Correlation coefficient</a>, <a style="text-decoration:none;" href="relationships.html#def-p-value">p-value</a>, <a style="text-decoration:none;" href="relationships.html#standardisation">Standardisation</a>, <a style="text-decoration:none;" href="relationships.html#spurious-relationships">Spurious relationship</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+5.2
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="comparing-means.html">Comparing Means</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+One-sample, two-sample, and paired t-tests
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="comparing-means.html#def-standard-error-of-the-mean">Standard error</a>, <a style="text-decoration:none;" href="comparing-means.html#def-95-confidence-interval">Confidence interval</a>, <a style="text-decoration:none;" href="comparing-means.html#def-degrees-of-freedom">Degrees of freedom</a>, <a style="text-decoration:none;" href="comparing-means.html#cm-one-sample">One-sample t-test</a>, <a style="text-decoration:none;" href="comparing-means.html#cm-two-sample">Two-sample t-test</a>, <a style="text-decoration:none;" href="comparing-means.html#def-paired">Paired t-test</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+5.3
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="partitioning-variation.html">Partitioning Variation</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Analysis of variance (ANOVA) and analysis of covariance (ANCOVA)
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="partitioning-variation.html#def-analysis-of-variance">Analysis of variance</a>, <a style="text-decoration:none;" href="partitioning-variation.html#def-analysis-of-variance">F-statistic</a>, <a style="text-decoration:none;" href="partitioning-variation.html#pv-multiple">Multiple comparisons problem</a>, <a style="text-decoration:none;" href="partitioning-variation.html#pv-dogs">Tukey's honestly significant difference</a>, <a style="text-decoration:none;" href="partitioning-variation.html#def-eta-squared">Eta squared</a>, <a style="text-decoration:none;" href="partitioning-variation.html#pv-ancova">Analysis of covariance</a>
+</td>
+</tr>
+<tr grouplength="9">
+<td colspan="4" style="border-bottom: 1px solid;">
+<strong>6 Model</strong>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+6.1
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="regression.html">Regression</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Ordinary least squares (OLS)
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="regression.html#def-research-question">Research question</a>, <a style="text-decoration:none;" href="regression.html#def-tabular-data">Tabular data</a>, <a style="text-decoration:none;" href="regression.html#def-mathematical-function">Function in mathematics</a>, <a style="text-decoration:none;" href="regression.html#def-linear-function">Linear function</a>, <a style="text-decoration:none;" href="regression.html#def-error">Residual</a>, <a style="text-decoration:none;" href="regression.html#for-the-truly-dedicated">Ordinary least squares</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+6.2
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="linear-models.html">Linear Models</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Simple and multiple linear regression
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="linear-models.html#simple-regression">Simple regression</a>, <a style="text-decoration:none;" href="linear-models.html#x-is-a-dummy">Dummy variable</a>, <a style="text-decoration:none;" href="linear-models.html#x-is-categorical">Categorical predictor</a>, <a style="text-decoration:none;" href="linear-models.html#parallel-slopes">Multiple regression</a>, <a style="text-decoration:none;" href="linear-models.html#def-r-square">R squared</a>, <a style="text-decoration:none;" href="linear-models.html#def-adjusted">Adjusted R squared</a>, <a style="text-decoration:none;" href="linear-models.html#def-regression-coefficients-interpretation">Logarithmic transformation</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+6.3
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="decomposing-differences.html">Decomposing Differences</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Regression-based decomposition of group differences<br> <span style="color:#7d858c; font-style:italic;">in progress</span>
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="decomposing-differences.html">Decomposition of group differences</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+6.4
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="logistic-models.html">Logistic Models</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Logistic regression for binary outcomes
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="logistic-models.html#log-probability-to-odds">Odds</a>, <a style="text-decoration:none;" href="logistic-models.html#log-odds-to-log-odds">Log odds</a>, <a style="text-decoration:none;" href="logistic-models.html#def-logistic-regression">Logistic regression</a>, <a style="text-decoration:none;" href="logistic-models.html#def-maximum-likelihood">Maximum likelihood</a>, <a style="text-decoration:none;" href="logistic-models.html#def-odds-ratio">Odds ratio</a>, <a style="text-decoration:none;" href="logistic-models.html#def-chi-square-test-of-independence">Chi-square test</a>, <a style="text-decoration:none;" href="logistic-models.html#def-akaike-information-criterion">Akaike information criterion</a>, <a style="text-decoration:none;" href="logistic-models.html#def-akaike-information-criterion">Bayesian information criterion</a>, <a style="text-decoration:none;" href="logistic-models.html#def-sensitivity">Sensitivity</a>, <a style="text-decoration:none;" href="logistic-models.html#def-false-alarm-rate">False alarm rate</a>, <a style="text-decoration:none;" href="logistic-models.html#def-roc-curve">ROC curve</a>, <a style="text-decoration:none;" href="logistic-models.html#def-auc">Area under the curve</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+6.5
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="interactions.html">Interactions</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Conditional relationships and moderation
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="interactions.html#motivation">Interaction effect</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+6.6
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="marginal-effects.html">Marginal Effects</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Interpreting predictions, probabilities, and interactions<br> <span style="color:#7d858c; font-style:italic;">in progress</span>
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="marginal-effects.html">Marginal effects</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+6.7
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="generalised-models.html">Generalised Models</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Generalised linear models (GLM)<br> <span style="color:#7d858c; font-style:italic;">in progress</span>
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="generalised-models.html">Generalised linear models</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+6.8
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="learning-from-data.html">Learning from Data</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Statistical learning, machine learning, and prediction<br> <span style="color:#7d858c; font-style:italic;">in progress</span>
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="learning-from-data.html">Machine learning</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+6.9
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="tests-as-models.html">Common Tests Are Linear Models</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+t-tests, correlation, and ANOVA as linear models
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="tests-as-models.html#tm-correlation">Rank correlation</a>, <a style="text-decoration:none;" href="tests-as-models.html#tm-repeated">Repeated-measures ANOVA</a>, <a style="text-decoration:none;" href="tests-as-models.html#tm-levene">Levene's test</a>, <a style="text-decoration:none;" href="tests-as-models.html#tm-glm">Poisson regression</a>, <a style="text-decoration:none;" href="tests-as-models.html#tm-nested">Chow test</a>, <a style="text-decoration:none;" href="tests-as-models.html#tm-list">Wilcoxon and Mann-Whitney test</a>, <a style="text-decoration:none;" href="tests-as-models.html#tm-list">Kruskal-Wallis test</a>
+</td>
+</tr>
+<tr grouplength="4">
+<td colspan="4" style="border-bottom: 1px solid;">
+<strong>7 Structure</strong>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+7.1
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="time.html">Time</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Time-series models and temporal dependence<br> <span style="color:#7d858c; font-style:italic;">in progress</span>
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="time.html">Time-series models</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+7.2
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="longitudinal-data.html">Longitudinal Data</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Panel data and repeated measurements<br> <span style="color:#7d858c; font-style:italic;">in progress</span>
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="longitudinal-data.html">Repeated measurements</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+7.3
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="multilevel-models.html">Multilevel Models</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Individuals, groups, and contexts<br> <span style="color:#7d858c; font-style:italic;">in progress</span>
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="multilevel-models.html">Multilevel models</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+7.4
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="places.html">Places</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Spatial models and small-area estimation<br> <span style="color:#7d858c; font-style:italic;">in progress</span>
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="places.html">Small-area estimation</a>
+</td>
+</tr>
+<tr grouplength="7">
+<td colspan="4" style="border-bottom: 1px solid;">
+<strong>8 Reveal</strong>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+8.1
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="components.html">Components</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Principal component analysis (PCA)
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="components.html">Principal component analysis</a>, <a style="text-decoration:none;" href="components.html#def-principal-component">Principal component</a>, <a style="text-decoration:none;" href="components.html#pca-how-many">Kaiser's rule</a>, <a style="text-decoration:none;" href="components.html#pca-how-many">Scree plot</a>, <a style="text-decoration:none;" href="components.html#def-eigenvalues">Eigenvalue</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+8.2
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="clusters.html">Clusters</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Cluster analysis<br> <span style="color:#7d858c; font-style:italic;">in progress</span>
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="clusters.html">Cluster analysis</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+8.3
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="latent-variables.html">Hidden Causes</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Latent variables and their indicators
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="latent-variables.html#lv-concept-to-data">Latent variable</a>, <a style="text-decoration:none;" href="latent-variables.html#lv-path-diagram">Path diagram</a>, <a style="text-decoration:none;" href="latent-variables.html#lv-composite">Composite score</a>, <a style="text-decoration:none;" href="latent-variables.html#lv-first-map">Latent class analysis</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+8.4
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="exploratory-factors.html">Finding Factors</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Exploratory factor analysis (EFA)
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="exploratory-factors.html">Exploratory factor analysis</a>, <a style="text-decoration:none;" href="exploratory-factors.html#efa-common-factor-idea">Factor loading</a>, <a style="text-decoration:none;" href="exploratory-factors.html#efa-number-factors">Parallel analysis</a>, <a style="text-decoration:none;" href="exploratory-factors.html#efa-rotation">Factor rotation</a>, <a style="text-decoration:none;" href="exploratory-factors.html#efa-cross-loadings">Cross-loading</a>, <a style="text-decoration:none;" href="exploratory-factors.html#efa-communalities">Communality</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+8.5
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="confirmatory-factors.html">Testing Factors</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Confirmatory factor analysis (CFA)
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="confirmatory-factors.html">Confirmatory factor analysis</a>, <a style="text-decoration:none;" href="confirmatory-factors.html#cfa-identification">Identification of a factor model</a>, <a style="text-decoration:none;" href="confirmatory-factors.html#cfa-second-order">Second-order factor</a>, <a style="text-decoration:none;" href="confirmatory-factors.html#cfa-bifactor">Bifactor model</a>, <a style="text-decoration:none;" href="confirmatory-factors.html#cfa-correlated-residuals">Testlet</a>, <a style="text-decoration:none;" href="confirmatory-factors.html#cfa-global-fit">Fit indices</a>, <a style="text-decoration:none;" href="confirmatory-factors.html#cfa-local-fit">Modification index</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+8.6
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="items.html">Abilities</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Item response theory (IRT) and the Rasch model
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="items.html">Item response theory</a>, <a style="text-decoration:none;" href="items.html#irt-person-item-scale">Rasch model</a>, <a style="text-decoration:none;" href="items.html#def-logit">Logit</a>, <a style="text-decoration:none;" href="items.html#irt-step-items">Item difficulty</a>, <a style="text-decoration:none;" href="items.html#irt-step-wright">Person-item map</a>, <a style="text-decoration:none;" href="items.html#irt-score-rules">Ability estimates</a>, <a style="text-decoration:none;" href="items.html#irt-score-rules">Plausible values</a>, <a style="text-decoration:none;" href="items.html#def-calibration">Item calibration</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+8.7
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="structural-equations.html">Paths</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Structural equation modelling (SEM)
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="structural-equations.html">Structural equation modelling</a>, <a style="text-decoration:none;" href="structural-equations.html#sem-path-models">Path analysis</a>, <a style="text-decoration:none;" href="structural-equations.html#sem-latent-mediation">Mediation</a>
+</td>
+</tr>
+<tr grouplength="5">
+<td colspan="4" style="border-bottom: 1px solid;">
+<strong>9 Identify</strong>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+9.1
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="experiments.html">Experiments</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Randomisation, natural experiments, and identification strategies
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="experiments.html#def-randomisation">Randomisation</a>, <a style="text-decoration:none;" href="experiments.html#exp-problem">Fundamental problem of causal inference</a>, <a style="text-decoration:none;" href="experiments.html#def-randomised-controlled-trial">Randomised controlled trial</a>, <a style="text-decoration:none;" href="experiments.html#def-randomised-controlled-trial">Field, laboratory and survey experiment</a>, <a style="text-decoration:none;" href="experiments.html#def-potential-outcomes">Potential outcomes</a>, <a style="text-decoration:none;" href="experiments.html#def-average-treatment-effect">Average treatment effect</a>, <a style="text-decoration:none;" href="experiments.html#def-average-treatment-effect">Average treatment effect on the treated</a>, <a style="text-decoration:none;" href="experiments.html#def-selection-into-treatment">Selection bias</a>, <a style="text-decoration:none;" href="experiments.html#def-identified">Identification</a>, <a style="text-decoration:none;" href="experiments.html#exp-limits">Internal and external validity</a>, <a style="text-decoration:none;" href="experiments.html#def-natural-experiment">Natural experiment</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+9.2
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="matching-and-balancing.html">Matching and Balancing</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Propensity-score matching, weighting, and balancing
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="matching-and-balancing.html#def-conditional-independence">Conditional independence</a>, <a style="text-decoration:none;" href="matching-and-balancing.html#def-conditional-independence">SUTVA</a>, <a style="text-decoration:none;" href="matching-and-balancing.html#def-propensity-score">Propensity score</a>, <a style="text-decoration:none;" href="matching-and-balancing.html#mat-matching">Matching</a>, <a style="text-decoration:none;" href="matching-and-balancing.html#mat-common-support">Common support</a>, <a style="text-decoration:none;" href="matching-and-balancing.html#mat-balance">Standardised mean difference</a>, <a style="text-decoration:none;" href="matching-and-balancing.html#mat-weighting">Overlap weights</a>, <a style="text-decoration:none;" href="matching-and-balancing.html#def-inverse-probability-weighting">Inverse probability weighting</a>, <a style="text-decoration:none;" href="matching-and-balancing.html#def-doubly-robust">Doubly robust estimation</a>, <a style="text-decoration:none;" href="matching-and-balancing.html#def-hidden-confounder">Sensitivity analysis for hidden confounders</a>, <a style="text-decoration:none;" href="matching-and-balancing.html#mat-limits">Coarsened exact matching</a>, <a style="text-decoration:none;" href="matching-and-balancing.html#mat-limits">Entropy balancing</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+9.3
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="difference-in-differences.html">Difference-in-Differences</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Comparing changes across groups and time
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="difference-in-differences.html#did-2x2">Difference-in-differences</a>, <a style="text-decoration:none;" href="difference-in-differences.html#def-parallel-trends">Parallel trends</a>, <a style="text-decoration:none;" href="difference-in-differences.html#def-parallel-trends">No anticipation</a>, <a style="text-decoration:none;" href="difference-in-differences.html#did-event-study">Event study</a>, <a style="text-decoration:none;" href="difference-in-differences.html#did-violations">Ashenfelter's dip</a>, <a style="text-decoration:none;" href="difference-in-differences.html#did-staggered">Two-way fixed effects</a>, <a style="text-decoration:none;" href="difference-in-differences.html#did-staggered">Staggered adoption</a>, <a style="text-decoration:none;" href="difference-in-differences.html#did-forbidden">Goodman-Bacon decomposition</a>, <a style="text-decoration:none;" href="difference-in-differences.html#did-modern">Callaway-Sant'Anna estimator</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+9.4
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="discontinuities.html">Discontinuities</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Regression discontinuity design (RDD)
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="discontinuities.html#def-regression-discontinuity-design">Regression discontinuity design</a>, <a style="text-decoration:none;" href="discontinuities.html#def-sharp">Sharp design</a>, <a style="text-decoration:none;" href="discontinuities.html#def-sharp">Fuzzy design</a>, <a style="text-decoration:none;" href="discontinuities.html#def-continuity">Continuity assumption</a>, <a style="text-decoration:none;" href="discontinuities.html#rdd-how-wide-should-the-window-be">Bandwidth</a>, <a style="text-decoration:none;" href="discontinuities.html#rdd-can-the-score-be-gamed">Density test</a>, <a style="text-decoration:none;" href="discontinuities.html#rdd-placebo-cut-offs">Placebo cut-off</a>, <a style="text-decoration:none;" href="discontinuities.html#def-kinks">Regression kink design</a>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+9.5
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="instruments.html">Instruments</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Instrumental variables (IV) and two-stage least squares (2SLS)
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="instruments.html#def-instrument">Instrumental variable</a>, <a style="text-decoration:none;" href="instruments.html#def-instrument">Relevance, independence, exclusion</a>, <a style="text-decoration:none;" href="instruments.html#iv-the-idea-in-four-numbers">Intention-to-treat effect</a>, <a style="text-decoration:none;" href="instruments.html#iv-the-idea-in-four-numbers">First stage</a>, <a style="text-decoration:none;" href="instruments.html#iv-the-wald-ratio-by-hand">Wald estimator</a>, <a style="text-decoration:none;" href="instruments.html#iv-two-stages">Two-stage least squares</a>, <a style="text-decoration:none;" href="instruments.html#iv-who-is-the-answer-about">Local average treatment effect</a>, <a style="text-decoration:none;" href="instruments.html#def-complier">Complier</a>, <a style="text-decoration:none;" href="instruments.html#iv-when-the-instrument-is-weak">Weak instrument</a>, <a style="text-decoration:none;" href="instruments.html#iv-the-f-statistic">First-stage F statistic</a>, <a style="text-decoration:none;" href="instruments.html#iv-inference-that-survives">Anderson-Rubin test</a>, <a style="text-decoration:none;" href="instruments.html#iv-testing-what-can-be-tested">Overidentification test</a>
+</td>
+</tr>
+<tr grouplength="1">
+<td colspan="4" style="border-bottom: 1px solid;">
+<strong>10 Extract</strong>
+</td>
+</tr>
+<tr>
+<td style="text-align:left;padding-left: 2em;width: 3em; " indentlevel="1">
+10.1
+</td>
+<td style="text-align:left;width: 9em; ">
+<a style="text-decoration:none;" href="text-mining.html">Text Mining</a>
+</td>
+<td style="text-align:left;width: 14em; ">
+Finding patterns and information in text<br> <span style="color:#7d858c; font-style:italic;">in progress</span>
+</td>
+<td style="text-align:left;">
+<a style="text-decoration:none;" href="text-mining.html">Text mining</a>
+</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+<script>
+
+/* update total correct if #webex-total_correct exists */
+update_total_correct = function() {
+  console.log("webex: update total_correct");
+
+  if (t = document.getElementById("webex-total_correct")) {
+    var correct = document.getElementsByClassName("webex-correct").length;
+    var solvemes = document.getElementsByClassName("webex-solveme").length;
+    var radiogroups = document.getElementsByClassName("webex-radiogroup").length;
+    var selects = document.getElementsByClassName("webex-select").length;
+    
+    t.innerHTML = correct + " of " + (solvemes + radiogroups + selects) + " correct";
+  }
+}
+
+/* webex-solution button toggling function */
+b_func = function() {
+  console.log("webex: toggle hide");
+  
+  var cl = this.parentElement.classList;
+  if (cl.contains('open')) {
+    cl.remove("open");
+  } else {
+    cl.add("open");
+  }
+}
+
+/* function for checking solveme answers */
+solveme_func = function(e) {
+  console.log("webex: check solveme");
+
+  var real_answers = JSON.parse(this.dataset.answer);
+  var my_answer = this.value;
+  var cl = this.classList;
+  if (cl.contains("ignorecase")) {
+    my_answer = my_answer.toLowerCase();
+  }
+  if (cl.contains("nospaces")) {
+    my_answer = my_answer.replace(/ /g, "")
+  }
+
+  if (my_answer == "") {
+    cl.remove("webex-correct");
+    cl.remove("webex-incorrect");
+  } else if (real_answers.includes(my_answer)) {
+    cl.add("webex-correct");
+    cl.remove("webex-incorrect");
+  } else {
+    cl.add("webex-incorrect");
+    cl.remove("webex-correct");
+  }
+
+  // match numeric answers within a specified tolerance
+  if(this.dataset.tol > 0){
+    var tol = JSON.parse(this.dataset.tol);
+    var matches = real_answers.map(x => Math.abs(x - my_answer) < tol)
+    if (matches.reduce((a, b) => a + b, 0) > 0) {
+      cl.add("webex-correct");
+    } else {
+      cl.remove("webex-correct");
+    }
+  }
+
+  // added regex bit
+  if (cl.contains("regex")){
+    answer_regex = RegExp(real_answers.join("|"))
+    if (answer_regex.test(my_answer)) {
+      cl.add("webex-correct");
+    }
+  }
+
+  update_total_correct();
+}
+
+/* function for checking select answers */
+select_func = function(e) {
+  console.log("webex: check select");
+  
+  var cl = this.classList
+  
+  /* add style */
+  cl.remove("webex-incorrect");
+  cl.remove("webex-correct");
+  if (this.value == "answer") {
+    cl.add("webex-correct");
+  } else if (this.value != "blank") {
+    cl.add("webex-incorrect");
+  }
+  
+  update_total_correct();
+}
+
+/* function for checking radiogroups answers */
+radiogroups_func = function(e) {
+  console.log("webex: check radiogroups");
+
+  var checked_button = document.querySelector('input[name=' + this.id + ']:checked');
+  var cl = checked_button.parentElement.classList;
+  var labels = checked_button.parentElement.parentElement.children;
+  
+  /* get rid of styles */
+  for (i = 0; i < labels.length; i++) {
+    labels[i].classList.remove("webex-incorrect");
+    labels[i].classList.remove("webex-correct");
+  }
+  
+  /* add style */
+  if (checked_button.value == "answer") {
+    cl.add("webex-correct");
+  } else {
+    cl.add("webex-incorrect");
+  }
+  
+  update_total_correct();
+}
+
+window.onload = function() {
+  console.log("onload");
+  /* set up solution buttons */
+  var buttons = document.getElementsByTagName("button");
+
+  for (var i = 0; i < buttons.length; i++) {
+    if (buttons[i].parentElement.classList.contains('webex-solution')) {
+      buttons[i].onclick = b_func;
+    }
+  }
+
+  /* set up webex-solveme inputs */
+  var solveme = document.getElementsByClassName("webex-solveme");
+
+  for (var i = 0; i < solveme.length; i++) {
+    /* make sure input boxes don't auto-anything */
+    solveme[i].setAttribute("autocomplete","off");
+    solveme[i].setAttribute("autocorrect", "off");
+    solveme[i].setAttribute("autocapitalize", "off");
+    solveme[i].setAttribute("spellcheck", "false");
+    solveme[i].value = "";
+
+    /* adjust answer for ignorecase or nospaces */
+    var cl = solveme[i].classList;
+    var real_answer = solveme[i].dataset.answer;
+    if (cl.contains("ignorecase")) {
+      real_answer = real_answer.toLowerCase();
+    }
+    if (cl.contains("nospaces")) {
+      real_answer = real_answer.replace(/ /g, "");
+    }
+    solveme[i].dataset.answer = real_answer;
+
+    /* attach checking function */
+    solveme[i].onkeyup = solveme_func;
+    solveme[i].onchange = solveme_func;
+  }
+  
+  /* set up radiogroups */
+  var radiogroups = document.getElementsByClassName("webex-radiogroup");
+  for (var i = 0; i < radiogroups.length; i++) {
+    radiogroups[i].onchange = radiogroups_func;
+  }
+  
+  /* set up selects */
+  var selects = document.getElementsByClassName("webex-select");
+  for (var i = 0; i < selects.length; i++) {
+    selects[i].onchange = select_func;
+  }
+
+  update_total_correct();
+}
+
+</script>
+            </section>
+
+          </div>
+        </div>
+      </div>
+<a href="index.html" class="navigation navigation-prev " aria-label="Previous page"><i class="fa fa-angle-left"></i></a>
+<a href="software.html" class="navigation navigation-next " aria-label="Next page"><i class="fa fa-angle-right"></i></a>
+    </div>
+  </div>
+<script src="libs/gitbook-2.6.7/js/app.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/clipboard.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-search.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-sharing.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-fontsettings.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-bookdown.js"></script>
+<script src="libs/gitbook-2.6.7/js/jquery.highlight.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-clipboard.js"></script>
+<script>
+gitbook.require(["gitbook"], function(gitbook) {
+gitbook.start({
+  "sharing": null,
+  "fontsettings": {
+    "theme": "white",
+    "family": "sans",
+    "size": 2
+  },
+  "edit": {
+    "link": null,
+    "text": null
+  },
+  "history": {
+    "link": null,
+    "text": null
+  },
+  "view": {
+    "link": null,
+    "text": null
+  },
+  "download": null,
+  "search": {
+    "engine": "fuse",
+    "options": null
+  },
+  "toc": {
+    "collapse": "section",
+    "scroll_highlight": false
+  }
+});
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    var src = "true";
+    if (src === "" || src === "true") src = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/latest.js?config=TeX-MML-AM_CHTML";
+    if (location.protocol !== "file:")
+      if (/^https?:/.test(src))
+        src = src.replace(/^https?:/, '');
+    script.src = src;
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+</body>
+
+</html>

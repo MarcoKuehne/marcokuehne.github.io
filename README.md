@@ -49,6 +49,8 @@ DESCRIPTION            Every R package the book needs
 css/                   Stylesheets: boxes, animation, layout, TOC
 www/  include/         webex.css and webex.js for the interactive exercises
 scripts/webex.R        Loaded before every chapter, sets up webexercises
+scripts/methods-index.R  Collects the terms for the page "Methods at a Glance";
+                       extra terms and abbreviations: data/methods-index.csv
 data/                  All datasets used in the book, by topic
 images/                Figures, logo, cover
 docs/                  The rendered site — published by GitHub Pages

@@ -1,0 +1,83 @@
+# Methods at a Glance {#methods-at-a-glance -}
+
+::: {.analysis-subtitle}
+Every section and every term by its full name
+:::
+
+The navigation on the left uses short names: *Testing Factors*, *Abilities*, *Paths*. They say what a section is about, but not what the
+method is called. This page does. Look up a term or an abbreviation in the first table, or read the second one from top to bottom to see
+how the book is built.
+
+```{r met-collect, echo=FALSE}
+source("scripts/methods-index.R")
+met <- methods_index()
+
+met_link <- function(text, link) paste0('<a style="text-decoration:none;" href="', link, '">', htmltools::htmlEscape(text), "</a>")
+met_open <- ' <span style="color:#7d858c; font-style:italic;">in progress</span>'
+```
+
+### Find a Term {#met-find -}
+
+Type the beginning of a word or an abbreviation, for example `ROC`, `CFA` or `IV`. The term takes you to the place where it is explained.
+
+```{r met-search, echo=FALSE}
+met_terms <- met$terms
+met_home  <- met$sections[met_terms$section, ]
+
+DT::datatable(
+  data.frame(
+    Term          = met_link(met_terms$term, met_terms$link),
+    `Also called` = htmltools::htmlEscape(met_terms$also),
+    Section       = paste0(met_link(trimws(paste(met_home$number, met_home$title)), met_home$page),
+                           ifelse(met_home$progress, met_open, "")),
+    check.names = FALSE),
+  caption  = "Methods and terms, with the place where each one is explained.",
+  rownames = FALSE, escape = FALSE,
+  options  = list(
+    pageLength = 10,
+    lengthMenu = list(c(10, 25, 50, -1), c("10", "25", "50", "All")),
+    order      = list(list(0, "asc")),
+    columnDefs = list(list(className = "dt-left", targets = "_all")),
+    language   = list(search = "Search:", searchPlaceholder = "ROC, CFA, IV ...")),
+  # search from the start of a word, so that IV does not find "descriptive"
+  callback = DT::JS("
+    var box = $('input[type=search]', table.table().container());
+    var typed = '';
+    table.on('draw', function() { box.val(typed); });     // keep what was typed in the box
+    box.off().on('input', function() {
+      typed = this.value;
+      var words = typed.trim().split(/\\s+/).filter(String).map(function(w) {
+        return '(?=.*(^|[^A-Za-z0-9])' + w.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&') + ')';
+      });
+      table.search(words.length ? '^' + words.join('') : '', true, false).draw();
+    });"))
+```
+
+### The Whole Book {#met-book -}
+
+```{r met-overview, echo=FALSE}
+met_rows <- met$sections
+met_rows$id <- seq_len(nrow(met_rows))
+met_rows$terms <- vapply(met_rows$id, function(k) {
+  own <- met_terms[met_terms$section == k, ]
+  paste(met_link(own$term, own$link), collapse = ", ")
+}, "")
+met_rows <- met_rows[met_rows$level == 2 & met_rows$number != "", ]
+
+met_groups <- table(factor(met_rows$chapter, levels = unique(met_rows$chapter)))
+
+knitr::kable(
+  data.frame(
+    met_rows$number,
+    met_link(met_rows$title, met_rows$page),
+    paste0(met_rows$full, ifelse(met_rows$progress, paste0("<br>", met_open), "")),
+    met_rows$terms),
+  format = "html", escape = FALSE, row.names = FALSE,
+  col.names = c("", "Short name", "In full", "Terms explained there"),
+  caption = "All numbered sections in the order of the book.") %>%
+  kableExtra::kable_styling("condensed", full_width = TRUE) %>%
+  kableExtra::pack_rows(index = met_groups) %>%
+  kableExtra::column_spec(1, width = "3em") %>%
+  kableExtra::column_spec(2, width = "9em") %>%
+  kableExtra::column_spec(3, width = "14em")
+```

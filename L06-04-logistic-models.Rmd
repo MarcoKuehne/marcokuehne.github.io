@@ -1,7 +1,7 @@
 ## Logistic Models {#logistic-models}
 
 ::: {.analysis-subtitle}
-Binary outcomes and predicted probabilities
+Logistic regression for binary outcomes
 :::
 
 ```{r log-setup, echo=FALSE}
@@ -35,23 +35,34 @@ Fit a straight line to these data and it does what straight lines do: it keeps g
 study it predicts $-0.10$, for five hours $1.09$. If we want to read the prediction as a **probability of
 passing**, both are nonsense, because a probability lives between 0 and 1.
 
-```{r log-box-figure, echo=FALSE, fig.align='center', fig.width=8, fig.height=3.6, out.width="100%", fig.cap="The same twelve students twice. The straight line leaves the box between 0 and 1 at both ends; the logistic curve bends and stays inside."}
+```{r log-box-figure, echo=FALSE, fig.align='center', fig.width=8, fig.height=3.6, out.width="100%", fig.cap="The same twelve students twice. The orange ends of the straight line are impossible probabilities, below 0 and above 1. The logistic curve bends and stays inside the box."}
 exam_line  <- lm(pass ~ hours, data = exam)
 exam_curve <- glm(pass ~ hours, family = binomial, data = exam)
 exam_grid  <- data.frame(hours = seq(0, 6, by = 0.05))
 exam_grid$line  <- predict(exam_line, exam_grid)
 exam_grid$curve <- predict(exam_curve, exam_grid, type = "response")
 
-exam_panel <- function(what, title) {
-  ggplot(exam_grid, aes(hours, .data[[what]])) +
-    annotate("rect", xmin = 0, xmax = 6, ymin = 0, ymax = 1, fill = NA, colour = "black", linewidth = 1) +
-    geom_line(colour = log_blue, linewidth = 1) +
-    geom_point(data = exam, aes(hours, pass), size = 2) +
-    coord_cartesian(ylim = c(-0.25, 1.35)) +
+exam_panel <- function(title) {
+  ggplot(exam_grid, aes(x = hours)) +
+    scale_y_continuous(breaks = seq(0, 1, by = 0.25)) +
+    coord_cartesian(xlim = c(0, 6), ylim = c(-0.25, 1.35)) +
     labs(title = title, x = "hours of study", y = "pass") +
     theme_minimal()
 }
-grid.arrange(exam_panel("line", "Linear regression"), exam_panel("curve", "Logistic regression"), ncol = 2)
+
+# left: the plain regression line, with everything below 0 and above 1 in orange
+panel_line <- exam_panel("Linear regression") +
+  geom_line(aes(y = line), colour = log_orange, linewidth = 1) +
+  geom_line(data = subset(exam_grid, line >= 0 & line <= 1), aes(y = line), colour = log_blue, linewidth = 1) +
+  geom_point(data = exam, aes(y = pass), size = 2)
+
+# right: the box, and the curve that stays inside
+panel_curve <- exam_panel("Logistic regression") +
+  annotate("rect", xmin = 0, xmax = 6, ymin = -0.04, ymax = 1.04, fill = NA, colour = "black", linewidth = 1.5) +
+  geom_line(aes(y = curve), colour = log_blue, linewidth = 1) +
+  geom_point(data = exam, aes(y = pass), size = 2)
+
+grid.arrange(panel_line, panel_curve, ncol = 2)
 ```
 
 Linear regression knows nothing about the floor and the ceiling. Logistic regression does: it squeezes the
@@ -102,12 +113,11 @@ The logarithm removes the floor. The log of a number between 0 and 1 is negative
 is positive, and $\log(1) = 0$. So the log odds, also called the **logit**, run from minus infinity to plus
 infinity, with a fifty-fifty chance in the middle at 0.
 
-| Probability $p$ | 0.10 | 0.20 | 0.50 | 0.80 | 0.90 |
-|:--|--:|--:|--:|--:|--:|
-| Odds $p/(1-p)$ | 0.11 | 0.25 | 1 | 4 | 9 |
-| Log odds | −2.20 | −1.39 | 0 | 1.39 | 2.20 |
-
-Table: (\#tab:log-ladder-table) The same five chances on three scales. Only the log odds are symmetric: 0.20 and 0.80 lie equally far from 0.
+```{r log-ladder-table, echo=FALSE}
+ladder <- c(0.10, 0.20, 0.50, 0.80, 0.90)
+ladder <- rbind("Probability $p$" = ladder, "Odds $p/(1-p)$" = ladder / (1 - ladder), "Log odds" = log(ladder / (1 - ladder)))
+knitr::kable(ladder, digits = 2, align = "r", format.args = list(nsmall = 2), caption = "The same five chances on three scales. Only the log odds are symmetric: 0.20 and 0.80 lie equally far from 0.")
+```
 
 In R, `log()` is the natural logarithm, and `exp()` undoes it.
 
@@ -131,7 +141,7 @@ grid.arrange(
 On the log-odds scale there is neither floor nor ceiling, so a straight line can do no harm there. That is the
 whole idea of the model.
 
-:::: {.defbox}
+:::: {.defbox #def-logistic-regression}
 ::: {.titeldefbox}
 <h2>Definition</h2>
 :::
@@ -164,7 +174,7 @@ R makes the same journey with `type = "response"`:
 predict(exam_model, data.frame(hours = 2), type = "response")
 ```
 
-:::: {.dedicated}
+:::: {.dedicated #def-maximum-likelihood}
 ::: {.titeldedicated}
 <h2>Truly Dedicated: who chooses the curve?</h2>
 :::
@@ -331,7 +341,7 @@ $$
 This is the right-hand column of the table, because $e^{-2.468} = 0.085$. The odds of a man were about 8.5 per cent of
 the odds of a woman. Turned round, $1/0.085 = 11.8$: the odds of a woman were almost twelve times those of a man.
 
-:::: {.defbox}
+:::: {.defbox #def-odds-ratio}
 ::: {.titeldefbox}
 <h2>Definition</h2>
 :::
@@ -395,7 +405,7 @@ How to express such differences as one number when the model has many predictors
 
 Survival and sex are both binary. For two categorical variables there is an older tool.
 
-:::: {.defbox}
+:::: {.defbox #def-chi-square-test-of-independence}
 ::: {.titeldefbox}
 <h2>Definition</h2>
 :::
@@ -546,7 +556,7 @@ and sex the price tells us little more. Each coefficient now compares passengers
 
 Which model is better? Two numbers at the bottom of the table help.
 
-:::: {.defbox}
+:::: {.defbox #def-akaike-information-criterion}
 ::: {.titeldefbox}
 <h2>Definition</h2>
 :::
@@ -563,13 +573,24 @@ Another way is to ask how well a model separates survivors from victims. Call ev
 table(predicted = fitted(logistic4_big) > 0.5, survived = titanic$Survived)
 ```
 
-- Of the 288 survivors the big model finds 205. This share, $205/288 = 0.71$, is the **sensitivity**.
-- Of the 424 who died it wrongly calls 59 survivors: $59/424 = 0.14$, the **false alarm rate**.
+- Of the 288 survivors the big model finds 205. This share, $205/288 = 0.71$, is the [**sensitivity**]{#def-sensitivity}.
+- Of the 424 who died it wrongly calls 59 survivors: $59/424 = 0.14$, the [**false alarm rate**]{#def-false-alarm-rate}.
 
-The threshold of 0.5 is only a habit. A lower one finds more survivors and raises more false alarms. The **ROC curve** draws both rates for
-every possible threshold.
+The threshold of 0.5 is only a habit. A lower one finds more survivors and raises more false alarms. Instead of
+settling on one threshold, we can try them all.
 
-```{r log-roc-figure, echo=FALSE, fig.align='center', fig.width=5.6, fig.height=4.2, out.width="70%", fig.cap="ROC curves of the two models. The dashed diagonal is guessing, the upper left corner would be perfect. The dot is the big model at a threshold of 0.5."}
+:::: {.defbox #def-roc-curve}
+::: {.titeldefbox}
+<h2>Definition</h2>
+:::
+The **ROC curve** (receiver operating characteristic) shows the sensitivity of a model against its false alarm rate, with one point
+for every possible threshold. It starts at the lower left, where nobody is called a survivor, and ends at the upper right, where
+everybody is. The closer it comes to the upper left corner, the better the model separates the two groups.
+
+Many books call the false alarm rate "1 − specificity". It is the same number.
+::::
+
+```{r log-roc-figure, echo=FALSE, fig.align='center', fig.width=5.6, fig.height=4.2, out.width="70%", fig.cap="ROC curves of the two models. The dashed diagonal is guessing. The dot is the big model at a threshold of 0.5."}
 roc_points <- function(model, name) {
   cuts <- sort(unique(c(-Inf, fitted(model), Inf)), decreasing = TRUE)
   data.frame(
@@ -589,7 +610,7 @@ ggplot(roc_both, aes(false_alarm, sensitivity, colour = model)) +
   theme_minimal()
 ```
 
-The big model runs slightly above the small one. The area under the curve, the **AUC**, puts this into one number. It has a simple
+The big model runs slightly above the small one. The area under the curve, the [**AUC**]{#def-auc}, puts this into one number. It has a simple
 meaning: pick one survivor and one victim at random. How often does the model give the survivor the higher probability?
 
 ```{r log-auc, echo=TRUE}
