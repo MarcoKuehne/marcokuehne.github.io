@@ -263,7 +263,7 @@ So every format invented since is an attempt at the second problem, and one ques
 
 That last one is why this book reads the SOEP data as `.dta` rather than as CSV. It is worth watching exactly what that buys, because it is less than the word *labelled* suggests. Four rows of one respondent, first the way any CSV would hand them over:
 
-```{r fmt-values-only}
+```{r fmt-values-only, echo=TRUE}
 soep %>% filter(id == 194) %>%
   select(id, syear, sex, bildung, lebensz_org) %>%
   haven::zap_labels() %>% head(4)   # throw the metadata away
@@ -271,7 +271,7 @@ soep %>% filter(id == 194) %>%
 
 Five numbers per row, and not one of them interpretable. Is `sex = 1` a woman or a man? Is a `6` a good life or a poor one? And what is `10.5` supposed to be a count of? Now the same four rows out of the `.dta`:
 
-```{r fmt-labels-together}
+```{r fmt-labels-together, echo=TRUE}
 soep %>% filter(id == 194) %>%
   select(id, syear, sex, bildung, lebensz_org) %>% head(4)
 ```
@@ -280,7 +280,7 @@ soep %>% filter(id == 194) %>%
 
 For one column out of three. The other two are labelled as well, and print exactly as they did before, because a value label answers one question only — *which category is this code?* — and the answer is a short dictionary:
 
-```{r fmt-label-limits}
+```{r fmt-label-limits, echo=TRUE}
 attr(soep$lebensz_org, "labels")   # a scale, so only the two anchors
 attr(soep$bildung, "labels")       # missing codes, none of which occur here
 ```
@@ -289,7 +289,7 @@ Life satisfaction is a scale rather than a set of categories, so the dictionary 
 
 A third layer is lying in the same folder, and almost nobody opens it. Beside the `.dta` the SOEP ships a `meta/` directory: one CSV with a row per variable, one with 142 rows of value labels for the ten coded variables, German and English side by side. This is a codebook a machine can read.
 
-```{r fmt-codebook-file}
+```{r fmt-codebook-file, echo=TRUE}
 meta <- read_csv(file.path("data", "SOEP", "practice_en", "meta", "variables.csv"),
                  show_col_types = FALSE)
 meta %>% filter(variable %in% c("sex", "bildung", "lebensz_org")) %>%
@@ -302,7 +302,7 @@ And a codebook that got the type right would still stop short of what an analysi
 
 All of that stands in the construction file, a Stata script shipped with the data, which also records two things the file itself will never admit to.[^fmt-do] The first is a recode. The SOEP codes sex as 1 and 2; this data set wanted 0 and 1; and the label dictionary was *modified* rather than replaced, so the old value 2 is still in it, still called *female*:
 
-```{r fmt-labels-faults}
+```{r fmt-labels-faults, echo=TRUE}
 table(haven::as_factor(soep$sex))     # eleven levels, two of them occupied
 attr(soep$erwerb, "labels")[8:9]      # the bracketed codes contradict the values
 ```
@@ -338,7 +338,7 @@ So a file can lie about itself. Rename `data.csv` to `data.xlsx` and not one byt
 
 Size is the one property you get for free, and it is more informative than it looks. The same table — same rows, same columns, same numbers — written five ways:
 
-```{r fmt-size-table, message=FALSE}
+```{r fmt-size-table, message=FALSE, echo=TRUE}
 tmp <- tempdir()
 write_csv(soep, file.path(tmp, "soep.csv"))
 write_csv(soep, file.path(tmp, "soep.csv.gz"))     # readr compresses by extension
@@ -410,7 +410,7 @@ Plain text is not a format. It is the material most formats are written on.
 
 Here is the tool. It reads the first bytes of a file and replaces everything unprintable with a dot, exactly as a hex editor does:
 
-```{r fmt-peek-tool}
+```{r fmt-peek-tool, echo=TRUE}
 peek <- function(path, n = 240) {
   b <- readBin(path, what = "raw", n = n)
   keep <- b == as.raw(9) | b == as.raw(10) | (b >= as.raw(32) & b <= as.raw(126))
@@ -421,32 +421,32 @@ peek <- function(path, n = 240) {
 
 Point it at a CSV and the whole format is visible in two lines — a header, then one record per line, fields separated (here by semicolons, because the file was written by a German spreadsheet where the comma is already the decimal mark):
 
-```{r fmt-peek-csv}
+```{r fmt-peek-csv, echo=TRUE}
 peek(file.path("data", "Course", "GF_AllTime.csv"), 200)
 ```
 
 Point it at a spreadsheet and you get `PK`, the initials of Phil Katz, who wrote the ZIP format:
 
-```{r fmt-peek-xlsx}
+```{r fmt-peek-xlsx, echo=TRUE}
 peek(file.path("data", "Course", "CourseData.xlsx"), 120)
 ```
 
 An `.xlsx` is a zipped folder of XML documents — a spreadsheet built out of the two formats above, and `.docx` and `.pptx` are the same:
 
-```{r fmt-xlsx-inside}
+```{r fmt-xlsx-inside, echo=TRUE}
 xlsx <- file.path("data", "Course", "CourseData.xlsx")
 head(unzip(xlsx, list = TRUE)$Name, 8)
 ```
 
 Point it at a Stata file and you get markup, then rubble. Since Stata 13 the skeleton of a `.dta` is XML-like text — format version, byte order, the moment the file was written — while the values themselves are binary:[^fmt-dta]
 
-```{r fmt-peek-dta}
+```{r fmt-peek-dta, echo=TRUE}
 peek(file.path("data", "SOEP", "practice_en", "practice_dataset_eng.dta"), 200)
 ```
 
 And point it at Arrow or at R's own format and you get almost nothing:
 
-```{r fmt-peek-binary}
+```{r fmt-peek-binary, echo=TRUE}
 peek(file.path("data", "mtcars.feather"), 60)     # Arrow
 saveRDS(head(soep), file.path(tempdir(), "demo.rds"))
 peek(file.path(tempdir(), "demo.rds"), 60)        # R's own format
@@ -456,7 +456,7 @@ peek(file.path(tempdir(), "demo.rds"), 60)        # R's own format
 
 **Being readable is not the same as being unambiguous.**  is not the same as being unambiguous. CSV is the clearest case: the most widely used data format in the world, and for its first three decades nobody had written down what it was. RFC 4180 opens by conceding the point — *"Surprisingly, while this format is very common, it has never been formally documented."* A CSV records no types, no separator, no encoding and no missing-value convention, so every reader guesses, and readers guess differently:
 
-```{r fmt-csv-guessing}
+```{r fmt-csv-guessing, echo=TRUE}
 csv_demo <- "postcode,share\n01067,0.5\n10115,0.25\n"
 
 read.csv(text = csv_demo)$postcode                    # base R
@@ -484,7 +484,7 @@ Everything so far had a fixed number of columns. Two formats in this book do not
 
 The first is **JSON**. Section \@ref(web-apis) already used one without saying what it is; this is what it is:
 
-```{r fmt-peek-json}
+```{r fmt-peek-json, echo=TRUE}
 peek(file.path("data", "Geo", "Germany", "Germany_Coordinator_60.json"), 160)
 ```
 
@@ -501,7 +501,7 @@ It is not a table format. It is a **tree**, and using it means deciding how to f
 
 That decision has consequences, and they are quiet ones:
 
-```{r fmt-json-nested}
+```{r fmt-json-nested, echo=TRUE}
 records <- '[
   {"id": 1, "name": "Anna",  "langs": ["de", "en", "fr"]},
   {"id": 2, "name": "Boris", "langs": []}
@@ -515,13 +515,13 @@ Two people went in and one came out. `langs` is not a column of values but a col
 
 The second is the **shapefile**, and it is stranger, because it is not a file at all:
 
-```{r fmt-shapefile-parts}
+```{r fmt-shapefile-parts, echo=TRUE}
 list.files(file.path("data", "Geo"), pattern = "MS_Gebiete")
 ```
 
 `.shp` holds the geometry, `.shx` an index into it, `.dbf` the attribute table — a format from dBASE, 1983 — and `.prj` the coordinate reference system. Open the set and what arrives is disarmingly ordinary:
 
-```{r fmt-shp-table, message=FALSE}
+```{r fmt-shp-table, message=FALSE, echo=TRUE}
 library(sf)
 regions <- st_read(file.path("data", "Geo", "MS_Gebiete.shp"), quiet = TRUE)
 
@@ -530,7 +530,7 @@ regions %>% st_drop_geometry() %>% select(Code, Name) %>% head(4)
 
 A hundred and six Swiss regions, four attribute columns, and row one is Zürich. It is a data frame. What makes it different is the fifth column, where a value would normally sit:
 
-```{r fmt-shp-geometry}
+```{r fmt-shp-geometry, echo=TRUE}
 st_geometry(regions)[1]                       # one cell of the table
 nrow(st_coordinates(regions[1, ]))            # how many numbers are in it
 ```
@@ -539,7 +539,7 @@ Eighty-five pairs of coordinates, in one cell, for one row. That is the same bor
 
 And the fifth file, the small one, is plain text:
 
-```{r fmt-peek-prj}
+```{r fmt-peek-prj, echo=TRUE}
 peek(file.path("data", "Geo", "MS_Gebiete.prj"), 200)
 ```
 
@@ -557,14 +557,14 @@ Python's equivalent, `.pkl`, has one extra property worth knowing before you dou
 
 The way out of both is a pair of formats designed together. **Feather** stores a table in exactly the layout Arrow uses in memory, so opening the file requires no translation at all — the program maps it in and the columns are simply there.[^fmt-arrowfaq] No parsing, no type conversion: the step that consumes most of the time when reading a CSV does not happen. **Parquet** spends effort where Feather refuses to, with dictionary and run-length encoding and compression on top, which makes it small and stable enough to publish at the price that it must be decoded before anything can compute with it. Parquet trades reading speed for compactness, Feather disk space for speed, and both store data **by column**: to read three of fifty columns you read three fiftieths of the file.
 
-```{r fmt-parquet-write, eval=FALSE}
+```{r fmt-parquet-write, eval=FALSE, echo=TRUE}
 # nanoparquet is tiny and needs no system libraries.
 nanoparquet::write_parquet(soep, file.path("data", "soep.parquet"))
 ```
 
 That last property is what makes the size limit go away. A Parquet file can be queried without being loaded — **DuckDB** reads one directly from disk, and everything from Section \@ref(remote-data) applies unchanged, `dbplyr` and all:[^fmt-duckdb]
 
-```{r fmt-duckdb, eval=FALSE}
+```{r fmt-duckdb, eval=FALSE, echo=TRUE}
 con <- DBI::dbConnect(duckdb::duckdb())
 
 DBI::dbGetQuery(con, "

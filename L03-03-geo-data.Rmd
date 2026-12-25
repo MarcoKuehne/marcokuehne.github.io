@@ -51,7 +51,7 @@ mapview(FFO.spdf, zcol = "name", layer.name = "University", map = map)
 
 Latitude and longitude are geographic coordinates used to specify locations on the Earth's surface. They are used to precisely determine a point's position in terms of its north-south and east-west positions.
 
-```{r lon_lat, echo=FALSE, fig.cap="Longitude lines are perpendicular to and latitude lines are parallel to the Equator.", out.width='80%', fig.align='center'}
+```{r geo-lon-lat, echo=FALSE, fig.cap="Longitude lines are perpendicular to and latitude lines are parallel to the Equator.", out.width='80%', fig.align='center'}
 knitr::include_graphics("images/external/latitude-longitude.png")
 ```
 
@@ -76,7 +76,7 @@ Europe is a continent located entirely in the Northern Hemisphere and mostly in 
 - Latitude Range: Approximately 35 degrees North to 71 degrees North.
 - Longitude Range: Approximately 25 degrees West to 45 degrees East.
     
-```{r europe_lat_long, echo=FALSE, fig.cap="Europe c. 650.", out.width='80%', fig.align='center'}
+```{r geo-europe-lat-long, echo=FALSE, fig.cap="Europe c. 650.", out.width='80%', fig.align='center'}
 knitr::include_graphics("images/external/europe-650.jpg")
 ```
 
@@ -247,7 +247,7 @@ Distances are determined by the choice of a distance formula, and considerations
 - **Haversine distance** is the distance between two points on a *sphere* given their longitudes and latitudes (3D).
 - The earth is not perfectly round. **Vincenty distance** assumes an *ellipsoid* instead.
 
-```{r geo-distance-measurement}
+```{r geo-distance-measurement, echo=TRUE}
 library(geosphere)
 
 # Define the coordinates of New York City and London
@@ -282,8 +282,7 @@ kable(caption = "The same pair of coordinates measured three ways; only the Vinc
 :::
 1. Convert 48° 30' 0" to decimal degrees. `r fitb(48.5, num = TRUE, tol = 0.001)`
 2. New York lies at 74.006° West. What is its longitude as a signed number? `r fitb(-74.006, num = TRUE, tol = 0.01)`
-3. Two points have the same longitude and different latitudes. How do they lie to each other?
-   `r mcq(c("one east of the other", answer = "one north of the other", "at the same place"))`
+3. Two points have the same longitude and different latitudes. How do they lie to each other? `r mcq(c("one east of the other", answer = "one north of the other", "at the same place"))`
 
 `r hide("Solutions")`
 
@@ -298,7 +297,7 @@ kable(caption = "The same pair of coordinates measured three ways; only the Vinc
 
 Polygon data and geographical coordinates work together to represent and visualise spatial areas on a map. In a geographical context, polygons are commonly used to define the boundaries of regions, countries, cities, or any other geographic entities.
 
-```{r geo-points-polygons, fig.cap="A rectangle running from 5 to 15 degrees east and 47 to 55 north, standing in for Germany."}
+```{r geo-points-polygons, fig.cap="A rectangle running from 5 to 15 degrees east and 47 to 55 north, standing in for Germany.", echo=TRUE}
 # Load necessary libraries
 
 # Define coordinates of a simple polygon representing Germany
@@ -323,7 +322,7 @@ Polygon data for countries typically comes from geospatial databases, GIS (Geogr
 library(jsonlite)
 
 # Directory containing JSON files
-json_dir <- "./data/Geo/Germany/"
+json_dir <- "data/Geo/Germany/"
 
 # Create a loop to read each JSON file and create plots
 for (i in seq(10, 100, by = 10)) {
@@ -356,7 +355,7 @@ for (i in seq(10, 100, by = 10)) {
 ```
 
 
-```{r ger_shape, echo=FALSE, fig.cap="Shape of Germany.", out.width='80%', fig.align='center'}
+```{r geo-germany-shape, echo=FALSE, fig.cap="Shape of Germany.", out.width='80%', fig.align='center'}
 knitr::include_graphics("images/external/germany-shape.svg")
 ```
 
@@ -436,7 +435,7 @@ The Google Takeout in JSON format comes with nest variables in R. The class of `
 
 A real location history gives away where somebody lives, works and spends the evening. The file below therefore has the structure of a Takeout export, but person and visits are invented; only the places exist.
 
-```{r geo-google-takeout, fig.cap="An invented month of Google location history in and around Berlin; every place visit is a labelled marker."}
+```{r geo-google-takeout, fig.cap="An invented month of Google location history in and around Berlin; every place visit is a labelled marker.", echo=TRUE}
 # Load JSON data
 json_data <- fromJSON(file.path("data", "Geo", "takeout-invented.json"))
 
@@ -468,7 +467,7 @@ Blood donation is a vital contribution to healthcare, saving countless lives eve
 
 The code fetches, processes, and extracts information about blood donation locations in Germany from a website, organising the data into a tidy tibble for further analysis and mapping.
 
-```{r geo-blood-donation, eval=FALSE}
+```{r geo-blood-donation, eval=FALSE, echo=TRUE}
 library('rvest')
 library('stringi')
 
@@ -511,7 +510,7 @@ blood %>%
   )
 ```
 
-```{r blood-donation-data, message=FALSE, warning=FALSE}
+```{r blood-donation-data, message=FALSE, warning=FALSE, echo=TRUE}
 blood_file <- file.path(
   "data",
   "Geo",
@@ -576,7 +575,7 @@ blood %>%
   )
 ```
 
-```{r geo-blood-donation-2, fig.cap="All 248 donation venues as red dots on an outline of Germany; they crowd around the larger cities."}
+```{r geo-blood-donation-2, fig.cap="All 248 donation venues as red dots on an outline of Germany; they crowd around the larger cities.", echo=TRUE}
 library("maps")
 # Retrieve the map data for Participant Countries 
 Germany_map <- map_data("world", region = "Germany")

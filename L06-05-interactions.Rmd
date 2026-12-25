@@ -128,7 +128,7 @@ An interaction can be coded implicitly or explicitly in R.
 
 <div class="toggle"><button>Show me the coding.</button>
 
-```{r int-regression-moderators}
+```{r int-regression-moderators, echo=TRUE}
 # implicit coding, that automatically extends
 lm1 <- lm(mpg ~ vs*am, data=mtcars)
 # explicit coding, each single term and their interaction
@@ -153,7 +153,7 @@ The single terms `vs` and `am` are sometimes called the *main effects*.
 
 We estimate how income depends on having kids and being female.
 
-```{r int-dummy-dummy}
+```{r int-dummy-dummy, echo=TRUE}
 interact1 <- lm(Income ~ Kids*Female, data=soep)
 modelsummary(title = 'Interaction Model 1.',
              list("Income" = interact1), 
@@ -162,7 +162,7 @@ modelsummary(title = 'Interaction Model 1.',
 
 We plot the interaction via `cat_plot()` from the `interactions` package. This interaction dedicated package makes visualisation easy.
 
-```{r int-dummy-dummy-2, fig.cap="Predicted income by having children, separately for women and men; the child effect changes sign between the two."}
+```{r int-dummy-dummy-2, fig.cap="Predicted income by having children, separately for women and men; the child effect changes sign between the two.", echo=TRUE}
 library(interactions)
 cat_plot(interact1, pred = Kids, modx = Female)
 ```
@@ -173,7 +173,7 @@ This graph suggests that men earn more than women. Men with kids earn more than 
 
 We estimate how income depends on working in different industries and being female.
 
-```{r int-categorical-dummy}
+```{r int-categorical-dummy, echo=TRUE}
 interact2 <- lm(Income ~ Industry*Female, data=soep)
 
 library(broom)
@@ -200,7 +200,7 @@ tidy(interact2) |>
   kable()
 ```
 
-```{r int-categorical-dummy-2, fig.cap="Predicted income by industry for women and men; the gender gap is far wider in some industries than others."}
+```{r int-categorical-dummy-2, fig.cap="Predicted income by industry for women and men; the gender gap is far wider in some industries than others.", echo=TRUE}
 # The function can be modified by ggplot commands.
 cat_plot(interact2, pred = Industry, modx = Female) +
   theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust=1))
@@ -220,7 +220,7 @@ translates to
 
 $$ height + female + height*female $$
 
-```{r int-continuous-dummy}
+```{r int-continuous-dummy, echo=TRUE}
 interact3 <- lm(Income ~ Age*Female, data=soep)
 modelsummary(title = 'Interaction Model 2.',
              list("Income" = interact3), 
@@ -230,7 +230,7 @@ modelsummary(title = 'Interaction Model 2.',
 <!-- https://cran.r-project.org/web/packages/interactions/vignettes/interactions.html -->
 The visualisation for non-parallel slopes looks like this:
 
-```{r int-continuous-dummy-2, warning=FALSE, fig.cap="Income over age fitted separately for women and men; the slopes differ, so the gap widens with age."}
+```{r int-continuous-dummy-2, warning=FALSE, fig.cap="Income over age fitted separately for women and men; the slopes differ, so the gap widens with age.", echo=TRUE}
 interact_plot(interact3, pred = Age, modx = Female,
               main.title = "Each group has a different slope.")
 ```
@@ -241,7 +241,7 @@ The **fundamental truth** is that the effect of age on income is positive but no
 
 There are two more rather uncommon combination in which one of the main effects is dropped. Graphically, the result is two lines with same intercept and different slopes. 
 
-```{r int-continuous-dummy-3, fig.cap="Dropping the gender main effect ties both lines to one intercept, leaving only the slopes free to differ."}
+```{r int-continuous-dummy-3, fig.cap="Dropping the gender main effect ties both lines to one intercept, leaving only the slopes free to differ.", echo=TRUE}
 interact3b <- lm(Income ~ Age + Age:Female, data=soep)
 
 interact_plot(interact3b, pred = Age, modx = Female) +
@@ -279,14 +279,14 @@ Use the coefficients of the first and the third interaction model and round to w
 <!-- https://r4ds.had.co.nz/model-basics.html#interactions-two-continuous -->
 <!-- https://www.theanalysisfactor.com/3-tips-interpreting-moderation/ -->
 
-```{r int-continuous-continuous}
+```{r int-continuous-continuous, echo=TRUE}
 interact4 <- lm(Income ~ Age*Satisfaction, data=soep)
 interact4
 ```
 
 The interaction of two continuous variables is harder to interpret. There are conventions to help you choose the best values of the continuous moderator for plotting predicted values. But these conventions don't always work in every situation. For example, one convention suggested by Cohen and Cohen and popularized by Aiken and West is to use three values of the moderator: the mean, the value one standard deviation above, and the value one standard deviation below the mean. This is what interact_plot() does by default.
 
-```{r int-continuous-continuous-2, fig.cap="Income over age at three levels of life satisfaction: the mean and one standard deviation either side."}
+```{r int-continuous-continuous-2, fig.cap="Income over age at three levels of life satisfaction: the mean and one standard deviation either side.", echo=TRUE}
 interact_plot(interact4, pred = Age, modx = Satisfaction)
 ```
 
@@ -313,7 +313,7 @@ When is a split the right thing after all? When you genuinely believe the two gr
 
 How to decide if the model with interaction is better than the model without interaction?
 
-```{r int-model-comparison}
+```{r int-model-comparison, echo=TRUE}
 library(gt)
 
 multiple3 <- lm(Income ~ Age + Female, data=soep)

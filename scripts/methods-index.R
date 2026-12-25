@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------------------
-#  methods-index.R: collects the terms for the page "Methods at a Glance"
+#  methods-index.R: collects the terms for the page "Topics and Terms"
 #  (L00-00-methods-at-a-glance.Rmd). It reads the chapters themselves at every
 #  build, so the page never has to be written by hand.
 #

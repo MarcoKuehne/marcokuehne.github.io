@@ -80,7 +80,7 @@ As in Section \@ref(missing-data), we build it before we install it. The method 
 
 The data are real. Over seven consecutive terms, every student entering one of the author's courses filled in the same short questionnaire on arrival — degree programme, gender, age, semesters completed, and self-rated background in statistics, R and academic writing. The courses have ended; the 234 answers remain.[^syn-course]
 
-```{r syn-load, warning=FALSE, message=FALSE}
+```{r syn-load, warning=FALSE, message=FALSE, echo=TRUE}
 course <- read.csv(file.path("data", "Course", "GF_AllTime.csv"), sep = ";")
 
 table(course$Term)
@@ -95,7 +95,7 @@ Fitted to this file as it stands, the model would treat 278 as a legitimate obse
 A synthesis model inherits the defects of the data it is fitted to, and hides them behind a plausible-looking file. Every data-quality decision made before synthesis becomes invisible afterwards — which makes the synthesis step a *reporting* obligation, not merely a technical one.
 :::
 
-```{r syn-clean}
+```{r syn-clean, echo=TRUE}
 course <- course[course$Age < 100,
                  c("Term", "Gender", "Academic.level", "Age", "Total.Semesters")]
 
@@ -105,7 +105,7 @@ summary(course$Age)
 
 Two hundred and thirty-three students, aged 18 to 42. Now note something about that range before we go on:
 
-```{r syn-uniqueness}
+```{r syn-uniqueness, echo=TRUE}
 combination <- paste(course$Gender, course$Academic.level, course$Age)
 sum(table(combination) == 1)
 ```
@@ -114,7 +114,7 @@ Sixteen of these people are **unique** on nothing more than gender, degree and a
 
 Now the four steps. Each variable is drawn from a model built only on variables already synthesised — never on the real values of the variable being generated.
 
-```{r syn-build}
+```{r syn-build, echo=TRUE}
 set.seed(20260807)
 
 # 1. Term: draw from the observed terms
@@ -219,7 +219,7 @@ Then try to recover the lost tail. Replace the normal residual in step 4 with a 
 
 In practice the ordering, the model per variable, and the diagnostics are handled by a package. `synthpop` was built at Edinburgh for exactly this purpose and uses classification and regression trees by default rather than linear models, which handles interactions and non-linearities without anyone having to anticipate them.[^syn-synthpop]
 
-```{r syn-synthpop-demo, eval=FALSE}
+```{r syn-synthpop-demo, eval=FALSE, echo=TRUE}
 # install.packages("synthpop")
 library(synthpop)
 
@@ -266,7 +266,7 @@ Here is the belief that will not die: *synthetic data contains no real people, t
 
 Return to our 233 students and ask a blunt question.
 
-```{r syn-duplicates}
+```{r syn-duplicates, echo=TRUE}
 both <- rbind(course, synth)
 sum(duplicated(both)[-(1:n)])
 ```
@@ -297,7 +297,7 @@ $$\beta = (X^TX)^{-1}X^Ty$$
 
 and both ingredients, $X^TX$ and $X^Ty$, are built entirely from sums of products — which is to say from covariances and means. Once you have those, the individual rows have no further role. They were scaffolding.
 
-```{r syn-moments-prep}
+```{r syn-moments-prep, echo=TRUE}
 course$Female <- as.numeric(course$Gender == "Female")
 course$Master <- as.numeric(course$Academic.level == "Master")
 
@@ -310,7 +310,7 @@ N <- nrow(d)         # 1 number
 
 Twenty-one numbers. Now discard the students entirely and estimate the regression from what is left:
 
-```{r syn-moments-fit}
+```{r syn-moments-fit, echo=TRUE}
 x  <- c("Age", "Female", "Master")
 
 b  <- solve(S[x, x]) %*% S[x, "Total.Semesters"]     # slopes
@@ -321,7 +321,7 @@ round(c(Intercept = b0, b[, 1]), 6)
 
 And the same regression on the real 233 students:
 
-```{r syn-moments-check}
+```{r syn-moments-check, echo=TRUE}
 round(coef(lm(Total.Semesters ~ Age + Female + Master, data = course)), 6)
 ```
 

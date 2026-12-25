@@ -27,7 +27,7 @@ A **relational database** stores data in tables that are linked by shared key co
 
 You do not need a server to practise. **SQLite** is a complete database that lives in a single file — or, as here, purely in memory. It ships with the R package `RSQLite`, and `DBI` provides the vocabulary that works the same way for every database engine.
 
-```{r remote-connect, message=FALSE, warning=FALSE}
+```{r remote-connect, message=FALSE, warning=FALSE, echo=TRUE}
 library(DBI)
 
 # ":memory:" creates a temporary database that disappears with the session.
@@ -68,7 +68,7 @@ A query is one sentence with a fixed word order. Five clauses cover most of what
 
 `dbGetQuery()` sends the sentence and returns the answer as a data frame.
 
-```{r remote-sql}
+```{r remote-sql, echo=TRUE}
 dbGetQuery(con, "
   SELECT   cut,                      -- column to group by
            COUNT(*)     AS n,        -- how many rows per group
@@ -88,7 +88,7 @@ Here is the part that surprises most R users. You already write SQL — you just
 
 `tbl()` does not import anything. It creates a **lazy** reference: a promise of a table.
 
-```{r remote-dbplyr, message=FALSE}
+```{r remote-dbplyr, message=FALSE, echo=TRUE}
 library(dbplyr)
 
 diamonds_db <- tbl(con, "diamonds")
@@ -105,7 +105,7 @@ big_stones %>% show_query()
 
 That is the query from the previous chunk, written by a machine — a little more verbose, with the `WHERE` step wrapped in a subquery, but identical in effect. The pipeline is still only a plan; the database has not been touched. `collect()` is the command that finally runs it and pulls the result into R.
 
-```{r remote-collect}
+```{r remote-collect, echo=TRUE}
 big_stones %>% collect()
 ```
 
@@ -117,7 +117,7 @@ big_stones %>% collect()
 
 Databases are called *relational* because tables refer to each other through shared keys. Joins happen inside the database and translate exactly as you would expect.
 
-```{r remote-join}
+```{r remote-join, echo=TRUE}
 tbl(con, "diamonds") %>%
   left_join(tbl(con, "clarity_key"), by = "clarity") %>%
   count(meaning, sort = TRUE) %>%
@@ -126,7 +126,7 @@ tbl(con, "diamonds") %>%
 
 When the work is done, close the connection. With an in-memory database this also deletes it.
 
-```{r remote-disconnect}
+```{r remote-disconnect, echo=TRUE}
 dbDisconnect(con)
 ```
 
@@ -153,7 +153,7 @@ Open it in a browser. No design, no menu, no cookie banner — just data. And no
 
 `jsonlite::fromJSON()` fetches the URL and translates JSON into R objects in one step. The World Bank wraps its answer in a list of two: metadata first, observations second.
 
-```{r api-request, message=FALSE, warning=FALSE}
+```{r api-request, message=FALSE, warning=FALSE, echo=TRUE}
 library(jsonlite)
 
 gdp_url <- paste0(
@@ -189,7 +189,7 @@ glimpse(gdp)
 
 Notice what did *not* happen. No footnote markers to strip, no thousands separators, no two spellings of the same label, no guessing which column is which. The provider promised a shape and delivered it. The only cosmetic step is the unit: dollars are hard to read at nine digits.
 
-```{r api-plot, fig.align='center', fig.width=7, fig.height=4.5, message=FALSE, warning=FALSE, fig.cap="Marshall Islands GDP fetched from the World Bank API: the whole economy has never matched one painting's auction price."}
+```{r api-plot, fig.align='center', fig.width=7, fig.height=4.5, message=FALSE, warning=FALSE, fig.cap="Marshall Islands GDP fetched from the World Bank API: the whole economy has never matched one painting's auction price.", echo=TRUE}
 gdp %>%
   mutate(gdp_musd = gdp_usd / 1e6) %>%
   ggplot(aes(x = year, y = gdp_musd)) +
@@ -230,8 +230,7 @@ An API key is a password. Never write it into a script and never commit it to Gi
 :::
 1. Which SQL clause keeps only certain rows? `r fitb("WHERE", ignore_case = TRUE)`
 2. In the World Bank URL, which three letters replace `MHL` to get Germany? `r fitb("DEU", ignore_case = TRUE)`
-3. Where does `collect()` belong?
-   `r mcq(c("at the beginning, so that R has the data", answer = "at the end, after filtering and summarising", "it makes no difference"))`
+3. Where does `collect()` belong? `r mcq(c("at the beginning, so that R has the data", answer = "at the end, after filtering and summarising", "it makes no difference"))`
 
 `r hide("Solutions")`
 

@@ -166,7 +166,7 @@ Notice what happened in that example. The five numbers were given a name, `count
 
 The standard assignment operator is `<-`. It stores a value under a name so you can use it later.
 
-```{r objects-numeric, collapse=TRUE}
+```{r objects-numeric, collapse=TRUE, echo=TRUE}
 a <- 2
 b <- 3
 a + b
@@ -176,7 +176,7 @@ Names are **case-sensitive**: `Age` and `age` are two different objects. They ma
 
 Assignment is silent by design: `a <- 2` stores, it does not print. Wrap the line in parentheses if you want both at once.
 
-```{r objects-print, collapse=TRUE}
+```{r objects-print, collapse=TRUE, echo=TRUE}
 (mean_age <- 23.5)
 ```
 
@@ -203,7 +203,7 @@ A single value is rarely interesting. R's natural unit is the **vector**: severa
 
 `c()` combines values into a vector; the colon `:` builds a sequence.
 
-```{r vectors-basic, collapse=TRUE}
+```{r vectors-basic, collapse=TRUE, echo=TRUE}
 temps <- c(19.1, 21.4, 18.7, 23.0, 22.2)
 days  <- 1:5
 
@@ -213,7 +213,7 @@ mean(temps)
 
 Arithmetic works on the whole vector at once. There is no loop to write.
 
-```{r vectors-arithmetic, collapse=TRUE}
+```{r vectors-arithmetic, collapse=TRUE, echo=TRUE}
 temps - 273.15   # every element is shifted
 temps * 2        # every element is doubled
 temps > 21       # every element is compared
@@ -221,7 +221,7 @@ temps > 21       # every element is compared
 
 Square brackets pull elements out, by position or by condition.
 
-```{r vectors-subset, collapse=TRUE}
+```{r vectors-subset, collapse=TRUE, echo=TRUE}
 temps[1]         # the first element (R counts from 1, not 0)
 temps[c(1, 5)]   # the first and the last
 temps[temps > 21]  # every element above 21
@@ -256,7 +256,7 @@ Every vector has a type, and R will tell you with `class()`.
 
 **Text** is `character`, always in quotes. Single and double quotes work alike; `"` is the convention.
 
-```{r types-character, collapse=TRUE}
+```{r types-character, collapse=TRUE, echo=TRUE}
 emily <- "She is a friend."
 libby <- 'She is a colleague.'
 class(emily)
@@ -264,7 +264,7 @@ class(emily)
 
 **Logical** values are `TRUE` and `FALSE` — the answers to questions. They quietly count as 1 and 0, which is why `sum()` counts and `mean()` gives a proportion.
 
-```{r types-logical, collapse=TRUE}
+```{r types-logical, collapse=TRUE, echo=TRUE}
 passed <- c(TRUE, TRUE, FALSE, TRUE)
 sum(passed)    # how many
 mean(passed)   # what share
@@ -274,7 +274,7 @@ The abbreviations `T` and `F` also work, but avoid them: unlike `TRUE`, they are
 
 **Factors** are categorical values with a fixed set of levels. R sorts levels alphabetically unless you say otherwise — which is fine for fruit and wrong for almost everything else.
 
-```{r types-factor, collapse=TRUE}
+```{r types-factor, collapse=TRUE, echo=TRUE}
 dose <- factor(c("low", "medium", "high"))
 dose   # alphabetical: high, low, medium
 
@@ -287,7 +287,7 @@ Software cannot know whether an ordering makes sense. That is the analyst's job 
 
 **Missing values** are `NA`. Not zero, not empty text: unknown. Missingness is contagious, which is a feature rather than a bug.
 
-```{r types-na, collapse=TRUE}
+```{r types-na, collapse=TRUE, echo=TRUE}
 weights <- c(3200, 4100, NA, 3750)
 mean(weights)                # NA: one value is unknown, so the mean is too
 mean(weights, na.rm = TRUE)  # ... unless we say to drop it
@@ -300,7 +300,7 @@ is.na(weights)
 
 Put several vectors of the same length side by side and you have a **data frame**: the rectangle that most of data analysis lives in. Rows are observations, columns are variables.
 
-```{r dataframe-build, collapse=TRUE}
+```{r dataframe-build, collapse=TRUE, echo=TRUE}
 students <- data.frame(
   name      = c("Ana", "Ben", "Chi"),
   age       = c(23, 21, 25),
@@ -312,7 +312,7 @@ students
 
 Three functions tell you almost everything about a new data set.
 
-```{r dataframe-inspect, collapse=TRUE}
+```{r dataframe-inspect, collapse=TRUE, echo=TRUE}
 dim(students)   # rows, columns
 str(students)   # structure: types and first values
 summary(students)
@@ -320,7 +320,7 @@ summary(students)
 
 Getting things out follows one rule: `[rows, columns]`.
 
-```{r dataframe-subset, collapse=TRUE}
+```{r dataframe-subset, collapse=TRUE, echo=TRUE}
 students$age        # one column, by name
 students[2, ]       # one row
 students[1, 2]      # one cell: row 1, column 2
@@ -335,7 +335,7 @@ The `$` and the brackets are base R. The tidyverse will soon offer a more readab
 
 Arguments can be given by position or by name. Named arguments are slower to type and much easier to read.
 
-```{r functions-args, collapse=TRUE}
+```{r functions-args, collapse=TRUE, echo=TRUE}
 round(3.14159, 2)              # by position
 round(x = 3.14159, digits = 2) # by name — unmistakable
 ```
@@ -373,7 +373,7 @@ Posit publishes one-page [cheat sheets](https://posit.co/resources/cheatsheets/)
 
 R could draw before `ggplot2` existed, and base graphics remain excellent for a quick look. One function opens a plot, further functions add to it.
 
-```{r base-plot-lines, fig.cap="Base graphics built in layers: plot() opens the frame with x squared in red, lines() adds twice that in blue."}
+```{r base-plot-lines, fig.cap="Base graphics built in layers: plot() opens the frame with x squared in red, lines() adds twice that in blue.", echo=TRUE}
 x  <- 1:10
 y1 <- x * x
 y2 <- 2 * y1
@@ -448,7 +448,7 @@ Between 2007 and 2009, Dr Kristen Gorman measured Adélie, Chinstrap and Gentoo 
 
 Allison Horst, Alison Hill and Kristen Gorman packaged those measurements as `palmerpenguins` so that people could learn data analysis on something real, small and charming.^[Horst AM, Hill AP, Gorman KB (2020). *palmerpenguins: Palmer Archipelago (Antarctica) penguin data*. R package version 0.1.0. <https://allisonhorst.github.io/palmerpenguins/>. Data are released under CC-0 in accordance with the Palmer Station LTER data policy.]
 
-```{r penguins-load}
+```{r penguins-load, echo=TRUE}
 
 penguins
 ```
@@ -472,7 +472,7 @@ Very few data sets are ever promoted into base R. Teaching material about pengui
 
 Data usually arrive as a file. `read_csv()` from `readr` reads one.
 
-```{r penguins-read, message=FALSE}
+```{r penguins-read, message=FALSE, echo=TRUE}
 csv_file <- path_to_file("penguins.csv")   # a real .csv shipped with the package
 
 penguins_csv <- read_csv(csv_file)
@@ -483,7 +483,7 @@ Two things happened. `read_csv()` guessed a type for every column and reported i
 
 Base R's `read.csv()` does the same job and returns a plain data frame — which, printed, dumps all 344 rows into your console.
 
-```{r penguins-read-base, eval=FALSE}
+```{r penguins-read-base, eval=FALSE, echo=TRUE}
 penguins_df <- read.csv(csv_file)
 penguins_df        # all 344 rows, no types, no mercy
 head(penguins_df)  # so you need head() to look
@@ -514,7 +514,7 @@ Tibbles differ from data frames in three ways: printing, subsetting and recyclin
 
 `glimpse()` turns the table on its side so that every variable gets one line: its name, its type, and its first values.
 
-```{r dplyr-glimpse}
+```{r dplyr-glimpse, echo=TRUE}
 glimpse(penguins)
 ```
 
@@ -524,13 +524,13 @@ Types are abbreviated: `fct` factor, `dbl` double (a number with decimals), `int
 
 Columns, by name.
 
-```{r dplyr-select}
+```{r dplyr-select, echo=TRUE}
 select(penguins, species, island, body_mass_g)
 ```
 
 A minus sign drops instead of keeps, and helpers such as `starts_with()` save typing.
 
-```{r dplyr-select-helpers, eval=FALSE}
+```{r dplyr-select-helpers, eval=FALSE, echo=TRUE}
 select(penguins, -year)
 select(penguins, species, starts_with("bill"))
 ```
@@ -539,13 +539,13 @@ select(penguins, species, starts_with("bill"))
 
 Verbs become useful when they are chained. Nesting them is possible, and quickly unreadable:
 
-```{r dplyr-nested, eval=FALSE}
+```{r dplyr-nested, eval=FALSE, echo=TRUE}
 arrange(select(filter(penguins, species == "Gentoo"), species, body_mass_g), body_mass_g)
 ```
 
 The **pipe** `%>%` takes what is on its left and hands it to the function on its right as the first argument. Read it as *"and then"*.
 
-```{r dplyr-pipe}
+```{r dplyr-pipe, echo=TRUE}
 penguins %>%                                 # take the penguins
   filter(species == "Gentoo") %>%            # and then keep the Gentoos
   select(species, body_mass_g) %>%           # and then these two columns
@@ -584,11 +584,11 @@ The two behave the same in ordinary chains. `%>%` (from `magrittr`, loaded with 
 **Logical operators** combine them: `&` and, `|` or, `!` not.
 ::::
 
-```{r dplyr-filter}
+```{r dplyr-filter, echo=TRUE}
 penguins %>% filter(body_mass_g > 6000)
 ```
 
-```{r dplyr-filter-combined}
+```{r dplyr-filter-combined, echo=TRUE}
 penguins %>%
   filter(species == "Adelie" & island == "Torgersen" & sex == "female")
 ```
@@ -599,7 +599,7 @@ The single `=` is assignment; the double `==` is a question. Confusing them is a
 
 `mutate()` adds a column, computed from the ones already there.
 
-```{r dplyr-mutate}
+```{r dplyr-mutate, echo=TRUE}
 penguins %>%
   mutate(body_mass_kg = body_mass_g / 1000,
          bill_ratio   = bill_length_mm / bill_depth_mm) %>%
@@ -608,7 +608,7 @@ penguins %>%
 
 Changes are not saved unless you assign them. The line below overwrites the object; writing to a *new* name is often safer while you experiment.
 
-```{r dplyr-mutate-assign, eval=FALSE}
+```{r dplyr-mutate-assign, eval=FALSE, echo=TRUE}
 penguins_kg <- penguins %>%
   mutate(body_mass_kg = body_mass_g / 1000)
 ```
@@ -617,7 +617,7 @@ penguins_kg <- penguins %>%
 
 `summarise()` collapses many rows into one number.
 
-```{r dplyr-summarise}
+```{r dplyr-summarise, echo=TRUE}
 penguins %>%
   summarise(n           = n(),
             mean_mass_g = mean(body_mass_g, na.rm = TRUE))
@@ -625,7 +625,7 @@ penguins %>%
 
 On its own that is rarely what we want. Almost every substantive question is comparative — *heavier than what?* — and `group_by()` supplies the *what*.
 
-```{r dplyr-groupby}
+```{r dplyr-groupby, echo=TRUE}
 penguins %>%
   group_by(species) %>%
   summarise(n           = n(),

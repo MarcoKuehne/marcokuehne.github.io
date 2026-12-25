@@ -14,33 +14,17 @@ pca_blue   <- "#2f6db5"
 pca_orange <- "#e08a3c"
 ```
 
-Principal component analysis (PCA) makes wide tables narrow. When several columns tell partly
-the same story, it replaces them by a few new ones that keep as much as possible of the
-differences between the rows. It needs no outcome variable and no hypothesis, which makes it a
-natural first step with data you do not know yet.
+Principal component analysis (PCA) makes wide tables narrow. When several columns tell partly the same story, it replaces them by a few new ones that keep as much as possible of the differences between the rows. It needs no outcome variable and no hypothesis, which makes it a natural first step with data you do not know yet.
 
-Researchers bring three kinds of question to it. The first is **Can one number stand for many?**
-Household surveys in poorer countries rarely record income, but they ask about a radio, a bicycle,
-piped water. Filmer and Pritchett took the first principal component of such lists as an index of
-wealth,[^pca-filmer] and the Demographic and Health Surveys sort households into wealth quintiles in
-the same way.[^pca-dhs] The second is **What are the main patterns?** Governments borrow for three
-months, for ten years and for everything in between, and each maturity has its own interest rate.
-Nearly all their movements come down to three patterns: all rates rise or fall together, short and
-long rates drift apart, or the middle bends.[^pca-bonds] The third is **Who resembles whom?** Two new
-columns can be drawn as a map, on which similar rows lie close together. The most famous example is a
-map of Europe.
+Researchers bring three kinds of question to it. The first is **Can one number stand for many?** Household surveys in poorer countries rarely record income, but they ask about a radio, a bicycle, piped water. Filmer and Pritchett took the first principal component of such lists as an index of wealth,[^pca-filmer] and the Demographic and Health Surveys sort households into wealth quintiles in the same way.[^pca-dhs] The second is **What are the main patterns?** Governments borrow for three months, for ten years and for everything in between, and each maturity has its own interest rate. Nearly all their movements come down to three patterns: all rates rise or fall together, short and long rates drift apart, or the middle bends.[^pca-bonds] The third is **Who resembles whom?** Two new columns can be drawn as a map, on which similar rows lie close together. The most famous example is a map of Europe.
 
-The same trick prepares data for other methods. A regression or a cluster analysis often works
-better with five uncorrelated columns than with fifty that repeat each other.
+The same trick prepares data for other methods. A regression or a cluster analysis often works better with five uncorrelated columns than with fifty that repeat each other.
 
 :::: {.amazing}
 ::: {.titelamazing}
 <h2>The map of Europe hidden in DNA</h2>
 :::
-The table in this study has 1,387 rows, one for each person, and 197,146 columns.[^pca-novembre] A column is
-one position in the DNA where people are known to differ, and its entry counts how many copies of a certain
-variant a person carries: 0, 1 or 2. PCA condensed the 197,146 columns into two, and every person became one
-dot. Follow the dots through the four panels.
+The table in this study has 1,387 rows, one for each person, and 197,146 columns.[^pca-novembre] A column is one position in the DNA where people are known to differ, and its entry counts how many copies of a certain variant a person carries: 0, 1 or 2. PCA condensed the 197,146 columns into two, and every person became one dot. Follow the dots through the four panels.
 
 ```{r pca-europe-figure, echo=FALSE, fig.cap="From anonymous dots to a map of Europe. The raw DNA lies in an archive that opens only on application, but the researchers put the finished components on GitHub, as a plain text file with one line per person. Panels 1 to 3 show the same 1,387 people; the labels in panel 3 sit at, or right beside, the average of every country with at least eight of them.", fig.align='center', out.width="100%", fig.width=9, fig.height=9}
 europe <- read.csv(file.path("data", "novembre-2008-pca.csv"))
@@ -95,49 +79,28 @@ places <- ggplot(big, aes(longitude, latitude)) + map_tag() +
 ((raw_map + turned) / (labelled + places)) & scale_colour_identity() & scale_fill_identity()
 ```
 
-**Panel 1** is what PCA returns: 1,387 identical dots, without names or colours. PCA was never told where anyone
-came from.
+**Panel 1** is what PCA returns: 1,387 identical dots, without names or colours. PCA was never told where anyone came from.
 
-Why these two components? PCA delivers its components in order of size, and the researchers took the two
-largest. Their eigenvalues, the measure of size explained in Section \@ref(pca-how-many), are 4.09 and 2.04; the
-third has only 1.54, and the rest fall off slowly. So the two were chosen by size, not by their resemblance to
-Europe.
+Why these two components? PCA delivers its components in order of size, and the researchers took the two largest. Their eigenvalues, the measure of size explained in Section \@ref(pca-how-many), are 4.09 and 2.04; the third has only 1.54, and the rest fall off slowly. So the two were chosen by size, not by their resemblance to Europe.
 
-**Panel 2** turns the cloud, as you turn a paper map on a table until north is up. PCA has no compass: its first
-component ran roughly from south to north, but 16 degrees askew. The researchers chose the angle that fits latitude
-and longitude best. The distances between the dots stay the same.
+**Panel 2** turns the cloud, as you turn a paper map on a table until north is up. PCA has no compass: its first component ran roughly from south to north, but 16 degrees askew. The researchers chose the angle that fits latitude and longitude best. The distances between the dots stay the same.
 
-**Panel 3** adds what the researchers knew and PCA did not: the country each family came from. The colours are taken
-from the real map in **panel 4**. If genes had nothing to do with geography, they would be mixed at random.
+**Panel 3** adds what the researchers knew and PCA did not: the country each family came from. The colours are taken from the real map in **panel 4**. If genes had nothing to do with geography, they would be mixed at random.
 
-How good is the match? The squared correlations are 0.77 for north and 0.78 for east, so the correlations are about
-0.88. That is very high: in the social sciences 0.50 already counts as large,[^pca-cohen] or 0.25 when squared. And
-it is more than a game. Whoever looks for the genes behind a disease must know such patterns, or a mere difference
-between regions passes for a cause.
+How good is the match? The squared correlations are 0.77 for north and 0.78 for east, so the correlations are about 0.88. That is very high: in the social sciences 0.50 already counts as large,[^pca-cohen] or 0.25 when squared. And it is more than a game. Whoever looks for the genes behind a disease must know such patterns, or a mere difference between regions passes for a cause.
 
-Was a map to be expected? Most people used to have children with someone from nearby, so DNA differs more with
-distance. Theory then predicts two main directions at right angles on the map.[^pca-distance]
+Was a map to be expected? Most people used to have children with someone from nearby, so DNA differs more with distance. Theory then predicts two main directions at right angles on the map.[^pca-distance]
 
-Yet the two components carry only 0.45 per cent of all variation. What would be a lot? In our class below, two will
-carry 80 per cent, but of only four columns that repeat each other. Here the variation is spread over 1,386
-components. An average one carries 0.07 per cent, the first 0.30, four times as much. The map shows a tiny part of
-what makes people genetically different, but it is the strongest pattern in the table.
+Yet the two components carry only 0.45 per cent of all variation. What would be a lot? In our class below, two will carry 80 per cent, but of only four columns that repeat each other. Here the variation is spread over 1,386 components. An average one carries 0.07 per cent, the first 0.30, four times as much. The map shows a tiny part of what makes people genetically different, but it is the strongest pattern in the table.
 ::::
 
-PCA is easily mistaken for factor analysis, not least because SPSS offers it in the factor analysis menu. The
-difference lies in the claim. PCA summarises: a component is a mixture of the columns you have, and says nothing
-about where they came from. A factor model explains: it proposes a hidden cause behind the columns. That second
-idea starts in Section \@ref(latent-variables).
+PCA is easily mistaken for factor analysis, not least because SPSS offers it in the factor analysis menu. The difference lies in the claim. PCA summarises: a component is a mixture of the columns you have, and says nothing about where they came from. A factor model explains: it proposes a hidden cause behind the columns. That second idea starts in Section \@ref(latent-variables).
 
 ### The Data: Eleven Children, Four Tests {#pca-class}
 
-We learn the method on a class small enough to check by hand. First come **two variables**, where
-everything can be seen on paper. Then **four variables**, where the question arises how many of the
-new columns to keep. Finally we put real data to a real question.
+We learn the method on a class small enough to check by hand. First come **two variables**, where everything can be seen on paper. Then **four variables**, where the question arises how many of the new columns to keep. Finally we put real data to a real question.
 
-Eleven children have taken four tests: German listening (GL), German reading (GR), English
-listening (EL) and English reading (ER). The class is invented, and built so that every number
-below can be checked with a pencil. The four results of one child together are a **profile**.
+Eleven children have taken four tests: German listening (GL), German reading (GR), English listening (EL) and English reading (ER). The class is invented, and built so that every number below can be checked with a pencil. The four results of one child together are a **profile**.
 
 Everything starts with the raw points:
 
@@ -157,21 +120,16 @@ Kim    23.00  30.00  20.00  28.00
 Noa    21.00  33.00  21.00  26.00")
 ```
 
-The points have decimals because we chose them so that the correlations further down come out round. Kim's row
-is worth remembering: she scored the class average in every test, 23, 30, 20 and 28 points.
+The points have decimals because we chose them so that the correlations further down come out round. Kim's row is worth remembering: she scored the class average in every test, 23, 30, 20 and 28 points.
 
-Raw points cannot be compared across tests. Ben has 27 points in German reading and 25 in German listening. Is
-reading his stronger side? No: 27 is below the class average of 30, while 25 is above the average of 23. So we
-**standardise** each test: subtract the class mean, divide by the standard deviation (Section
-\@ref(standardisation)). In R, `scale()` does this for all four columns at once:
+Raw points cannot be compared across tests. Ben has 27 points in German reading and 25 in German listening. Is reading his stronger side? No: 27 is below the class average of 30, while 25 is above the average of 23. So we **standardise** each test: subtract the class mean, divide by the standard deviation (Section \@ref(standardisation)). In R, `scale()` does this for all four columns at once:
 
 ```{r pca-class-data, echo=TRUE}
 pupils <- as.data.frame(round(scale(test_points), 2))
 pupils
 ```
 
-A *z*-value of 0.50 says "half a standard deviation above the class average", whatever the test. Ben's row can be
-checked by hand:
+A *z*-value of 0.50 says "half a standard deviation above the class average", whatever the test. Ben's row can be checked by hand:
 
 | Test | Points | Class mean | SD | *z*-value |
 |:--|--:|--:|--:|--:|
@@ -182,22 +140,13 @@ checked by hand:
 
 Table: (\#tab:pca-ben-table) From points to z-values for Ben. SD is the standard deviation of the class.
 
-For PCA this step is more than a convenience. The method looks for the directions in which the
-children differ most, and it measures difference as variance. In points, German reading has a
-variance of $6^2 = 36$ and English listening one of $2^2 = 4$. Reading would outweigh English
-listening nine to one, not because it matters more, but because its points happen to vary more. After
-standardising, every test has variance 1 and an equal say.
+For PCA this step is more than a convenience. The method looks for the directions in which the children differ most, and it measures difference as variance. In points, German reading has a variance of $6^2 = 36$ and English listening one of $2^2 = 4$. Reading would outweigh English listening nine to one, not because it matters more, but because its points happen to vary more. After standardising, every test has variance 1 and an equal say.
 
-Ada is above average everywhere, Eli below average everywhere. Cem is better in German than in
-English, Gio the other way round. Kim is exactly average in all four tests.
+Ada is above average everywhere, Eli below average everywhere. Cem is better in German than in English, Gio the other way round. Kim is exactly average in all four tests.
 
-**Do the tests tell the same story?** That is a question about correlation. With *z*-values it has a
-short answer: multiply each child's two values, add up the products, divide by $n - 1$. A child on
-the same side of the average in both tests adds something positive, a child on opposite sides
-something negative.
+**Do the tests tell the same story?** That is a question about correlation. With *z*-values it has a short answer: multiply each child's two values, add up the products, divide by $n - 1$. A child on the same side of the average in both tests adds something positive, a child on opposite sides something negative.
 
-This is not a new kind of correlation. It is the formula from Section \@ref(correlation), with the
-work done in a different order:
+This is not a new kind of correlation. It is the formula from Section \@ref(correlation), with the work done in a different order:
 
 $$
 r = \frac{\text{cov}(x, y)}{\text{sd}(x)\,\text{sd}(y)}
@@ -205,40 +154,27 @@ r = \frac{\text{cov}(x, y)}{\text{sd}(x)\,\text{sd}(y)}
   = \frac{1}{n-1} \sum z_{x,i}\, z_{y,i}
 $$
 
-The usual formula multiplies the deviations first and divides by the two standard deviations at the
-end. We divided each child's deviation at the start, when we standardised, so nothing is left to
-divide. Ben shows that it comes to the same. In points, his deviations in the two German tests are
-$+2$ and $-3$; their product is $-6$, and divided by $4 \cdot 6 = 24$ that is $-0.25$. In *z*-values
-it is simply $0.50 \cdot (-0.50) = -0.25$. Over all eleven children the products add up to 6, and
-$6 / 10 = 0.60$.
+The usual formula multiplies the deviations first and divides by the two standard deviations at the end. We divided each child's deviation at the start, when we standardised, so nothing is left to divide. Ben shows that it comes to the same. In points, his deviations in the two German tests are $+2$ and $-3$; their product is $-6$, and divided by $4 \cdot 6 = 24$ that is $-0.25$. In *z*-values it is simply $0.50 \cdot (-0.50) = -0.25$. Over all eleven children the products add up to 6, and $6 / 10 = 0.60$.
 
 ```{r pca-class-cor, echo=TRUE}
 round(sum(pupils$GL * pupils$GR), 2)
 round(cor(pupils), 2)
 ```
 
-The table has a pattern. Two tests in the **same language** correlate at 0.60, two tests of the
-**same skill** at 0.50, and tests that share neither at 0.30. All correlations are positive: a child
-who is good at one test tends to be good at the others. The four columns repeat each other in part,
-and that is what PCA will use.
+The table has a pattern. Two tests in the **same language** correlate at 0.60, two tests of the **same skill** at 0.50, and tests that share neither at 0.30. All correlations are positive: a child who is good at one test tends to be good at the others. The four columns repeat each other in part, and that is what PCA will use.
 
 :::: {.challenge}
 ::: {.titelchallenge}
 <h2>Your Turn</h2>
 :::
-1. In German reading the class has mean 30 and standard deviation 6. A new child scores 39 points.
-   What is the *z*-value? `r fitb(1.5, num = TRUE, tol = 0.01)`
-2. Which of these four contributes the largest product to the correlation of GL and GR?
-   `r mcq(c("Ada", answer = "Bo", "Cem", "Ben"))`
-3. Which two tests have the least in common?
-   `r mcq(c("GL and GR", "GL and EL", answer = "GR and EL", "EL and ER"))`
+1. In German reading the class has mean 30 and standard deviation 6. A new child scores 39 points. What is the *z*-value? `r fitb(1.5, num = TRUE, tol = 0.01)`
+2. Which of these four contributes the largest product to the correlation of GL and GR? `r mcq(c("Ada", answer = "Bo", "Cem", "Ben"))`
+3. Which two tests have the least in common? `r mcq(c("GL and GR", "GL and EL", answer = "GR and EL", "EL and ER"))`
 
 `r hide("Solutions")`
 
 1. The child is $39 - 30 = 9$ points above the mean, and $9 / 6 = 1.5$ standard deviations.
-2. Bo. A product is large when *both* values are far from 0 on the same side: Bo has
-   $1.37 \cdot 1.37 = 1.88$. Ada is stronger in listening, but her reading is closer to the average:
-   $1.83 \cdot 0.61 = 1.12$. Cem adds only $0.12$, and Ben even $-0.25$.
+2. Bo. A product is large when *both* values are far from 0 on the same side: Bo has $1.37 \cdot 1.37 = 1.88$. Ada is stronger in listening, but her reading is closer to the average: $1.83 \cdot 0.61 = 1.12$. Cem adds only $0.12$, and Ben even $-0.25$.
 3. GR and EL share neither the language nor the skill, and correlate at only 0.30.
 
 `r unhide()`
@@ -246,13 +182,9 @@ and that is what PCA will use.
 
 ### Two Variables: Finding the Best Line {#pca-ruler}
 
-We begin with two of the four variables, German listening and German reading. The aim is to replace
-these two numbers per child by **one**, and to lose as little as possible.
+We begin with two of the four variables, German listening and German reading. The aim is to replace these two numbers per child by **one**, and to lose as little as possible.
 
-Each child is a dot on a sheet of paper. Lay a ruler across the dots, through their centre, and push
-every dot straight onto it, at a right angle. The place where a child lands is a single number. Now
-everything depends on the direction of the ruler. If all children land in almost the same spot, their
-differences are gone. If they land far apart, the differences survive. Turn the ruler and see.
+Each child is a dot on a sheet of paper. Lay a ruler across the dots, through their centre, and push every dot straight onto it, at a right angle. The place where a child lands is a single number. Now everything depends on the direction of the ruler. If all children land in almost the same spot, their differences are gone. If they land far apart, the differences survive. Turn the ruler and see.
 
 ```{=html}
 <!-- Turn-the-ruler widget. Data: columns GL and GR of `pupils`.
@@ -409,27 +341,16 @@ differences are gone. If they land far apart, the differences survive. Turn the 
 </div>
 ```
 
-At 0° the ruler is simply the listening axis, and the spread is the variance of listening, 1. At 90°
-it is the reading axis, again 1. In between the spread grows, because children who listen well tend to
-read well too, so the two results push them in the same direction. It peaks at **45° with 1.60**,
-80 per cent of the total of 2. At 135° only 0.40 is left: along that ruler, listening and reading
-work against each other.
+At 0° the ruler is simply the listening axis, and the spread is the variance of listening, 1. At 90° it is the reading axis, again 1. In between the spread grows, because children who listen well tend to read well too, so the two results push them in the same direction. It peaks at **45° with 1.60**, 80 per cent of the total of 2. At 135° only 0.40 is left: along that ruler, listening and reading work against each other.
 
 #### Two goals, one line {#pca-two-goals -}
 
-The bar in the slider shows something remarkable. The blue and the orange part change with every
-turn, but together they are always 20. So there are two ways to say what a good ruler is, and you
-will meet both in books and videos:
+The bar in the slider shows something remarkable. The blue and the orange part change with every turn, but together they are always 20. So there are two ways to say what a good ruler is, and you will meet both in books and videos:
 
-- make the **blue** part as large as possible: the children land far from the centre, spread out
-  along the ruler;
-- make the **orange** part as small as possible: the children lie close to the ruler, and little is
-  lost by pushing them onto it.
+- make the **blue** part as large as possible: the children land far from the centre, spread out along the ruler;
+- make the **orange** part as small as possible: the children lie close to the ruler, and little is lost by pushing them onto it.
 
-Both goals pick the same ruler, and Pythagoras is the reason. Look at one child, Cem. The centre, his
-dot and his landing place form a right-angled triangle, and its longest side is his distance from the
-centre. That distance has nothing to do with the ruler; it stays the same while we turn. So whatever
-the *along* side gains, the *across* side must lose.
+Both goals pick the same ruler, and Pythagoras is the reason. Look at one child, Cem. The centre, his dot and his landing place form a right-angled triangle, and its longest side is his distance from the centre. That distance has nothing to do with the ruler; it stays the same while we turn. So whatever the *along* side gains, the *across* side must lose.
 
 ```{r pca-goals-figure, echo=FALSE, fig.cap="Cem and two rulers. The dashed line from the centre to Cem never changes; its square is 1.75. At 0° almost all of that lies across the ruler (orange), at 45° more than half lies along it (blue).", fig.align='center', out.width="100%", fig.width=9, fig.height=4.5}
 goal_panel <- function(deg, title, lab_a, lab_b, pos_a, pos_b) {
@@ -468,31 +389,20 @@ Add up these squares for all eleven children, and you have the bar:
 
 Table: (\#tab:pca-goals-table) Squared distances of the whole class. The largest blue sum comes with the smallest orange one.
 
-Divide the blue sum by $n - 1 = 10$ and you get the variance along the ruler, $16 / 10 = 1.60$. Karl
-Pearson, who described the idea first, in 1901, looked for the line that lies closest to the
-dots;[^pca-pearson] today most books start from the largest variance.
+Divide the blue sum by $n - 1 = 10$ and you get the variance along the ruler, $16 / 10 = 1.60$. Karl Pearson, who described the idea first, in 1901, looked for the line that lies closest to the dots;[^pca-pearson] today most books start from the largest variance.
 
 #### Why exactly 45°? {#pca-why-45 -}
 
 Two things settle it.
 
-- **The correlation decides which diagonal.** It is positive: most children are above average on both
-  tests (upper right) or below average on both (lower left). So the cloud stretches along the rising
-  diagonal. With a negative correlation it would stretch along the falling one, at 135°.
-- **Standardising decides the exact angle.** Both tests have the same spread, 1, so neither can pull
-  the ruler towards its own axis. A ruler at 40° leans towards listening, one at 50° equally far
-  towards reading, and both keep the same, 1.59. Whatever the best angle is, its mirror image across
-  the diagonal is just as good. The only angle that is its own mirror image is 45°.
+- **The correlation decides which diagonal.** It is positive: most children are above average on both tests (upper right) or below average on both (lower left). So the cloud stretches along the rising diagonal. With a negative correlation it would stretch along the falling one, at 135°.
+- **Standardising decides the exact angle.** Both tests have the same spread, 1, so neither can pull the ruler towards its own axis. A ruler at 40° leans towards listening, one at 50° equally far towards reading, and both keep the same, 1.59. Whatever the best angle is, its mirror image across the diagonal is just as good. The only angle that is its own mirror image is 45°.
 
-For two standardised columns with a positive correlation the answer is always 45°. The size of the
-correlation decides only *how much* the best ruler keeps.
+For two standardised columns with a positive correlation the answer is always 45°. The size of the correlation decides only *how much* the best ruler keeps.
 
 #### The two components {#pca-two-components -}
 
-The best direction is the **first principal component**. The ruler at a right angle to it is the
-**second principal component**, and it picks up what the first leaves over: $1.60 + 0.40 = 2$.
-Turning the ruler is the same as turning the axes, as Figure \@ref(fig:pca-ruler-figure) shows. No
-child has moved; only the angle we look from has changed.
+The best direction is the **first principal component**. The ruler at a right angle to it is the **second principal component**, and it picks up what the first leaves over: $1.60 + 0.40 = 2$. Turning the ruler is the same as turning the axes, as Figure \@ref(fig:pca-ruler-figure) shows. No child has moved; only the angle we look from has changed.
 
 ```{r pca-ruler-figure, echo=FALSE, fig.cap="Before and after. Left: the class in the old axes. The solid line is the first ruler, the dashed line the second, and each orange segment drops a child onto the first ruler. Right: the same children with the two rulers as axes. The cloud is now long in one direction and thin in the other.", fig.align='center', out.width="100%", fig.width=9, fig.height=4.7}
 two <- data.frame(name = rownames(pupils), GL = pupils$GL, GR = pupils$GR)
@@ -524,30 +434,19 @@ after <- ggplot(two, aes(PC1, PC2)) +
 before + after
 ```
 
-Two columns, two rulers. PCA always returns as many components as there are columns, and together they
-describe exactly the same data. Nothing is gained or lost yet. The saving comes when we **keep only
-the first**: one number per child instead of two, and 80 per cent of the spread survives.
+Two columns, two rulers. PCA always returns as many components as there are columns, and together they describe exactly the same data. Nothing is gained or lost yet. The saving comes when we **keep only the first**: one number per child instead of two, and 80 per cent of the spread survives.
 
 :::: {.defbox #def-principal-component}
 ::: {.titeldefbox}
 <h2>Definition</h2>
 :::
-A **principal component** is a new variable built as a weighted sum of the standardised original
-variables. The weights are chosen so that the first component has the largest possible variance; each
-further component has the largest variance left over while being uncorrelated with all components
-before it.
+A **principal component** is a new variable built as a weighted sum of the standardised original variables. The weights are chosen so that the first component has the largest possible variance; each further component has the largest variance left over while being uncorrelated with all components before it.
 
-The weights are the component's recipe, or the direction of the ruler; R calls them the **rotation**,
-many books the **loadings**. The value of a component for one observation is its **score**: the place
-where that observation lands on the ruler. The variance of the scores is the **eigenvalue**.
+The weights are the component's recipe, or the direction of the ruler; R calls them the **rotation**, many books the **loadings**. The value of a component for one observation is its **score**: the place where that observation lands on the ruler. The variance of the scores is the **eigenvalue**.
 ::::
 
 ::: {.analysis-warning}
-The first component is **not** a regression line (Section \@ref(regression)). Both make distances
-small, but not the same distances. A regression that predicts reading from listening measures them
-*vertically*, in the direction of the outcome, and its slope here is $r = 0.60$. Predicting listening
-from reading gives a steeper line, with slope $1/0.60 = 1.67$. PCA has no outcome. It treats both tests
-alike, measures at a *right angle*, and lies between the two (Figure \@ref(fig:pca-lines-figure)).
+The first component is **not** a regression line (Section \@ref(regression)). Both make distances small, but not the same distances. A regression that predicts reading from listening measures them *vertically*, in the direction of the outcome, and its slope here is $r = 0.60$. Predicting listening from reading gives a steeper line, with slope $1/0.60 = 1.67$. PCA has no outcome. It treats both tests alike, measures at a *right angle*, and lies between the two (Figure \@ref(fig:pca-lines-figure)).
 :::
 
 ```{r pca-lines-figure, echo=FALSE, fig.cap="Three lines through the same class. The two regression lines depend on which test is predicted; the first component, the diagonal, does not.", fig.align='center', out.width="62%", fig.width=5, fig.height=5}
@@ -574,38 +473,24 @@ ggplot(two, aes(GL, GR)) +
 :::
 Use the slider.
 
-1. Turn the ruler to 70°. What is the sum of the blue and the orange part?
-   `r fitb(20, num = TRUE, tol = 0.1)`
-2. True or false: at 45°, every single child lands farther from the centre than at 0°.
-   `r torf(FALSE)`
-3. Suppose the two tests were uncorrelated, $r = 0$. Which ruler would be best?
-   `r mcq(c("45°", "0°", answer = "none, all keep the same"))`
+1. Turn the ruler to 70°. What is the sum of the blue and the orange part? `r fitb(20, num = TRUE, tol = 0.1)`
+2. True or false: at 45°, every single child lands farther from the centre than at 0°. `r torf(FALSE)`
+3. Suppose the two tests were uncorrelated, $r = 0$. Which ruler would be best? `r mcq(c("45°", "0°", answer = "none, all keep the same"))`
 
 `r hide("Solutions")`
 
-1. Still 20. The distances from the centre do not depend on the ruler, so along and across always
-   share the same total.
-2. False. Ada lands at 1.83 with the ruler at 0°, but only at 1.73 with 45°. The best ruler is best for
-   the **class as a whole**. That will matter again in Section \@ref(pca-shadow).
-3. With $r = 0$ the cloud is round. No direction is better than another, every ruler keeps 50 per cent,
-   and there is nothing to save. PCA pays off only when columns are correlated.
+1. Still 20. The distances from the centre do not depend on the ruler, so along and across always share the same total.
+2. False. Ada lands at 1.83 with the ruler at 0°, but only at 1.73 with 45°. The best ruler is best for the **class as a whole**. That will matter again in Section \@ref(pca-shadow).
+3. With $r = 0$ the cloud is round. No direction is better than another, every ruler keeps 50 per cent, and there is nothing to save. PCA pays off only when columns are correlated.
 
 `r unhide()`
 ::::
 
 ### Two Variables: The Arithmetic {#pca-by-hand}
 
-The slider finds the ruler by trying. Now we calculate where a child lands and how much the ruler
-keeps. The first ruler goes one step to the right (listening) for every step up (reading), so its
-recipe is *listening plus reading*. The second goes one step right for every step down: *listening
-minus reading*. In plain words, the first says "how good is this child in German overall", the second
-"is this child better at listening or at reading".
+The slider finds the ruler by trying. Now we calculate where a child lands and how much the ruler keeps. The first ruler goes one step to the right (listening) for every step up (reading), so its recipe is *listening plus reading*. The second goes one step right for every step down: *listening minus reading*. In plain words, the first says "how good is this child in German overall", the second "is this child better at listening or at reading".
 
-**Where does Ada land?** Her two values are 1.83 and 0.61, together 2.44. One correction is needed: one
-step right and one step up is not *one* step along the ruler. By Pythagoras it is
-$\sqrt{1^2 + 1^2} = \sqrt{2} \approx 1.414$ steps. So we divide by 1.414, and Ada lands at
-$2.44 / 1.414 = 1.73$. On the second ruler she lands at $(1.83 - 0.61) / 1.414 = 0.86$: her listening is
-ahead of her reading.
+**Where does Ada land?** Her two values are 1.83 and 0.61, together 2.44. One correction is needed: one step right and one step up is not *one* step along the ruler. By Pythagoras it is $\sqrt{1^2 + 1^2} = \sqrt{2} \approx 1.414$ steps. So we divide by 1.414, and Ada lands at $2.44 / 1.414 = 1.73$. On the second ruler she lands at $(1.83 - 0.61) / 1.414 = 0.86$: her listening is ahead of her reading.
 
 ```{r pca-ada-figure, echo=FALSE, fig.cap="Ada by hand. Left: she sits 1.83 to the right of the class average and 0.61 above it. Dropped onto the first ruler at a right angle, she lands 1.73 along it (blue) and 0.86 away from it (orange), her score on the second ruler. Right: one step right plus one step up is 1.414 steps along the ruler, which is why the sum is divided by 1.414.", fig.align='center', out.width="100%", fig.width=9, fig.height=4.6}
 ax   <- pupils["Ada", "GL"]; ay <- pupils["Ada", "GR"]
@@ -651,9 +536,7 @@ right <- ggplot() +
 left + right + plot_layout(widths = c(2, 1))
 ```
 
-**How much does the ruler keep?** For each child, the square of a sum follows the school formula
-$(a + b)^2 = a^2 + b^2 + 2ab$. Averaged over the class, $a^2$ becomes the variance of listening, $b^2$ the
-variance of reading, and $ab$ their correlation:
+**How much does the ruler keep?** For each child, the square of a sum follows the school formula $(a + b)^2 = a^2 + b^2 + 2ab$. Averaged over the class, $a^2$ becomes the variance of listening, $b^2$ the variance of reading, and $ab$ their correlation:
 
 $$
 \text{var}(\text{listening} + \text{reading}) = 1 + 1 + 2 \cdot 0.60 = 3.20
@@ -663,12 +546,9 @@ $$
 \text{var}(\text{listening} - \text{reading}) = 1 + 1 - 2 \cdot 0.60 = 0.80
 $$
 
-Dividing the scores by $\sqrt{2}$ divides their variance by 2. That leaves $1.60$ and $0.40$, exactly the
-slider's maximum and minimum. For any two standardised variables, then, the eigenvalues are $1 + r$ and
-$1 - r$. The stronger the correlation, the more one component can carry.
+Dividing the scores by $\sqrt{2}$ divides their variance by 2. That leaves $1.60$ and $0.40$, exactly the slider's maximum and minimum. For any two standardised variables, then, the eigenvalues are $1 + r$ and $1 - r$. The stronger the correlation, the more one component can carry.
 
-R does it all in one line. `prcomp()` does **not** standardise unless you ask it to with
-`scale. = TRUE`; our columns are standardised already, but the habit is worth having.
+R does it all in one line. `prcomp()` does **not** standardise unless you ask it to with `scale. = TRUE`; our columns are standardised already, but the habit is worth having.
 
 ```{r pca-two-columns, echo=TRUE}
 pca2 <- prcomp(pupils[, c("GL", "GR")], scale. = TRUE)
@@ -678,26 +558,21 @@ round(pca2$x["Ada", ], 2)       # where Ada lands
 ```
 
 ::: {.analysis-note}
-R may print a whole column with the signs turned round, for instance $-1.73$ for Ada. Nothing is wrong. A
-ruler has two ends, and `prcomp()` picks one of them. If you flip all weights and all scores of a
-component together, it says the same thing; choose the direction that is easier to talk about.
+R may print a whole column with the signs turned round, for instance $-1.73$ for Ada. Nothing is wrong. A ruler has two ends, and `prcomp()` picks one of them. If you flip all weights and all scores of a component together, it says the same thing; choose the direction that is easier to talk about.
 :::
 
 :::: {.challenge}
 ::: {.titelchallenge}
 <h2>Your Turn</h2>
 :::
-1. Bo has 1.37 in both tests. Where does he land on the first ruler?
-   `r fitb(1.94, num = TRUE, tol = 0.02)`
+1. Bo has 1.37 in both tests. Where does he land on the first ruler? `r fitb(1.94, num = TRUE, tol = 0.02)`
 2. And on the second? `r fitb(0, num = TRUE, tol = 0.01)`
-3. Suppose the two tests were correlated at $r = 0.80$. What percentage of the spread would the first
-   component keep? `r fitb(90, num = TRUE, tol = 0.5)`
+3. Suppose the two tests were correlated at $r = 0.80$. What percentage of the spread would the first component keep? `r fitb(90, num = TRUE, tol = 0.5)`
 
 `r hide("Solutions")`
 
 1. $(1.37 + 1.37) / 1.414 = 1.94$.
-2. $(1.37 - 1.37) / 1.414 = 0$. Bo is equally good at both, so he lies exactly on the first ruler, and
-   one number describes him completely.
+2. $(1.37 - 1.37) / 1.414 = 0$. Bo is equally good at both, so he lies exactly on the first ruler, and one number describes him completely.
 3. The first eigenvalue is $1 + 0.80 = 1.80$, out of a total of 2. That is 90 per cent.
 
 `r unhide()`
@@ -705,13 +580,9 @@ component together, it says the same thing; choose the direction that is easier 
 
 ### Four Variables: Four Components {#pca-four-columns}
 
-Now all four tests. A cloud in four dimensions cannot be drawn, but the idea does not change: there is
-room for four rulers, each at a right angle to all the others. The first takes the direction of greatest
-spread, the second the greatest spread left over, and so on.
+Now all four tests. A cloud in four dimensions cannot be drawn, but the idea does not change: there is room for four rulers, each at a right angle to all the others. The first takes the direction of greatest spread, the second the greatest spread left over, and so on.
 
-Our class is built so evenly that the four recipes can be guessed. German and English play the same role
-in it, and so do listening and reading. So every recipe uses all four tests in equal amounts, and only the
-signs differ:
+Our class is built so evenly that the four recipes can be guessed. German and English play the same role in it, and so do listening and reading. So every recipe uses all four tests in equal amounts, and only the signs differ:
 
 | | GL | GR | EL | ER | In words |
 |:--|:-:|:-:|:-:|:-:|:--|
@@ -722,21 +593,15 @@ signs differ:
 
 Table: (\#tab:pca-recipes) The four recipes of the class.
 
-The last one needs a word. It is high for a child who is better at listening in German but at reading in
-English, so that the gap between the two skills flips with the language. Ben is such a child.
+The last one needs a word. It is high for a child who is better at listening in German but at reading in English, so that the gap between the two skills flips with the language. Ben is such a child.
 
-The eigenvalues follow from the same rule as before. The sum of four tests has the variance of each test,
-four times 1, plus twice each of the six correlations:
+The eigenvalues follow from the same rule as before. The sum of four tests has the variance of each test, four times 1, plus twice each of the six correlations:
 
 $$
 4 + 2 \cdot (0.60 + 0.60 + 0.50 + 0.50 + 0.30 + 0.30) = 9.60
 $$
 
-One step on each of four axes is $\sqrt{1 + 1 + 1 + 1} = 2$ steps along the ruler. So the scores are divided
-by 2, and the variance by 4: $9.60 / 4 = 2.40$. For PC2, tests from different languages have opposite signs,
-so their correlations are subtracted:
-$4 + 2 \cdot (0.60 + 0.60 - 0.50 - 0.50 - 0.30 - 0.30) = 3.20$, and $3.20 / 4 = 0.80$. R confirms the guess,
-with the division by 2 already built into the weights:
+One step on each of four axes is $\sqrt{1 + 1 + 1 + 1} = 2$ steps along the ruler. So the scores are divided by 2, and the variance by 4: $9.60 / 4 = 2.40$. For PC2, tests from different languages have opposite signs, so their correlations are subtracted: $4 + 2 \cdot (0.60 + 0.60 - 0.50 - 0.50 - 0.30 - 0.30) = 3.20$, and $3.20 / 4 = 0.80$. R confirms the guess, with the division by 2 already built into the weights:
 
 ```{r pca-four-fit, echo=TRUE}
 pca4 <- prcomp(pupils, scale. = TRUE)
@@ -751,36 +616,27 @@ round(pca4$sdev^2, 2)       # the eigenvalues
 ```
 
 ::: {.analysis-warning}
-What would have happened with the raw points? The first recipe would read 0.42 for GL, **0.82 for GR**,
-0.14 for EL and 0.37 for ER. The "overall level" would mostly be German reading, the test whose points vary
-most. Skip `scale. = TRUE` only when all columns share one meaningful unit, such as prices in euros, and
-their differences in spread are part of what you want to see.
+What would have happened with the raw points? The first recipe would read 0.42 for GL, **0.82 for GR**, 0.14 for EL and 0.37 for ER. The "overall level" would mostly be German reading, the test whose points vary most. Skip `scale. = TRUE` only when all columns share one meaningful unit, such as prices in euros, and their differences in spread are part of what you want to see.
 :::
 
 :::: {.challenge}
 ::: {.titelchallenge}
 <h2>Your Turn</h2>
 :::
-1. Work out the eigenvalue of PC3, listening against reading. Which correlations are added, which
-   subtracted? `r fitb(0.6, num = TRUE, tol = 0.01)`
+1. Work out the eigenvalue of PC3, listening against reading. Which correlations are added, which subtracted? `r fitb(0.6, num = TRUE, tol = 0.01)`
 2. What do the four eigenvalues add up to? `r fitb(4, num = TRUE, tol = 0.01)`
 
 `r hide("Solutions")`
 
-1. GL and EL have the same sign, and so do GR and ER, so the two correlations of 0.50 are added. All others
-   are subtracted: $4 + 2 \cdot (0.50 + 0.50 - 0.60 - 0.60 - 0.30 - 0.30) = 2.40$, and $2.40 / 4 = 0.60$.
-2. $2.40 + 0.80 + 0.60 + 0.20 = 4$. Each standardised column brings a variance of 1. PCA creates no variance
-   and destroys none; it only distributes it anew.
+1. GL and EL have the same sign, and so do GR and ER, so the two correlations of 0.50 are added. All others are subtracted: $4 + 2 \cdot (0.50 + 0.50 - 0.60 - 0.60 - 0.30 - 0.30) = 2.40$, and $2.40 / 4 = 0.60$.
+2. $2.40 + 0.80 + 0.60 + 0.20 = 4$. Each standardised column brings a variance of 1. PCA creates no variance and destroys none; it only distributes it anew.
 
 `r unhide()`
 ::::
 
 ### How Many Components to Keep? {#pca-how-many}
 
-Four columns give four components, and all four together reproduce the data perfectly. The whole point is to
-keep fewer. The **eigenvalue** is the price tag: it is the variance a component carries, and since every
-original column brings exactly 1, it also tells you how many original columns the component is worth. PC1,
-with 2.40, does the work of almost two and a half tests. PC4, with 0.20, is worth a fifth of one.
+Four columns give four components, and all four together reproduce the data perfectly. The whole point is to keep fewer. The **eigenvalue** is the price tag: it is the variance a component carries, and since every original column brings exactly 1, it also tells you how many original columns the component is worth. PC1, with 2.40, does the work of almost two and a half tests. PC4, with 0.20, is worth a fifth of one.
 
 ```{r pca-variance-table, echo=TRUE}
 eig <- pca4$sdev^2
@@ -790,24 +646,19 @@ data.frame(component  = paste0("PC", 1:4),
            cumulative = round(cumsum(eig) / sum(eig), 2))
 ```
 
-Where do these numbers come from when nobody can guess the recipes? From the correlation matrix alone. For
-two variables that is a calculation for one sheet of paper, and the box shows it. For four variables or
-forty we leave it to R.
+Where do these numbers come from when nobody can guess the recipes? From the correlation matrix alone. For two variables that is a calculation for one sheet of paper, and the box shows it. For four variables or forty we leave it to R.
 
 :::: {.dedicated #def-eigenvalues}
 ::: {.titeldedicated}
 <h2>Truly Dedicated: eigenvalues and eigenvectors by hand</h2>
 :::
-Take the correlation matrix of the two German tests. A matrix can be read as a machine that turns one arrow
-into another: it takes $(x, y)$ and returns $(x + 0.60\,y,\; 0.60\,x + y)$.
+Take the correlation matrix of the two German tests. A matrix can be read as a machine that turns one arrow into another: it takes $(x, y)$ and returns $(x + 0.60\,y,\; 0.60\,x + y)$.
 
 $$
 \mathbf{R} = \begin{pmatrix} 1 & 0.60 \\ 0.60 & 1 \end{pmatrix}
 $$
 
-**Try some arrows.** The arrow $(1, 0)$ becomes $(1, 0.60)$. It now points somewhere else. The arrow
-$(1, 1)$ becomes $(1.60, 1.60)$. That is the *same direction*, only 1.60 times as long. And $(1, -1)$ becomes
-$(0.40, -0.40)$: again the same direction, 0.40 times as long.
+**Try some arrows.** The arrow $(1, 0)$ becomes $(1, 0.60)$. It now points somewhere else. The arrow $(1, 1)$ becomes $(1.60, 1.60)$. That is the *same direction*, only 1.60 times as long. And $(1, -1)$ becomes $(0.40, -0.40)$: again the same direction, 0.40 times as long.
 
 ```{r pca-eigen-figure, echo=FALSE, fig.cap="What the correlation matrix does to arrows (grey before, coloured after). Left: most arrows are turned. Right: the two diagonals keep their direction and are only stretched or shrunk. These are the eigenvectors, and the factors 1.60 and 0.40 are the eigenvalues.", fig.align='center', out.width="95%", fig.width=8.5, fig.height=4.4}
 R2 <- matrix(c(1, 0.6, 0.6, 1), 2)
@@ -832,35 +683,26 @@ arrow_panel(cbind(c(1, 0), c(0, 1)), pca_orange, "Turned",
                          label = c("(1, 1)", "× 1.60", "(1, −1)", "× 0.40")))
 ```
 
-An arrow whose direction survives is an **eigenvector** of the matrix, from the German *eigen*, "own". The
-factor by which it is stretched is its **eigenvalue** $\lambda$.
+An arrow whose direction survives is an **eigenvector** of the matrix, from the German *eigen*, "own". The factor by which it is stretched is its **eigenvalue** $\lambda$.
 
-**Find them without guessing.** We look for an arrow $(x, y)$ that the matrix only multiplies by some number
-$\lambda$:
+**Find them without guessing.** We look for an arrow $(x, y)$ that the matrix only multiplies by some number $\lambda$:
 
 $$
 x + 0.60\,y = \lambda x \qquad\qquad 0.60\,x + y = \lambda y
 $$
 
-Sort both equations: $0.60\,y = (\lambda - 1)\,x$ and $0.60\,x = (\lambda - 1)\,y$. Now multiply them with each
-other. The $x$ and $y$ cancel, and only $\lambda$ is left:
+Sort both equations: $0.60\,y = (\lambda - 1)\,x$ and $0.60\,x = (\lambda - 1)\,y$. Now multiply them with each other. The $x$ and $y$ cancel, and only $\lambda$ is left:
 
 $$
 0.60^2 = (\lambda - 1)^2 \quad\Longrightarrow\quad \lambda - 1 = \pm 0.60 \quad\Longrightarrow\quad
 \lambda_1 = 1.60, \quad \lambda_2 = 0.40
 $$
 
-Put $\lambda_1$ back into the first equation: $0.60\,y = 0.60\,x$, so $y = x$, the rising diagonal. Put in
-$\lambda_2$: $0.60\,y = -0.60\,x$, so $y = -x$, the falling one. These are our two rulers. Divided by their
-length $\sqrt{2}$, the arrows are $(0.71, 0.71)$ and $(0.71, -0.71)$, the weights that `prcomp()` reported. And
-1.60 and 0.40 are the variances along the two rulers, which the slider found by trying.
+Put $\lambda_1$ back into the first equation: $0.60\,y = 0.60\,x$, so $y = x$, the rising diagonal. Put in $\lambda_2$: $0.60\,y = -0.60\,x$, so $y = -x$, the falling one. These are our two rulers. Divided by their length $\sqrt{2}$, the arrows are $(0.71, 0.71)$ and $(0.71, -0.71)$, the weights that `prcomp()` reported. And 1.60 and 0.40 are the variances along the two rulers, which the slider found by trying.
 
-**Two checks** work for every such matrix. The eigenvalues add up to the sum of the diagonal,
-$1.60 + 0.40 = 2 = 1 + 1$. And multiplied they give the determinant,
-$1.60 \cdot 0.40 = 0.64 = 1 \cdot 1 - 0.60 \cdot 0.60$.
+**Two checks** work for every such matrix. The eigenvalues add up to the sum of the diagonal, $1.60 + 0.40 = 2 = 1 + 1$. And multiplied they give the determinant, $1.60 \cdot 0.40 = 0.64 = 1 \cdot 1 - 0.60 \cdot 0.60$.
 
-With four variables the same steps lead to an equation with $\lambda^4$, which nobody wants to solve by hand.
-The computer does not mind:
+With four variables the same steps lead to an equation with $\lambda^4$, which nobody wants to solve by hand. The computer does not mind:
 
 ```{r pca-eigen, echo=TRUE}
 round(eigen(cor(pupils[, c("GL", "GR")]))$values, 2)
@@ -872,11 +714,9 @@ Harold Hotelling worked out this route in 1933 and gave the method its name.[^pc
 
 With the eigenvalues in hand, three rules of thumb help to decide where to stop.
 
-- **Kaiser's rule:** keep components with an eigenvalue above 1, those worth more than one original column.
-  Here that is only the first.
+- **Kaiser's rule:** keep components with an eigenvalue above 1, those worth more than one original column. Here that is only the first.
 - **A target share:** keep as many as you need for, say, 80 per cent. Here two.
-- **The scree plot:** draw the eigenvalues in order and stop where the steep fall turns into a flat tail. *Scree*
-  is the rubble at the foot of a cliff. Here the cliff ends after the first component.
+- **The scree plot:** draw the eigenvalues in order and stop where the steep fall turns into a flat tail. *Scree* is the rubble at the foot of a cliff. Here the cliff ends after the first component.
 
 ```{r pca-scree, echo=FALSE, fig.cap="A scree plot of the four eigenvalues. The steep fall ends after the first component; the dashed line marks Kaiser's threshold of 1.", fig.align='center', out.width="62%", fig.width=5, fig.height=3.2}
 ggplot(data.frame(k = 1:4, eig = eig), aes(k, eig)) +
@@ -888,14 +728,10 @@ ggplot(data.frame(k = 1:4, eig = eig), aes(k, eig)) +
   labs(x = NULL, y = "Eigenvalue (variance)")
 ```
 
-The rules disagree, and that is normal. What decides is the **purpose**. For one overall number per child, keep
-one. For a map, keep two, because two is what a sheet of paper can show and because "German against English"
-means something. For a decision about a single child, keep all four results.
+The rules disagree, and that is normal. What decides is the **purpose**. For one overall number per child, keep one. For a map, keep two, because two is what a sheet of paper can show and because "German against English" means something. For a decision about a single child, keep all four results.
 
 ::: {.analysis-warning}
-Keeping two *components* does not mean keeping two *tests*. Each component is mixed from all four, so all four
-must still be written and marked. PCA reduces the number of columns you look at, not the number of variables you
-have to collect.
+Keeping two *components* does not mean keeping two *tests*. Each component is mixed from all four, so all four must still be written and marked. PCA reduces the number of columns you look at, not the number of variables you have to collect.
 :::
 
 :::: {.challenge}
@@ -907,8 +743,7 @@ A PCA on six standardised variables gives the eigenvalues 3.0, 1.5, 0.6, 0.4, 0.
 1. What percentage does the first component carry? `r fitb(50, num = TRUE, tol = 0.5)`
 2. How many components does Kaiser's rule keep? `r fitb(2)`
 3. How many do you need for at least 80 per cent? `r fitb(3)`
-4. Two variables correlate at $r = 0.30$. What is the larger eigenvalue of their correlation matrix?
-   `r fitb(1.3, num = TRUE, tol = 0.01)`
+4. Two variables correlate at $r = 0.30$. What is the larger eigenvalue of their correlation matrix? `r fitb(1.3, num = TRUE, tol = 0.01)`
 
 `r hide("Solutions")`
 
@@ -922,8 +757,7 @@ A PCA on six standardised variables gives the eigenvalues 3.0, 1.5, 0.6, 0.4, 0.
 
 ### Two Components: A Map of the Class {#pca-map}
 
-Keep the first two components, and every child gets two coordinates: half the sum of all four values, and half
-the difference between German and English. For Bo:
+Keep the first two components, and every child gets two coordinates: half the sum of all four values, and half the difference between German and English. For Bo:
 
 $$
 \text{PC}_1 = \tfrac{1}{2}(1.37 + 1.37 + 0.37 + 0.37) = 1.74 \qquad
@@ -945,32 +779,26 @@ ggplot(kids, aes(PC1, PC2)) +
        y = "PC2: German against English (20 %)")
 ```
 
-Ada and Eli lie far apart from left to right: she is above average in everything, he is below average in
-everything. Cem and Gio have the same overall level and differ from top to bottom: Cem is relatively better in
-German, Gio in English. Bo and Hedi are both strong, Bo more so in German and Hedi in English.
+Ada and Eli lie far apart from left to right: she is above average in everything, he is below average in everything. Cem and Gio have the same overall level and differ from top to bottom: Cem is relatively better in German, Gio in English. Bo and Hedi are both strong, Bo more so in German and Hedi in English.
 
 :::: {.challenge}
 ::: {.titelchallenge}
 <h2>Your Turn</h2>
 :::
-1. Calculate Hedi's second coordinate from her four values (0.37, 0.37, 1.37, 1.37).
-   `r fitb(-1, num = TRUE, tol = 0.02)`
-2. A new child is far to the left and at the very bottom of the map. That child is
-   `r mcq(c("strong overall, better in German", answer = "weak overall, relatively better in English", "weak overall, relatively better in German"))`
+1. Calculate Hedi's second coordinate from her four values (0.37, 0.37, 1.37, 1.37). `r fitb(-1, num = TRUE, tol = 0.02)`
+2. A new child is far to the left and at the very bottom of the map. That child is `r mcq(c("strong overall, better in German", answer = "weak overall, relatively better in English", "weak overall, relatively better in German"))`
 
 `r hide("Solutions")`
 
 1. $\tfrac{1}{2}(0.37 + 0.37 - 1.37 - 1.37) = -1.00$. The minus says: better in English.
-2. Left means a low sum over all four tests. Bottom means that English is ahead of German. *Relatively* better:
-   the child can still be below average in English.
+2. Left means a low sum over all four tests. Bottom means that English is ahead of German. *Relatively* better: the child can still be below average in English.
 
 `r unhide()`
 ::::
 
 ### What the Map Hides {#pca-shadow}
 
-Three children share one spot in the middle of the map: Ben, Kim and Noa. Are they alike? Look at their four
-results, and then at their scores on all four components:
+Three children share one spot in the middle of the map: Ben, Kim and Noa. Are they alike? Look at their four results, and then at their scores on all four components:
 
 | | GL | GR | EL | ER | PC1 | PC2 | PC3 | PC4 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -980,16 +808,11 @@ results, and then at their scores on all four components:
 
 Table: (\#tab:pca-shadow-table) Three different children with the same place on the map.
 
-Kim is average in everything. Ben has two strengths and two weaknesses, and so has Noa, exactly the other way
-round. In a sum, strengths and weaknesses cancel. That is why PC1 cannot tell the three apart, and the same
-happens in PC2 and PC3. The whole difference sits in PC4, the component we left out.
+Kim is average in everything. Ben has two strengths and two weaknesses, and so has Noa, exactly the other way round. In a sum, strengths and weaknesses cancel. That is why PC1 cannot tell the three apart, and the same happens in PC2 and PC3. The whole difference sits in PC4, the component we left out.
 
-A map of four tests works like a **shadow**. A ball and a plate look nothing alike, and yet held up to the light
-they can cast the same round shadow. The direction in which they differ is the one the shadow does not show.
+A map of four tests works like a **shadow**. A ball and a plate look nothing alike, and yet held up to the light they can cast the same round shadow. The direction in which they differ is the one the shadow does not show.
 
-You can also read a recipe backwards: multiply each score by its recipe, add up, and you get the four results
-back. With all four components the profile is complete; with two, you get what the map knows. Pick a child and add
-the components one at a time.
+You can also read a recipe backwards: multiply each score by its recipe, add up, and you get the four results back. With all four components the profile is complete; with two, you get what the map knows. Pick a child and add the components one at a time.
 
 ```{=html}
 <!-- Rebuild-a-child widget. Data: `pupils`; recipes: the four rows of signs, divided by 2. -->
@@ -1088,13 +911,10 @@ the components one at a time.
 </div>
 ```
 
-Ben stays flat until the fourth component. From the map alone he looks like Kim. Ada is different: her level is
-right from the first component on, but it takes the third to see that she listens better than she reads.
+Ben stays flat until the fourth component. From the map alone he looks like Kim. Ada is different: her level is right from the first component on, but it takes the third to see that she listens better than she reads.
 
 ::: {.analysis-warning}
-"Keeps 80 per cent of the spread" is a statement about the **class**, not about each child. PC4 carries only 5 per
-cent of the differences in the class, and yet it is everything that is special about Ben. Use the map for the
-overview; to say something about a single child, go back to the four results.
+"Keeps 80 per cent of the spread" is a statement about the **class**, not about each child. PC4 carries only 5 per cent of the differences in the class, and yet it is everything that is special about Ben. Use the map for the overview; to say something about a single child, go back to the four results.
 :::
 
 :::: {.challenge}
@@ -1103,27 +923,22 @@ overview; to say something about a single child, go back to the four results.
 :::
 1. How many components does Bo need to be rebuilt completely? `r fitb(2)`
 2. And Cem? `r fitb(3)`
-3. True or false: two children on the same point of the map have the same average over the four tests.
-   `r torf(TRUE)`
+3. True or false: two children on the same point of the map have the same average over the four tests. `r torf(TRUE)`
 
 `r hide("Solutions")`
 
 1. Two. In each language Bo is equally good at listening and reading, so PC3 and PC4 have nothing to add.
-2. Three. The map knows that Cem is better in German, but not that he reads better than he listens in both
-   languages. That is PC3.
-3. True. The horizontal position is half the sum of the four values: same position, same sum, same average. What
-   the map cannot tell you is how that average came about.
+2. Three. The map knows that Cem is better in German, but not that he reads better than he listens in both languages. That is PC3.
+3. True. The horizontal position is half the sum of the four values: same position, same sum, same average. What the map cannot tell you is how that average came about.
 
 `r unhide()`
 ::::
 
 ### Real Data: Can We Rank States by Crime? {#pca-real-data}
 
-Newspapers like rankings: the most dangerous cities, the safest states. A ranking assumes that the answer fits on
-**one** line. Does it? That is a question for PCA.
+Newspapers like rankings: the most dangerous cities, the safest states. A ranking assumes that the answer fits on **one** line. Does it? That is a question for PCA.
 
-The built-in data set `USArrests` holds, for each of the 50 US states in 1973, the arrests for murder, assault and
-rape per 100,000 residents, and the percentage of people living in cities.
+The built-in data set `USArrests` holds, for each of the 50 US states in 1973, the arrests for murder, assault and rape per 100,000 residents, and the percentage of people living in cities.
 
 **Do the columns overlap at all?** Without correlation there is nothing to summarise.
 
@@ -1131,8 +946,7 @@ rape per 100,000 residents, and the percentage of people living in cities.
 round(cor(USArrests), 2)
 ```
 
-The three crimes go together, with correlations from 0.56 to 0.80. City life is a different matter: it has almost
-nothing to do with murder (0.07) and something to do with rape (0.41).
+The three crimes go together, with correlations from 0.56 to 0.80. City life is a different matter: it has almost nothing to do with murder (0.07) and something to do with rape (0.41).
 
 **How many components?**
 
@@ -1142,9 +956,7 @@ round(pca_us$sdev^2, 2)                              # eigenvalues
 round(summary(pca_us)$importance[3, ], 2)            # cumulative share
 ```
 
-The first component is worth two and a half columns, 62 per cent. The second misses Kaiser's threshold by a hair,
-with 0.99, and together they carry 87 per cent. That second dimension is too large to ignore, and this is already
-half the answer: one line is not enough.
+The first component is worth two and a half columns, 62 per cent. The second misses Kaiser's threshold by a hair, with 0.99, and together they carry 87 per cent. That second dimension is too large to ignore, and this is already half the answer: one line is not enough.
 
 **What do they mean?**
 
@@ -1155,20 +967,16 @@ scores_us <- sweep(pca_us$x,        2, flip, "*")
 round(recipe_us[, 1:2], 2)
 ```
 
-- **PC1, the level.** The three crimes enter in almost equal amounts (0.54, 0.58, 0.54), city life only a little.
-  This is what a ranking would use: Florida at the top, North Dakota at the bottom.
-- **PC2, the type.** City life (0.87) stands against murder ($-0.42$). High scores mean urban states with few murders
-  for their level of crime, low scores rural states with many.
+- **PC1, the level.** The three crimes enter in almost equal amounts (0.54, 0.58, 0.54), city life only a little. This is what a ranking would use: Florida at the top, North Dakota at the bottom.
+- **PC2, the type.** City life (0.87) stands against murder ($-0.42$). High scores mean urban states with few murders for their level of crime, low scores rural states with many.
 
-Now the ranking can be put to the test. On PC1, Georgia is 10th and Colorado 12th, practically neighbours. Look at
-what is behind it:
+Now the ranking can be put to the test. On PC1, Georgia is 10th and Colorado 12th, practically neighbours. Look at what is behind it:
 
 ```{r pca-arrests-pair, echo=TRUE}
 cbind(USArrests, round(scores_us[, 1:2], 2))[c("Georgia", "Colorado"), ]
 ```
 
-Georgia has more than twice as many murders, Colorado one and a half times as many rapes. The two states have the same *level*
-of violent crime and a different *kind* of it. A ranking hides that; the second component shows it.
+Georgia has more than twice as many murders, Colorado one and a half times as many rapes. The two states have the same *level* of violent crime and a different *kind* of it. A ranking hides that; the second component shows it.
 
 ```{r pca-biplot, echo=FALSE, fig.cap="Fifty states on one map, southern states (Census region South) in orange. The arrows show the recipes, stretched for visibility: a state lying in the direction of an arrow tends to be high on that variable. Such a plot of scores and recipes together is called a biplot.", fig.align='center', out.width="95%", fig.width=8, fig.height=6.2}
 id     <- match(rownames(USArrests), state.name)
@@ -1191,13 +999,9 @@ ggplot(states, aes(PC1, PC2)) +
   labs(x = "PC1: level of violent crime (62 %)", y = "PC2: urban, with fewer murders (25 %)")
 ```
 
-**And something we did not ask.** The map colours the southern states, but PCA never saw a region. Even so, 13 of the 16
-southern states lie in the lower half, and the lowest three are Mississippi, North Carolina and South Carolina. PCA
-does not say why. It shows a pattern that is worth a question, and that is often its best service. Two limits belong
-to the answer: these are arrests, not crimes, and they describe states, not the people who live in them.
+**And something we did not ask.** The map colours the southern states, but PCA never saw a region. Even so, 13 of the 16 southern states lie in the lower half, and the lowest three are Mississippi, North Carolina and South Carolina. PCA does not say why. It shows a pattern that is worth a question, and that is often its best service. Two limits belong to the answer: these are arrests, not crimes, and they describe states, not the people who live in them.
 
-The eye already sees *groups* on this map. Where one group ends and the next begins, PCA does not decide. That takes a
-method for rows instead of columns, and it is the subject of the next section.
+The eye already sees *groups* on this map. Where one group ends and the next begins, PCA does not decide. That takes a method for rows instead of columns, and it is the subject of the next section.
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -1206,8 +1010,7 @@ method for rows instead of columns, and it is the subject of the next section.
 City life is not a crime. Drop the column `UrbanPop` and repeat the analysis with the three crimes.
 
 1. What percentage does the first component carry now? `r fitb(79, num = TRUE, tol = 1)`
-2. What does the second component contrast?
-   `r mcq(c("assault against murder", answer = "murder against rape", "urban against rural states"))`
+2. What does the second component contrast? `r mcq(c("assault against murder", answer = "murder against rape", "urban against rural states"))`
 
 `r hide("Solutions")`
 
@@ -1218,9 +1021,7 @@ round(pca_crime$rotation[, 1:2], 2)
 ```
 
 1. 79 per cent, up from 62. With three columns that all measure violent crime, one number says more.
-2. Murder and rape have large weights with opposite signs; assault plays a small part. So the difference between Georgia
-   and Colorado is not an effect of including city life. Which columns go into a PCA is your decision, and it shapes the
-   result; trying another selection is a good habit.
+2. Murder and rape have large weights with opposite signs; assault plays a small part. So the difference between Georgia and Colorado is not an effect of including city life. Which columns go into a PCA is your decision, and it shapes the result; trying another selection is a good habit.
 
 `r unhide()`
 ::::
@@ -1229,18 +1030,12 @@ round(pca_crime$rotation[, 1:2], 2)
 ::: {.titelchallenge}
 <h2>Your Turn: Switzerland in 1888</h2>
 :::
-The built-in data set `swiss` describes 47 French-speaking Swiss provinces around 1888 with six
-indicators: a fertility measure, the percentage of men in agriculture, the percentages of army
-recruits with the highest examination mark and with education beyond primary school, the
-percentage of Catholics, and infant mortality.
+The built-in data set `swiss` describes 47 French-speaking Swiss provinces around 1888 with six indicators: a fertility measure, the percentage of men in agriculture, the percentages of army recruits with the highest examination mark and with education beyond primary school, the percentage of Catholics, and infant mortality.
 
-1. Run `prcomp(swiss, scale. = TRUE)`. What percentage of the variance does the first component
-   keep? `r fitb(53, num = TRUE, tol = 1)`
+1. Run `prcomp(swiss, scale. = TRUE)`. What percentage of the variance does the first component keep? `r fitb(53, num = TRUE, tol = 1)`
 2. How many components does Kaiser's rule keep? `r fitb(2)`
-3. Which pair has large weights on PC1 with the *same* sign?
-   `r mcq(c("Fertility and Education", answer = "Examination and Education", "Catholic and Examination"))`
-4. Describe PC1 in a few words. Which province has the most extreme score?
-   `r fitb(c("V. De Geneve", "Geneve", "Geneva"), ignore_case = TRUE)`
+3. Which pair has large weights on PC1 with the *same* sign? `r mcq(c("Fertility and Education", answer = "Examination and Education", "Catholic and Examination"))`
+4. Describe PC1 in a few words. Which province has the most extreme score? `r fitb(c("V. De Geneve", "Geneve", "Geneva"), ignore_case = TRUE)`
 
 `r hide("Solution")`
 
@@ -1252,21 +1047,13 @@ round(pca_swiss$rotation[, 1], 2)
 sort(round(pca_swiss$x[, 1], 2))[c(1, 46, 47)]
 ```
 
-PC1 keeps 53 per cent, and two eigenvalues (3.20 and 1.19) exceed 1. Examination (0.51) and
-Education (0.45) stand on one side, Fertility ($-0.46$), Agriculture ($-0.42$) and Catholic
-($-0.35$) on the other. PC1 runs from rural, Catholic provinces with many children to provinces
-with more schooling and less farming. The city of Geneva (V. De Geneve) is far out at 5.60; the
-next province follows at 3.39. If your signs are all turned round, the meaning is the same.
+PC1 keeps 53 per cent, and two eigenvalues (3.20 and 1.19) exceed 1. Examination (0.51) and Education (0.45) stand on one side, Fertility ($-0.46$), Agriculture ($-0.42$) and Catholic ($-0.35$) on the other. PC1 runs from rural, Catholic provinces with many children to provinces with more schooling and less farming. The city of Geneva (V. De Geneve) is far out at 5.60; the next province follows at 3.39. If your signs are all turned round, the meaning is the same.
 
 `r unhide()`
 ::::
 
 ::: {.analysis-takeaway}
-PCA turns the cloud of standardised columns until the first axis catches the most spread, the second the most of what is
-left, and so on. The recipe says what an axis is made of, the score where each observation lands, the eigenvalue how many
-original columns the axis is worth. Keep as many components as your question needs, and remember that the map is a shadow:
-right for an overview of the group, not for a verdict on one member. So far we have combined **columns** that go together.
-Section \@ref(clusters) does the same for **rows** and asks which observations belong together.
+PCA turns the cloud of standardised columns until the first axis catches the most spread, the second the most of what is left, and so on. The recipe says what an axis is made of, the score where each observation lands, the eigenvalue how many original columns the axis is worth. Keep as many components as your question needs, and remember that the map is a shadow: right for an overview of the group, not for a verdict on one member. So far we have combined **columns** that go together. Section \@ref(clusters) does the same for **rows** and asks which observations belong together.
 :::
 
 ### Readings {#pca-readings -}

@@ -70,7 +70,7 @@ This regular skeleton is the reason why table scraping is so comfortable. We do 
 
 Three steps, three functions from the `rvest` package. `read_html()` reads the page, from the web or from a file, `html_element()` picks the node we want, and `html_table()` turns that node into a data frame. Wikipedia marks its tables with the CSS class `wikitable`, so the selector `"table.wikitable"` is all we need. `html_element()` in singular returns the *first* match. We ask Wikipedia only once and keep a copy of the page, so the code goes on working when the article changes. Delete the copy to fetch a fresh one.
 
-```{r paintings-scrape, message=FALSE, warning=FALSE}
+```{r paintings-scrape, message=FALSE, warning=FALSE, echo=TRUE}
 library(rvest)
 
 paintings_url <- "https://en.wikipedia.org/wiki/List_of_most_expensive_paintings"
@@ -96,7 +96,7 @@ A hundred and thirty rows and eleven columns, in three lines of code. Everything
 
 The result is already rectangular, but the column names are long, one column holds nothing but images, and every cell still carries Wikipedia's footnote markers such as `[b]`. Three moves are enough: keep four columns under short names, delete everything in square brackets, and let `parse_number()` turn the rest into numbers. Then show the result right away.
 
-```{r paintings-clean}
+```{r paintings-clean, echo=TRUE}
 
 paintings <- paintings_raw %>%
   # 1. Keep four columns and rename them. starts_with() is safer than the
@@ -173,8 +173,7 @@ The next example has exactly that problem, so we will have to describe *where* a
 <h2>Your Turn</h2>
 :::
 1. What does `parse_number("$450.3 million")` return? `r fitb(450.3, num = TRUE, tol = 0.01)`
-2. You need a table from a website. What do you try first?
-   `r mcq(c("write a scraper", answer = "look for a download button or an API", "copy the numbers by hand"))`
+2. You need a table from a website. What do you try first? `r mcq(c("write a scraper", answer = "look for a download button or an API", "copy the numbers by hand"))`
 3. True or false: `html_element("table.wikitable")` returns all tables with this class. `r torf(FALSE)`
 
 `r hide("Solutions")`
@@ -207,14 +206,8 @@ knitr::include_url("https://www.europa-uni.de/de/universitaet/einrichtungen/verw
 **Where do the numbers live?** The website was redesigned since the first version of this chapter. Three levels are worth distinguishing.
 
 1. **The overview page.** One single HTML page collects all recent semesters in expandable sections (an "accordion"). Older versions of the site used one URL per semester — this is exactly the kind of change that breaks a scraper.
-2. **The detail files.** Every semester links to four PDFs in its own folder, for example
-   `.../_dateien-statistik/884-2026-Sommersemester/Uebersicht-Studierende-20261.pdf`
-   and
-   `.../_dateien-statistik/885-2025-Wintersemester/WiSe-2025-Fachsemester.pdf`.
-   Note the folder numbers `884`, `885`, `886`: they do **not** run in chronological order. Guessing URLs would fail here; we have to read the links from the page.
-3. **The long history.** One PDF holds the total student number since 1992,
-   `.../_dateien-statistik/1-entwicklung-gesamtstudierendenzahl/entwicklung-der-gesamtstudierendenzahl.pdf`.
-   This is the PDF-scraping part of the story, and it needs a different toolbox — `pdftools` and `tabulizer` in R, or one of the free online PDF-to-CSV converters. The cleaned result is stored in the repository as `data/Viadrina/viadrina_students.csv`, so this chapter can use the history without repeating the extraction.
+2. **The detail files.** Every semester links to four PDFs in its own folder, for example `.../_dateien-statistik/884-2026-Sommersemester/Uebersicht-Studierende-20261.pdf` and `.../_dateien-statistik/885-2025-Wintersemester/WiSe-2025-Fachsemester.pdf`. Note the folder numbers `884`, `885`, `886`: they do **not** run in chronological order. Guessing URLs would fail here; we have to read the links from the page.
+3. **The long history.** One PDF holds the total student number since 1992, `.../_dateien-statistik/1-entwicklung-gesamtstudierendenzahl/entwicklung-der-gesamtstudierendenzahl.pdf`. This is the PDF-scraping part of the story, and it needs a different toolbox — `pdftools` and `tabulizer` in R, or one of the free online PDF-to-CSV converters. The cleaned result is stored in the repository as `data/Viadrina/viadrina_students.csv`, so this chapter can use the history without repeating the extraction.
 
 The lesson of this list: the recent numbers and the long history are **two different sources**. Scraping the page alone would give us seven years and a wrong story.
 
@@ -248,7 +241,7 @@ So the plan is: take all `accordion-item` nodes, read the heading from the butto
 
 **Download once, parse often.** A book should still build when a website is down or has changed overnight. We therefore save the raw page in the repository and always parse the saved copy. The download only happens when we deliberately ask for it.
 
-```{r viadrina-download, message=FALSE, warning=FALSE}
+```{r viadrina-download, message=FALSE, warning=FALSE, echo=TRUE}
 viadrina_url <- paste0(
   "https://www.europa-uni.de/de/universitaet/einrichtungen/verwaltung/",
   "dezernat-1/studierendenstatistik/index.html"
@@ -270,7 +263,7 @@ page <- read_html(viadrina_file)
 
 The links we identified above can now be listed instead of guessed.
 
-```{r viadrina-links}
+```{r viadrina-links, echo=TRUE}
 links <- page %>%
   html_elements("div.accordion-body a")
 
@@ -283,7 +276,7 @@ tibble(
 
 Now the harvest itself. `html_element()` in singular is applied to a whole set of nodes and returns exactly one heading and one body per accordion item — `NA` when an item has none. `html_text2()` converts `<br>` into a line break, which is what makes the labels findable at all.
 
-```{r viadrina-scrape}
+```{r viadrina-scrape, echo=TRUE}
 sections <- page %>%
   html_elements("div.accordion-item")
 
@@ -303,7 +296,7 @@ Fifteen rows of raw text: fourteen semesters plus one section called *Zeitreihe*
 
 Two ingredients. First a helper that finds one label in a block of text and returns the number behind it. German thousands separators are dots, so `1.234` has to become `1234`. The colon is optional, because on some semesters it is simply missing (`Ausländer*innen 1441`).
 
-```{r viadrina-helper}
+```{r viadrina-helper, echo=TRUE}
 pick_number <- function(text, label) {
   # "Studierende gesamt: 4.797"  ->  "4.797"  ->  4797
   hit <- str_extract(text, paste0(label, "\\s*:?\\s*[\\d.]*\\d"))
@@ -319,7 +312,7 @@ The second ingredient is a list of labels — and here the site takes revenge. T
 
 Now everything can be assembled. Instead of *testing* the heading with a strict pattern, we *extract* the semester label out of it. That is more forgiving: the *Zeitreihe* section simply yields `NA` and drops out by itself.
 
-```{r viadrina-clean}
+```{r viadrina-clean, echo=TRUE}
 viadrina <- viadrina_raw %>%
   # Keep the semester label only. This drops the "Zeitreihe" section, and it
   # survives rvest versions that wrap button text as "[Button: ... ]".
@@ -373,7 +366,7 @@ Three things are worth noticing while stepping through. `group_by()` changes not
 
 The full table, searchable and sortable:
 
-```{r viadrina-table}
+```{r viadrina-table, echo=TRUE}
 datatable(caption = "Viadrina enrolment semester by semester since winter 2019/20; the year-on-year column is negative almost all the way down.", 
   viadrina_display,
   rownames = FALSE,
@@ -388,7 +381,7 @@ Three things stand out. First, the university shrinks in almost every single sem
 
 **Add the long history.** The scraped page only reaches back to winter 2019/20. The PDF-derived file adds the years since the university was founded. It carries two title rows and one signature row, so we name the columns ourselves, read everything as text, and keep only the rows that start with a year.
 
-```{r viadrina-history, message=FALSE, warning=FALSE}
+```{r viadrina-history, message=FALSE, warning=FALSE, echo=TRUE}
 history_columns <- c(
   "year", "total", "female", "female_pct", "german", "german_pct",
   "foreign", "foreign_pct", "polish", "polish_pct"
@@ -411,7 +404,7 @@ range(viadrina_history$year)
 
 Both sources describe winter semesters, and they overlap in 2019 and 2020. We keep the history up to 2018 and take everything from 2019 onwards from the scraper.
 
-```{r viadrina-combine}
+```{r viadrina-combine, echo=TRUE}
 viadrina_winter <- bind_rows(
   # PDF-derived history, cut off before the overlap.
   viadrina_history %>%
@@ -431,7 +424,7 @@ viadrina_winter <- bind_rows(
 
 The benchmark comes from the Federal Statistical Office: total students at German universities, winter semester by winter semester.^[Destatis press releases [PD20_497](https://www.destatis.de/DE/Presse/Pressemitteilungen/2020/12/PD20_497_213.html), [PD21_538](https://www.destatis.de/DE/Presse/Pressemitteilungen/2021/11/PD21_538_21.html), [PD22_503](https://www.destatis.de/DE/Presse/Pressemitteilungen/2022/11/PD22_503_21.html), [PD24_447](https://www.destatis.de/DE/Presse/Pressemitteilungen/2024/11/PD24_447_21.html) and [PD25_426](https://www.destatis.de/DE/Presse/Pressemitteilungen/2025/11/PD25_426_21.html). Figures are as published; provisional numbers are revised in later releases.] The year refers to the start of the winter semester, so `2025` is winter semester 2025/26.
 
-```{r germany-benchmark}
+```{r germany-benchmark, echo=TRUE}
 germany <- tribble(
   ~year, ~students_de,
   2019,  2891049,
@@ -446,7 +439,7 @@ germany <- tribble(
 
 Instead of plotting two series on wildly different scales, we ask a counterfactual question: **how many students would Viadrina have today if it had simply followed the national trend since 2019?** We take the national index and apply it to Viadrina's 2019 level.
 
-```{r viadrina-counterfactual}
+```{r viadrina-counterfactual, echo=TRUE}
 base_viadrina <- viadrina_winter %>% filter(year == 2019) %>% pull(students)
 base_germany  <- germany %>% filter(year == 2019) %>% pull(students_de)
 
@@ -466,7 +459,7 @@ round(gap)
 
 One graph, one message.
 
-```{r viadrina-long-run-plot, fig.align='center', fig.width=8, fig.height=5, fig.cap="Viadrina's winter enrolment since 1992, with the dashed line showing where the national trend would have left it."}
+```{r viadrina-long-run-plot, fig.align='center', fig.width=8, fig.height=5, fig.cap="Viadrina's winter enrolment since 1992, with the dashed line showing where the national trend would have left it.", echo=TRUE}
 peak <- viadrina_winter %>% slice_max(students, n = 1)
 
 ggplot(viadrina_winter, aes(x = year, y = students)) +

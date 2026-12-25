@@ -1,15 +1,567 @@
 ## Clusters {#clusters}
 
 ::: {.analysis-subtitle}
-Cluster analysis
+Cluster analysis: k-means and hierarchical clustering
 :::
 
-Cluster analysis searches for groups of similar observations. The target is usually a partition of persons, schools, countries, documents, or other units rather than a continuous latent dimension.
+```{r clu-setup, echo=FALSE}
+library("patchwork")       # panels side by side
+library("palmerpenguins")  # 344 penguins
 
-A cluster can be interpreted descriptively without claiming that it is a naturally existing type. Later extensions such as latent class and latent profile models make the grouping probabilistic and connect clustering to the wider family of latent-variable models.
+theme_set(theme_minimal(base_size = 12))
+clu_cols <- c("#c06a1c", "#2f6db5", "#3b8f6b")
+```
 
-::: {.analysis-note}
-**In progress.** This is only a first sketch; the full section has not been written yet.
+How many average men are there? Clothes and equipment were often designed for "the average man", and in 1952 Lieutenant Gilbert Daniels of the US Air Force wanted to count him. He took 4,063 airmen and ten body measurements. Everybody near the mean, in the middle 30 per cent or so, passed.[^clu-daniels] 1,055 men had an average height. Of these, 302 also had an average chest. After ten measurements the number of average men was **zero**.
+
+One size fits nobody. Sewing 4,063 different suits is no solution either. Every clothes shop knows the way out: small, medium, large. A few sizes, and everybody takes the one that fits best.
+
+**Cluster analysis** finds such sizes in data. It sorts observations into a few groups, so that the members of a group are similar to each other and different from the rest. Shops look for types of customers in this way, doctors for types of patients, sociologists for types of neighbourhoods. Nobody tells the method what the types are, or whether there are any.
+
+That leads to three questions. **What does "similar" mean? How does a computer find the groups? And are the groups real, or did we cut a cake into slices?** The last one is the most important. We begin with six people and two T-shirts, and end with 342 penguins.
+
+### Six People, Two Sizes {#clu-data}
+
+A small shop has six customers and measured two things, height and chest, both in centimetres.
+
+```{r clu-people, echo=TRUE}
+people <- data.frame(
+  height = c(158, 161, 167, 173, 179, 185),
+  chest  = c( 84,  88,  86,  97, 103, 106),
+  row.names = c("Ida", "Lea", "Pia", "Jon", "Ole", "Max"))
+people
+```
+
+The shop wants to stock two sizes. Who should share a size?
+
+### How Far Apart Are Two People? {#clu-distance}
+
+Put the six people on a map, height to the right and chest upwards. People with similar bodies stand close together. "Similar" becomes "near", and near can be measured with a ruler.
+
+```{r clu-distance-figure, echo=FALSE, fig.align='center', fig.width=6.4, fig.height=4.6, out.width="75%", fig.cap="Six customers as points on a map of body sizes. From Ida to Lea it is 3 steps to the right and 4 steps up; the blue line is the direct way.", fig.alt="Scatter plot of chest against height for six people. A right-angled triangle connects Ida and Lea with sides 3, 4 and 5."}
+people_map <- data.frame(people, name = rownames(people))
+ggplot(people_map, aes(height, chest)) +
+  annotate("path", x = c(158, 161, 161), y = c(84, 84, 88), colour = "grey55", linetype = "dashed") +
+  annotate("segment", x = 158, y = 84, xend = 161, yend = 88, colour = clu_cols[2], linewidth = 1.2) +
+  annotate("text", x = c(159.5, 161.7, 158.9), y = c(83.2, 86, 86.6), label = c("3", "4", "5"),
+           colour = c("grey35", "grey35", clu_cols[2]), fontface = "bold") +
+  geom_point(size = 3) +
+  geom_text(aes(label = name), nudge_y = c(-1.3, 1.4, -1.4, 1.5, 1.5, 1.5)) +
+  coord_equal(xlim = c(155, 188), ylim = c(81, 109)) +
+  labs(x = "height in cm", y = "chest in cm")
+```
+
+Lea is 3 cm taller than Ida and her chest is 4 cm wider. Pythagoras gives the direct way:
+
+$$
+\sqrt{3^2 + 4^2} = \sqrt{25} = 5
+$$
+
+:::: {.defbox #def-euclidean-distance}
+::: {.titeldefbox}
+<h2>Definition</h2>
+:::
+The **Euclidean distance** between two observations $a$ and $b$ is the length of the straight line between them:
+
+$$
+d(a, b) = \sqrt{(a_1 - b_1)^2 + (a_2 - b_2)^2 + \dots}
+$$
+
+In words: take the difference in every variable, square it, add everything up, take the root. It works for two variables and for twenty, even if nobody can draw twenty.
+::::
+
+R does this for all pairs at once:
+
+```{r clu-dist, echo=TRUE}
+round(dist(people), 1)
+```
+
+Ida and Lea are 5 apart, Ida and Max almost 35. That is all a cluster analysis needs to know about them.
+
+### Sizes by Hand: k-Means {#clu-kmeans}
+
+A size is a point on the map, too: a T-shirt made for a certain height and a certain chest. We look for the two best points. The trick is to start with a poor guess and improve it. Two steps take turns:
+
+1. **Choose:** everybody takes the size that is nearest.
+2. **Move:** every size moves to the mean of the people who took it.
+
+Where does the first guess come from? From nowhere. The usual way is a lottery: pick two people at random and make a shirt for each of them. We do not leave it to chance here and pick a bad pair on purpose, **Ida and Lea**, the two smallest customers. That way there is something to improve.
+
+```{r clu-steps-figure, echo=FALSE, fig.align='center', fig.width=10, fig.height=3.9, out.width="100%", fig.cap="k-means at work. Circles are people, diamonds are the two sizes. In each round everybody chooses the nearest diamond; the hollow diamond shows where it moves next.", fig.alt="Three panels. Round 1: the diamonds sit on Ida and Lea, and only Ida takes the first. Round 2: Lea and Pia change to the first size. Round 3: nobody changes any more."}
+clu_round <- function(centres) {          # one round: choose, then move
+  d2   <- sapply(1:nrow(centres), function(k) colSums((t(people) - centres[k, ])^2))
+  size <- max.col(-d2)
+  list(size = size, d2 = d2, new = as.matrix(aggregate(people, list(size), mean)[, -1]))
+}
+start <- as.matrix(people[c("Ida", "Lea"), ])
+r1 <- clu_round(start); r2 <- clu_round(r1$new); r3 <- clu_round(r2$new)
+
+clu_panel <- function(centres, r, title) {
+  who <- data.frame(people_map, size = factor(r$size), cx = centres[r$size, 1], cy = centres[r$size, 2])
+  old <- data.frame(centres, size = factor(1:2)); new <- data.frame(r$new, size = factor(1:2))
+  names(old)[1:2] <- names(new)[1:2] <- c("height", "chest")
+  ggplot(who, aes(height, chest, colour = size)) +
+    geom_segment(aes(xend = cx, yend = cy), alpha = 0.6) +
+    geom_point(size = 2.6) +
+    geom_text(aes(label = name), nudge_y = c(-1.7, 1.8, -1.8, 1.9, 1.9, 1.9), size = 3.4, show.legend = FALSE) +
+    geom_point(data = new, shape = 5, size = 4) + geom_point(data = old, shape = 18, size = 5) +
+    scale_colour_manual(values = clu_cols, guide = "none") +
+    coord_equal(xlim = c(154, 189), ylim = c(80, 110)) + labs(title = title, x = "height", y = "chest")
+}
+clu_panel(start, r1, "Round 1: a poor guess") + clu_panel(r1$new, r2, "Round 2: Lea and Pia change") +
+  clu_panel(r2$new, r3, "Round 3: nobody moves")
+```
+
+Round by round:
+
+- **Round 1.** Ida takes her own shirt. Everybody else is nearer to Lea's. The second size moves to the mean of its five people: height $(161 + 167 + 173
+  + 179 + 185)/5 = 173$, chest $(88 + 86 + 97 + 103 + 106)/5 = 96$.
+- **Round 2.** Now the second size is too large for Lea and Pia. They change to the first. New means: $(162, 86)$ and $(179, 102)$.
+- **Round 3.** Everybody already has the nearest size. Nothing changes, and we are done.
+
+Look at Pia in round 2. To the first size it is $9^2 + 2^2 = 85$, to the second $6^2 + 10^2 = 136$. The root can wait: whoever has the smaller square also has the smaller distance.
+
+:::: {.challenge}
+::: {.titelchallenge}
+<h2>Your Turn</h2>
+:::
+A seventh customer comes in: height 170, chest 94. The sizes are $(162, 86)$ and $(179, 102)$.
+
+1. What is the squared distance to the small size? `r fitb(128, num = TRUE)`
+2. And to the large size? `r fitb(145, num = TRUE)`
+3. Which size does the customer take? `r mcq(c(answer = "small", "large"))`
+
+`r hide("Solutions")`
+
+1. $(170 - 162)^2 + (94 - 86)^2 = 64 + 64 = 128$.
+2. $(170 - 179)^2 + (94 - 102)^2 = 81 + 64 = 145$.
+3. The small one, because 128 is less than 145. It is a close call: this customer stands between the sizes, and most people know the feeling from the changing room.
+
+`r unhide()`
+::::
+
+### Drawing the Misfit {#clu-misfit}
+
+What does "best" mean for two sizes? In Section \@ref(regression) the best line was the one with the smallest sum of squared residuals. A squared distance can be drawn: it is the area of a square. So we put a square on the way from every person to their size. A shirt that fits has a tiny square, a bad fit a huge one.
+
+```{r clu-misfit-figure, echo=FALSE, fig.align='center', fig.width=9.4, fig.height=4.9, out.width="100%", fig.cap="The same six people with one size and with two. Every square stands on the line from a person to the size; its area is the squared distance.", fig.alt="Two panels with squares. With one size in the middle the squares of Ida and Max are very large. With two sizes all squares are small."}
+clu_squares <- function(centres, size, title, xl = c(143, 201), yl = c(68, 122)) {
+  cx <- centres[size, 1]; cy <- centres[size, 2]
+  dx <- people$height - cx; dy <- people$chest - cy
+  sq <- data.frame(id = rep(1:6, 4), size = factor(rep(size, 4)),
+                   x = c(cx, cx + dx, cx + dx - dy, cx - dy), y = c(cy, cy + dy, cy + dy + dx, cy + dx))
+  total <- sum(dx^2 + dy^2)
+  ggplot(sq, aes(x, y)) +
+    geom_polygon(aes(group = id, fill = size), alpha = 0.28, colour = "white") +
+    geom_point(data = people_map, aes(height, chest), size = 2) +
+    geom_text(data = people_map, aes(height, chest, label = name), nudge_y = c(-2, -2, -2, 2.2, 2.2, 2.2), size = 3.3) +
+    geom_point(data = data.frame(x = centres[, 1], y = centres[, 2], size = factor(1:nrow(centres))),
+               aes(colour = size), shape = 18, size = 5) +
+    scale_fill_manual(values = clu_cols, guide = "none") + scale_colour_manual(values = clu_cols, guide = "none") +
+    coord_equal(xlim = xl, ylim = yl) +
+    labs(title = title, subtitle = paste("total area:", format(round(total), big.mark = ",")), x = "height", y = "chest")
+}
+one <- matrix(colMeans(people), 1)
+clu_squares(one, rep(1, 6), "One size") + clu_squares(r3$new, r3$size, "Two sizes")
+```
+
+With one size for everybody the squares add up to `r round(sum(scale(people, scale = FALSE)^2))`. With two sizes only `r sum(apply(r3$d2, 1, min))` are left, about `r round(100 * sum(apply(r3$d2, 1, min)) / sum(scale(people, scale = FALSE)^2))` per cent. Both steps of the recipe can only shrink the squares: choosing the nearest size does, and moving to the mean does, too, because no other point has smaller squares than the mean. So the method must come to rest.
+
+:::: {.defbox #def-k-means}
+::: {.titeldefbox}
+<h2>Definition</h2>
+:::
+**k-means** sorts observations into $k$ groups so that the squared distances to the group means become as small as possible:
+
+$$
+\sum_{j=1}^{k} \; \sum_{i \text{ in group } j} d(x_i, \bar{x}_j)^2
+$$
+
+In words: for every person, the squared distance to the mean of their own group; add them up within each group, then over all $k$ groups. This total is called the **within-cluster sum of squares**. The number $k$ is your choice.
+::::
+
+In R it is one line, `kmeans()`. The option `nstart = 25` is explained right below.
+
+```{r clu-kmeans-r, echo=TRUE}
+set.seed(1)
+sizes <- kmeans(people, centers = 2, nstart = 25)
+sizes$cluster
+sizes$centers
+sizes$tot.withinss
+```
+
+The same groups, the same means, the same total as by hand. Only the numbers 1 and 2 are arbitrary labels and may be swapped.
+
+**Why 25 starts?** Because the end depends on the beginning. Ida and Lea were a bad guess and still led to the best result. Another pair does not:
+
+| First guess | Final groups | Total area |
+|:--|:--|--:|
+| Ida and Lea | Ida, Lea, Pia · Jon, Ole, Max | 164 |
+| Ole and Max | Ida, Lea, Pia, Jon · Ole, Max | 254 |
+
+From Ole and Max the method comes to rest too early. Jon sits in the wrong group, but no single step makes things better, so it stops. Of the 15 possible pairs, 10 end at 164 and 5 at 254.
+
+Which start is the best one? Nobody can tell in advance. But *afterwards* it is easy: the run with the smallest total wins. So R draws 25 random starts, runs all of them, and keeps the winner. The number 25 is a habit, not a law. For six people it is more than enough, for large data it costs a moment, and it protects against bad luck.
+
+Try it with sixty customers. Press *Next step* until nothing moves, then *New start*.
+
+```{=html}
+<!-- k-means step by step. Sixty invented customers, drawn from a fixed random sequence. -->
+<style>
+.clu-widget { border: 1px solid rgba(127,127,127,.35); border-radius: 8px; padding: 12px 16px; margin: 1.2em 0 1.6em; font-family: system-ui, sans-serif; font-size: 15px; }
+.clu-widget .clu-top { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.clu-widget button, .clu-widget select { font: inherit; padding: 4px 12px; border-radius: 14px; border: 1px solid rgba(127,127,127,.5); background: transparent; color: inherit; cursor: pointer; }
+.clu-widget button.clu-main { background: #2f6db5; border-color: #2f6db5; color: #fff; }
+.clu-widget button:disabled { opacity: .45; cursor: default; }
+.clu-widget svg { width: 100%; max-width: 560px; display: block; margin: 8px auto; }
+.clu-widget svg text { fill: currentColor; font-size: 12px; }
+.clu-widget .clu-read { min-height: 3em; }
+</style>
+<div class="clu-widget" id="clu-widget" role="group" aria-label="k-means step by step with sixty customers">
+<div class="clu-top">
+  <label>Customers <select id="cluw-data"><option value="islands">three islands</option><option value="cloud">one cloud</option></select></label>
+  <label>Sizes <select id="cluw-k"><option>2</option><option selected>3</option><option>4</option></select></label>
+  <button type="button" class="clu-main" id="cluw-next">Next step</button>
+  <button type="button" id="cluw-new">New start</button>
+</div>
+<svg id="cluw-svg" viewBox="0 0 480 340" aria-hidden="true"></svg>
+<div class="cluw-read" id="cluw-read" aria-live="polite"></div>
+<script>
+(function () {
+  var COL = ["#c06a1c", "#2f6db5", "#3b8f6b", "#8a4fa3"], NS = "http://www.w3.org/2000/svg";
+  var $ = function (id) { return document.getElementById(id); };
+  var seed = 7;
+  function u() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  function z() { return Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u()); }
+  var DATA = { islands: [], cloud: [] }, i;
+  for (i = 0; i < 60; i++) {
+    var m = [[159, 84], [172, 105], [186, 92]][i % 3];
+    DATA.islands.push([m[0] + 2.6 * z(), m[1] + 2.6 * z()]);
+    var a = z(); DATA.cloud.push([172 + 7.5 * a, 95 + 4.5 * a + 4.5 * z()]);
+  }
+  var X, C, G, k, phase, round, done, finals = [];
+  function d2(p, c) { return Math.pow(p[0] - c[0], 2) + Math.pow(p[1] - c[1], 2); }
+  function total() { return X.reduce(function (s, p, j) { return s + d2(p, C[G[j]]); }, 0); }
+  function el(tag, at, par) { var e = document.createElementNS(NS, tag); for (var q in at) e.setAttribute(q, at[q]); par.appendChild(e); return e; }
+  function sx(v) { return 45 + (v - 148) / 50 * 425; }
+  function sy(v) { return 300 - (v - 74) / 40 * 290; }
+  function draw() {
+    var s = $("cluw-svg"); s.innerHTML = "";
+    [150, 160, 170, 180, 190].forEach(function (g) { el("line", { x1: sx(g), x2: sx(g), y1: 10, y2: 300, stroke: "rgba(127,127,127,.2)" }, s);
+      el("text", { x: sx(g), y: 316, "text-anchor": "middle" }, s).textContent = g; });
+    [80, 90, 100, 110].forEach(function (g) { el("line", { x1: 45, x2: 470, y1: sy(g), y2: sy(g), stroke: "rgba(127,127,127,.2)" }, s);
+      el("text", { x: 38, y: sy(g) + 4, "text-anchor": "end" }, s).textContent = g; });
+    el("text", { x: 257, y: 334, "text-anchor": "middle" }, s).textContent = "height in cm";
+    el("text", { x: 48, y: 22 }, s).textContent = "chest in cm";
+    X.forEach(function (p, j) {
+      if (G) el("line", { x1: sx(p[0]), y1: sy(p[1]), x2: sx(C[G[j]][0]), y2: sy(C[G[j]][1]), stroke: COL[G[j]], "stroke-opacity": .3 }, s);
+      el("circle", { cx: sx(p[0]), cy: sy(p[1]), r: 4, fill: G ? COL[G[j]] : "#888" }, s);
+    });
+    C.forEach(function (c, j) { el("rect", { x: -8, y: -8, width: 16, height: 16, fill: COL[j], stroke: "#fff", "stroke-width": 2,
+      transform: "translate(" + sx(c[0]) + "," + sy(c[1]) + ") rotate(45)" }, s); });
+  }
+  function say(t) { $("cluw-read").innerHTML = t + (G ? " Total misfit: <b>" + Math.round(total()).toLocaleString("en-GB") + "</b>." : "") +
+    (finals.length ? "<br>Ended so far at: " + finals.map(function (f) { return f.toLocaleString("en-GB"); }).join(", ") : ""); }
+  function begin() {
+    k = +$("cluw-k").value; X = DATA[$("cluw-data").value]; G = null; phase = "choose"; round = 1; done = false; C = [];
+    var used = {};
+    while (C.length < k) { var j = Math.floor(Math.random() * X.length); if (!used[j]) { used[j] = 1; C.push(X[j].slice()); } }
+    $("cluw-next").disabled = false; draw(); say("The first guess: " + k + " customers picked at random.");
+  }
+  function step() {
+    if (phase === "choose") {
+      var N = X.map(function (p) { var b = 0; for (var j = 1; j < k; j++) if (d2(p, C[j]) < d2(p, C[b])) b = j; return b; });
+      done = G && N.every(function (g, j) { return g === G[j]; }); G = N;
+      if (done) { finals.push(Math.round(total())); $("cluw-next").disabled = true; draw(); say("Round " + round + ": nobody changes. Finished."); return; }
+      draw(); say("Round " + round + ", choose: everybody takes the nearest size."); phase = "move";
+    } else {
+      C = C.map(function (c, j) { var m = X.filter(function (p, q) { return G[q] === j; });
+        return m.length ? [0, 1].map(function (v) { return m.reduce(function (s, p) { return s + p[v]; }, 0) / m.length; }) : c; });
+      draw(); say("Round " + round + ", move: every size goes to the mean of its customers."); phase = "choose"; round++;
+    }
+  }
+  $("cluw-next").onclick = step; $("cluw-new").onclick = begin;
+  $("cluw-k").onchange = $("cluw-data").onchange = function () { finals = []; begin(); };
+  begin();
+})();
+</script>
+</div>
+```
+
+Two things are worth finding out here. With three islands, some starts end badly: two sizes share one island, and the third has to serve the other two. The total gives it away. Then switch to *one cloud*. There are no groups at all, and yet k-means delivers three tidy ones. Keep that in mind until Section \@ref(clu-real).
+
+### Three Inventors of the Same Idea {#clu-history}
+
+k-means was invented several times by people who did not know of each other.[^clu-jain] The Polish mathematician Hugo Steinhaus divided solid bodies into parts in 1956. A year later Stuart Lloyd wanted to send voices through a telephone line at Bell Labs. A line can carry only a few signal levels, so every sound must be rounded to the nearest one, and the best levels are exactly our T-shirt sizes. His note stayed unpublished for 25 years.[^clu-lloyd] In 1967 James MacQueen gave the method its name.[^clu-macqueen]
+
+The same idea is at work when a photo is saved with 16 colours instead of millions: every pixel takes the nearest of 16 paint pots.
+
+### A Family Tree: Hierarchical Clustering {#clu-tree}
+
+k-means wants to know the number of groups in advance. The second classic does not. It begins with everybody alone and brings the closest together, again and again, until all are in one group. We can do it with the distances from above:
+
+1. The smallest distance is 5.0. **Ida and Lea** become a pair.
+2. The next one in the list is 6.3, between Lea and Pia. But Lea is no longer alone. How far is Pia from a *pair*? We take the member who is farther away, and that is Ida: 9.2. Somebody else is closer: **Ole and Max** with 6.7.
+3. Now it is Pia's turn. She is 9.2 from Ida and Lea, while Jon is 15.0 from Ole and Max, because Max is the farther one. **Pia joins Ida and Lea.**
+4. Now **Jon joins Ole and Max** at 15.0.
+5. Two groups are left. They meet at `r sprintf("%.1f", max(dist(people)))`, the distance between Ida and Max.
+
+Draw every meeting as a bridge, as high as the distance, and you get a family tree. R needs two functions, `hclust()` for the merging and `plot()` for the tree:
+
+```{r clu-tree-plot, echo=TRUE, fig.align='center', fig.width=6.4, fig.height=4.4, out.width="75%", fig.cap="The family tree of the six customers. The height of a bridge is the distance at which two groups met; the dashed line cuts the tree into two groups.", fig.alt="Dendrogram. Ida and Lea join first, then Ole and Max, then Pia joins Ida and Lea, then Jon joins Ole and Max."}
+tree <- hclust(dist(people))
+plot(tree, hang = -1, main = "", sub = "", xlab = "", ylab = "distance")
+abline(h = 24, lty = 2)
+```
+
+:::: {.defbox #def-dendrogram}
+::: {.titeldefbox}
+<h2>Definition</h2>
+:::
+**Hierarchical clustering** joins the two closest groups, step by step, until one group is left. The picture of all steps is a **dendrogram**. A horizontal cut through the tree gives the groups: as many as the branches it crosses.
+::::
+
+The long gap between 15.0 and `r sprintf("%.1f", max(dist(people)))` is good news. For a long way up nothing happens, so two groups are a natural place to cut:
+
+```{r clu-cut, echo=TRUE}
+cutree(tree, k = 2)
+```
+
+Both methods give the same two sizes here. That is not guaranteed.
+
+`r hide("Technical: other ways to measure the distance to a group")`
+
+We used the member who is farthest away. This rule is called **complete linkage**, and it is the default of `hclust()`. There are others:
+
+| `method =` | Distance between two groups | Tends to give |
+|:--|:--|:--|
+| `"complete"` | the two members farthest apart | compact groups |
+| `"single"` | the two members closest together | long chains |
+| `"average"` | the mean over all pairs | something in between |
+| `"ward.D2"` | how much the within-cluster sum of squares grows | groups like those of k-means |
+
+If the result changes a lot from one rule to the next, the groups are not clear.
+
+`r unhide()`
+
+:::: {.challenge}
+::: {.titelchallenge}
+<h2>Your Turn</h2>
+:::
+Use the tree above.
+
+1. Cut it at a distance of 12. How many groups are there? `r fitb(3, num = TRUE)`
+2. Who is alone in that case? `r fitb("Jon", ignore_case = TRUE)`
+3. True or false: Pia stands next to Ole's branch in the picture, therefore they are similar. `r torf(FALSE)`
+
+`r hide("Solutions")`
+
+1. Below 12 there are three bridges, at 5.0, 6.7 and 9.2. The cut crosses three branches: Ida, Lea and Pia; Ole and Max; Jon.
+2. Jon joins Ole and Max only at 15.0.
+3. False. The order from left to right is arbitrary, since every bridge can be turned like a mobile. Only the height at which two people meet counts, and Pia and Ole meet at the very top.
+
+`r unhide()`
+::::
+
+### Centimetres or Millimetres? {#clu-scaling}
+
+Suppose the shop had written down the height in millimetres, and the chest still in centimetres. Nobody has changed. But the distance between Ida and Lea is now
+
+$$
+\sqrt{30^2 + 4^2} = 30.3
+$$
+
+instead of 5. The 30 is almost everything, the chest hardly counts. **The variable with the largest numbers decides about the groups**, only because of its unit.
+
+The remedy is the one from Section \@ref(components): standardise first. Subtract the mean, divide by the standard deviation, and every variable is measured in the same unit, its own standard deviation. In R this is `scale()`. The penguins will show in a moment what happens to those who forget it.
+
+### How Many Clusters? {#clu-how-many}
+
+More sizes always fit better. With six sizes for six people the misfit is zero, and the shop is a tailor again. So the total cannot decide alone. Two tools help.
+
+**The elbow.** Draw the total for $k = 1, 2, 3, \dots$ and look for the bend: up to there every new size helps a lot, afterwards only a little.
+
+**The silhouette.** Ask every person: how well do you fit into your own group, compared with the group next door? Take Pia.
+
+1. Mean distance to her own group: to Ida 9.2, to Lea 6.3, on average $a = 7.8$.
+2. Mean distance to the other group: to Jon 12.5, to Ole 20.8, to Max 26.9, on average $b = 20.1$.
+3. Silhouette: $(b - a) / \max(a, b) = (20.1 - 7.8) / 20.1 = 0.61$.
+
+:::: {.defbox #def-silhouette}
+::: {.titeldefbox}
+<h2>Definition</h2>
+:::
+The **silhouette** of an observation compares the mean distance $a$ to its own group with the mean distance $b$ to the nearest other group:[^clu-rousseeuw]
+
+$$
+s = \frac{b - a}{\max(a, b)}
+$$
+
+Close to 1: at home in the own group. Around 0: between two groups. Below 0: probably in the wrong one. The mean over all observations rates the whole solution.
+::::
+
+The function `silhouette()` in the package `cluster` does it for everybody, and Pia is indeed the third entry:
+
+```{r clu-silhouette-r, echo=TRUE}
+round(cluster::silhouette(sizes$cluster, dist(people))[, "sil_width"], 2)
+```
+
+### Do the Groups Exist? {#clu-real}
+
+In the summer of 1944 flying bombs fell on London. On the map the hits seemed to form clusters, and people were sure that some districts were targeted and others spared. The actuary R. D. Clarke checked it.[^clu-clarke] He divided a part of south London into 576 equal squares and counted 537 hits. If the bombs fell blindly, chance alone would tell us how many squares are hit once, twice, or never. The formula for this is the Poisson distribution, in R `dpois()`:
+
+```{r clu-bombs, echo=TRUE}
+bombs <- data.frame(
+  hits    = c("0", "1", "2", "3", "4", "5 or more"),
+  squares = c(229, 211, 93, 35, 7, 1))
+
+chance  <- dpois(0:4, lambda = 537 / 576)
+bombs$by_chance <- round(576 * c(chance, 1 - sum(chance)), 1)
+```
+
+```{r clu-bombs-table, echo=FALSE}
+knitr::kable(bombs, align = "lrr", col.names = c("Hits in a square", "Squares counted by Clarke", "Squares expected by chance"), caption = "Flying bombs on south London. Eight squares were hit four times or more, and blind chance would have produced about nine.")
+```
+
+The two columns are almost the same. The clusters on the map were real points and imaginary groups. **Chance makes lumps**, and our eyes are built to find them.
+
+A cluster analysis has the same weakness. It never answers "there are no groups". It is worth separating two purposes:
+
+- **Slices.** T-shirt sizes do not exist in nature. People come in every height, and the shop cuts a continuous cloud into three practical pieces. That is fine, as long as nobody claims to have discovered three kinds of human beings.
+- **Islands.** Sometimes there is empty water between the groups. Then the method has found something that was there before.
+
+How do we tell them apart? Look at a picture. Check whether the silhouette is high. Repeat the analysis with another method, or on half of the data, and see whether the groups survive. And best of all: compare them with something the method never saw.
+
+### Real Data: Can a Computer Find the Species? {#clu-penguins}
+
+That is what we do now. On three islands in Antarctica, biologists measured penguins of three species: Adelie, Chinstrap and Gentoo.[^clu-gorman] We hide the species in an envelope and give the computer only four body measurements. Does it find three groups, and are they the species?
+
+```{r clu-penguins-data, echo=TRUE}
+penguins_full <- penguins %>%
+  select(species, bill_length_mm, bill_depth_mm, flipper_length_mm, body_mass_g) %>%
+  drop_na()
+
+envelope <- penguins_full$species              # the answer, not to be opened yet
+body     <- penguins_full %>% select(-species) # what the computer may see
+head(body, 3)
+```
+
+The grams run into the thousands, the bill depth hardly exceeds 20. So we standardise.
+
+```{r clu-penguins-kmeans, echo=TRUE}
+set.seed(1)
+groups <- kmeans(scale(body), centers = 3, nstart = 25)
+table(envelope, group = groups$cluster)
+```
+
+```{r clu-penguins-count, echo=FALSE}
+peng_tab  <- table(envelope, groups$cluster)
+peng_hits <- sum(apply(peng_tab, 1, max))
+set.seed(1)
+peng_raw  <- table(envelope, kmeans(body, 3, nstart = 25)$cluster)
+```
+
+The envelope is open. All 123 Gentoo penguins are in one group, and nobody else is. Adelie and Chinstrap are mostly apart, with a few mix-ups. If we name each group after its most frequent species, `r peng_hits` of `r nrow(body)` penguins are right, `r round(100 * peng_hits / nrow(body))` per cent. The computer never heard the word "species".
+
+```{r clu-penguins-map, echo=FALSE, fig.align='center', fig.width=8, fig.height=4.8, out.width="95%", fig.cap="342 penguins on a map of their first two principal components. The colour is the group found by k-means, the shape is the true species. Gentoo is an island; the other two touch.", fig.alt="Scatter plot with one separate cloud of Gentoo penguins on the right and two touching clouds of Adelie and Chinstrap penguins on the left."}
+peng_map <- data.frame(prcomp(body, scale. = TRUE)$x[, 1:2], species = envelope)
+peng_map$group <- factor(match(groups$cluster, apply(peng_tab, 1, which.max)))
+ggplot(peng_map, aes(PC1, PC2, colour = group, shape = species)) +
+  geom_point(size = 2.4, alpha = 0.85) +
+  scale_colour_manual(values = clu_cols) + scale_shape_manual(values = c(16, 2, 15)) +
+  labs(colour = "group found", shape = "true species")
+```
+
+The map is made with the components of Section \@ref(components): four measurements, squeezed into two dimensions. Clusters sort the rows, components combine the columns, and they work well together.
+
+**And without standardising?** The same line without `scale()`:
+
+```{r clu-penguins-raw, echo=TRUE}
+set.seed(1)
+table(envelope, group = kmeans(body, centers = 3, nstart = 25)$cluster)
+```
+
+A disaster. The body mass in grams has the largest numbers and decides alone. The computer has sorted the penguins into light, middle and heavy, and Adelie and Chinstrap weigh about the same.
+
+**Would we have known that it is three?** Let us ask the elbow and the silhouette.
+
+```{r clu-penguins-howmany, echo=FALSE, fig.align='center', fig.width=8.6, fig.height=3.4, out.width="100%", fig.cap="Left: the total misfit bends at two and a little at three. Right: the mean silhouette is highest at two.", fig.alt="Two line charts over the number of clusters from one to eight. The first falls steeply until two and then slowly, the second has its peak at two."}
+set.seed(1)
+peng_fits <- lapply(1:8, function(k) kmeans(scale(body), k, nstart = 25))
+peng_k <- data.frame(k = 1:8, misfit = sapply(peng_fits, `[[`, "tot.withinss"),
+  sil = c(NA, sapply(peng_fits[-1], function(f) mean(cluster::silhouette(f$cluster, dist(scale(body)))[, 3]))))
+clu_line <- function(what, title, lab) ggplot(peng_k, aes(k, .data[[what]])) + geom_line(colour = clu_cols[2]) +
+  geom_point(colour = clu_cols[2], size = 2.5) + scale_x_continuous(breaks = 1:8) + labs(title = title, x = "number of clusters k", y = lab)
+clu_line("misfit", "Elbow", "within-cluster sum of squares") + clu_line("sil", "Silhouette", "mean silhouette")
+```
+
+Honestly: no. The silhouette is `r sprintf("%.2f", peng_k$sil[2])` for two groups and `r sprintf("%.2f", peng_k$sil[3])` for three. In these four numbers there are two islands, Gentoo and the rest. That the rest consists of two species is something biologists knew from other sources. **The number of clusters is a decision, and knowledge of the subject belongs to it.**
+
+:::: {.challenge}
+::: {.titelchallenge}
+<h2>Your Turn: groups of states</h2>
+:::
+Section \@ref(components) drew the 50 states of `USArrests` on a map and left the question of groups open. Answer it: standardise the data, set `set.seed(1)`, and run k-means with two groups.
+
+1. How many states are in the smaller group? `r fitb(20, num = TRUE)`
+2. Which group has the higher murder rate? `r mcq(c(answer = "the smaller one", "the larger one"))`
+3. What is the mean silhouette? `r fitb(0.41, num = TRUE, tol = 0.015)`
+4. Islands or slices? `r mcq(c("clearly islands", answer = "rather slices"))`
+
+`r hide("Solutions")`
+
+```{r clu-arrests-solution, echo=TRUE}
+set.seed(1)
+states2 <- kmeans(scale(USArrests), centers = 2, nstart = 25)
+states2$size
+aggregate(USArrests, list(group = states2$cluster), mean)
+mean(cluster::silhouette(states2$cluster, dist(scale(USArrests)))[, "sil_width"])
+```
+
+1. The groups have 20 and 30 states.
+2. The smaller one has about 12 murder arrests per 100,000 people, the larger one fewer than 5. It is higher on the other crimes, too.
+3. 0.41, lower than for the penguins with two groups.
+4. Rather slices. The map in Section \@ref(components) shows one cloud without a gap. "High" and "low" are useful words, but there are many states in between.
+
+`r unhide()`
+::::
+
+### What the Method Does Not Say {#clu-limits}
+
+- **It does not name the groups.** The computer says 1 and 2. "Budget shoppers" or "problem districts" is what *people* write next to it, and such names stick.
+- **It does not choose the variables.** Leave out the chest and the sizes are different. Whoever chooses the columns decides what "similar" means.
+- **k-means likes round groups of similar size.** Long, curved or very unequal groups are cut in the wrong place. A single extreme person can pull a mean away.
+- **It does not explain.** A group is a summary. Whether a hidden cause stands behind it is the question of the next section.
+
+One word of warning about words: *clustered* standard errors, which appear in Chapter \@ref(identify), have nothing to do with this. There the groups are known in advance, for example school classes.
+
+`r hide("Technical: when groups are not round")`
+
+- **DBSCAN** looks for dense areas with empty space around them. It finds groups of any shape, needs no $k$, and leaves outliers alone. In R: package `dbscan`.
+- **Mixture models** assume that the data come from several normal distributions and give every person a *probability* for each group instead of a fixed place. In R: package `mclust`. The relatives for questionnaires are latent class and latent profile models, see Section \@ref(lv-first-map).
+- **k-medoids** uses a real person as the centre instead of a mean and is less sensitive to extreme values. In R: `cluster::pam()`.
+
+`r unhide()`
+
+::: {.analysis-takeaway}
+Cluster analysis turns "similar" into "near" and sorts the rows of a table into a few groups. Standardise first, use several starts, look at a picture, and remember that the method always finds groups, whether they exist or not. Section \@ref(latent-variables) goes one step further and asks what might be hidden behind the pattern.
 :::
 
-<!-- Future development: distance, scaling, hierarchical clustering, k-means, validation, and an applied R example. -->
+### Readings {#clu-readings -}
+
+- James, G., Witten, D., Hastie, T., & Tibshirani, R. (2021). *An Introduction to Statistical Learning* (2nd ed.), Chapter 12. Springer. Both methods with R labs; free at <https://www.statlearning.com>.
+- Jain, A. K. (2010). Data clustering: 50 years beyond K-means. *Pattern Recognition Letters*, 31(8), 651–666. <https://doi.org/10.1016/j.patrec.2009.09.011>. History and open problems, easy to read.
+
+[^clu-daniels]: Daniels, G. S. (1952). *The "Average Man"?* Technical Note WCRD 53-7. Wright Air Development Center. <https://archive.org/details/DTIC_AD0010203>. "Average" meant within 0.3 standard deviations of the mean, roughly the middle 30 per cent.
+
+[^clu-jain]: Jain, A. K. (2010). Data clustering: 50 years beyond K-means. *Pattern Recognition Letters*, 31(8), 651–666. <https://doi.org/10.1016/j.patrec.2009.09.011>.
+
+[^clu-lloyd]: Lloyd, S. P. (1982). Least squares quantization in PCM. *IEEE Transactions on Information Theory*, 28(2), 129–137. <https://doi.org/10.1109/TIT.1982.1056489>. The Bell Labs note dates from 1957.
+
+[^clu-macqueen]: MacQueen, J. (1967). Some methods for classification and analysis of multivariate observations. *Proceedings of the Fifth Berkeley Symposium on Mathematical Statistics and Probability*, 1, 281–297.
+
+[^clu-rousseeuw]: Rousseeuw, P. J. (1987). Silhouettes: A graphical aid to the interpretation and validation of cluster analysis. *Journal of Computational and Applied Mathematics*, 20, 53–65. <https://doi.org/10.1016/0377-0427(87)90125-7>.
+
+[^clu-clarke]: Clarke, R. D. (1946). An application of the Poisson distribution. *Journal of the Institute of Actuaries*, 72(3), 481.
+
+[^clu-gorman]: Gorman, K. B., Williams, T. D., & Fraser, W. R. (2014). Ecological sexual dimorphism and environmental variability within a community of Antarctic penguins (genus *Pygoscelis*). *PLOS ONE*, 9(3), e90081. <https://doi.org/10.1371/journal.pone.0090081>. The data are in the R package `palmerpenguins`.

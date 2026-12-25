@@ -11,15 +11,11 @@ log_blue   <- "#2f6db5"
 log_orange <- "#c06a1c"
 ```
 
-Some outcomes know only two answers: passed or failed, voted or stayed at home, survived or died. We code
-one of them as `1` and the other as `0`. Section \@ref(linear-models) drew straight lines through outcomes
-such as income, which can take almost any value. With a binary outcome the straight line gets into trouble,
-and logistic regression is the standard way out.
+Some outcomes know only two answers: passed or failed, voted or stayed at home, survived or died. We code one of them as `1` and the other as `0`. Section \@ref(linear-models) drew straight lines through outcomes such as income, which can take almost any value. With a binary outcome the straight line gets into trouble, and logistic regression is the standard way out.
 
 ### Think Inside the Box {#log-think-inside-the-box}
 
-Twelve students report how many hours they studied for an exam. `pass` is `1` for "Yeah, I passed the exam"
-and `0` for "I'll be back".
+Twelve students report how many hours they studied for an exam. `pass` is `1` for "Yeah, I passed the exam" and `0` for "I'll be back".
 
 ```{r log-exam-data, echo=TRUE}
 exam <- data.frame(
@@ -31,9 +27,7 @@ exam <- data.frame(
 knitr::kable(rbind(hours = format(exam$hours, nsmall = 2), pass = exam$pass), align = "r", caption = "Hours of study and exam result of twelve students, sorted by hours. Those who studied more tend to pass, but not always.")
 ```
 
-Fit a straight line to these data and it does what straight lines do: it keeps going. For half an hour of
-study it predicts $-0.10$, for five hours $1.09$. If we want to read the prediction as a **probability of
-passing**, both are nonsense, because a probability lives between 0 and 1.
+Fit a straight line to these data and it does what straight lines do: it keeps going. For half an hour of study it predicts $-0.10$, for five hours $1.09$. If we want to read the prediction as a **probability of passing**, both are nonsense, because a probability lives between 0 and 1.
 
 ```{r log-box-figure, echo=FALSE, fig.align='center', fig.width=8, fig.height=3.6, out.width="100%", fig.cap="The same twelve students twice. The orange ends of the straight line are impossible probabilities, below 0 and above 1. The logistic curve bends and stays inside the box."}
 exam_line  <- lm(pass ~ hours, data = exam)
@@ -65,12 +59,9 @@ panel_curve <- exam_panel("Logistic regression") +
 grid.arrange(panel_line, panel_curve, ncol = 2)
 ```
 
-Linear regression knows nothing about the floor and the ceiling. Logistic regression does: it squeezes the
-line into a squiggle inside the box. Only the outcome is boxed in this way. Hours of study may be as large as
-they like.
+Linear regression knows nothing about the floor and the ceiling. Logistic regression does: it squeezes the line into a squiggle inside the box. Only the outcome is boxed in this way. Hours of study may be as large as they like.
 
-How do we get from a line to a squiggle? We do not bend the line. We change the scale of the outcome, in two
-steps: from probability to odds, and from odds to log odds.
+How do we get from a line to a squiggle? We do not bend the line. We change the scale of the outcome, in two steps: from probability to odds, and from odds to log odds.
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -79,8 +70,7 @@ steps: from probability to odds, and from odds to log odds.
 The straight line is $-0.2316 + 0.2637 \cdot \text{hours}$.
 
 1. What does it predict for a student with 6 hours? `r fitb(1.35, num = TRUE, tol = 0.01)`
-2. Which outcome is a case for logistic regression?
-   `r mcq(c("monthly rent in euros", answer = "moved house last year: yes or no", "life satisfaction from 0 to 10"))`
+2. Which outcome is a case for logistic regression? `r mcq(c("monthly rent in euros", answer = "moved house last year: yes or no", "life satisfaction from 0 to 10"))`
 
 `r hide("Solutions")`
 
@@ -97,21 +87,17 @@ Everybody has a good sense of probability. Not so for odds.
 - Let the probability of passing the exam be $0.8 = 80\%$.
 - Then the probability of failing is $1 - 0.8 = 0.2 = 20\%$.
 
-The **odds** of passing divide the one by the other: $0.8 / 0.2 = 4$. The odds are "4 to 1": for every student
-who fails, four pass. Odds of 1 mean that both results are equally likely.
+The **odds** of passing divide the one by the other: $0.8 / 0.2 = 4$. The odds are "4 to 1": for every student who fails, four pass. Odds of 1 mean that both results are equally likely.
 
 $$
 \text{odds} = \frac{p}{1-p}
 $$
 
-This removes the ceiling. When $p$ comes close to 1, we divide by almost nothing, and the odds grow without
-limit. The floor is still there: odds cannot fall below 0.
+This removes the ceiling. When $p$ comes close to 1, we divide by almost nothing, and the odds grow without limit. The floor is still there: odds cannot fall below 0.
 
 ### From Odds to Log Odds {#log-odds-to-log-odds}
 
-The logarithm removes the floor. The log of a number between 0 and 1 is negative, the log of a number above 1
-is positive, and $\log(1) = 0$. So the log odds, also called the **logit**, run from minus infinity to plus
-infinity, with a fifty-fifty chance in the middle at 0.
+The logarithm removes the floor. The log of a number between 0 and 1 is negative, the log of a number above 1 is positive, and $\log(1) = 0$. So the log odds, also called the **logit**, run from minus infinity to plus infinity, with a fifty-fifty chance in the middle at 0.
 
 ```{r log-ladder-table, echo=FALSE}
 ladder <- c(0.10, 0.20, 0.50, 0.80, 0.90)
@@ -138,8 +124,7 @@ grid.arrange(
   scale_panel("logodds", "p", "Axes flipped", "log odds", "probability"), ncol = 3)
 ```
 
-On the log-odds scale there is neither floor nor ceiling, so a straight line can do no harm there. That is the
-whole idea of the model.
+On the log-odds scale there is neither floor nor ceiling, so a straight line can do no harm there. That is the whole idea of the model.
 
 :::: {.defbox #def-logistic-regression}
 ::: {.titeldefbox}
@@ -151,8 +136,7 @@ $$
 \text{logit}(p) = \log\frac{p}{1-p} = \beta_0 + \beta_1 x
 $$
 
-Solved for $p$, the straight line becomes the S-curve:
-$p = \dfrac{e^{\beta_0 + \beta_1 x}}{1 + e^{\beta_0 + \beta_1 x}}$
+Solved for $p$, the straight line becomes the S-curve: $p = \dfrac{e^{\beta_0 + \beta_1 x}}{1 + e^{\beta_0 + \beta_1 x}}$
 ::::
 
 In R the function is `glm()`, and `family = binomial(link = "logit")` asks for this model:
@@ -178,20 +162,12 @@ predict(exam_model, data.frame(hours = 2), type = "response")
 ::: {.titeldedicated}
 <h2>Truly Dedicated: who chooses the curve?</h2>
 :::
-Least squares picked the straight line with the smallest squared residuals (Section \@ref(regression)). Logistic
-regression uses another rule, **maximum likelihood**: take the curve under which the data we saw were most
-probable.
+Least squares picked the straight line with the smallest squared residuals (Section \@ref(regression)). Logistic regression uses another rule, **maximum likelihood**: take the curve under which the data we saw were most probable.
 
-Suppose three students take an exam and two pass. If everyone passes with probability $p$, the result "pass, pass,
-fail" has probability $p \cdot p \cdot (1-p)$. Try a few values: $p = 0.5$ gives $0.125$, $p = 0.8$ gives $0.128$,
-and $p = 2/3$ gives $0.148$. No other value does better, so $2/3$ is the maximum likelihood estimate. It is also
-the share who passed, as one would hope. With a predictor, every student has a probability of their own, and R
-searches for the $\beta_0$ and $\beta_1$ that make the product as large as possible.
+Suppose three students take an exam and two pass. If everyone passes with probability $p$, the result "pass, pass, fail" has probability $p \cdot p \cdot (1-p)$. Try a few values: $p = 0.5$ gives $0.125$, $p = 0.8$ gives $0.128$, and $p = 2/3$ gives $0.148$. No other value does better, so $2/3$ is the maximum likelihood estimate. It is also the share who passed, as one would hope. With a predictor, every student has a probability of their own, and R searches for the $\beta_0$ and $\beta_1$ that make the product as large as possible.
 ::::
 
-What does the slope mean? One more hour of study adds $1.758$ to the log odds. Adding on the log scale is multiplying
-on the odds scale, so the odds of passing are multiplied by $e^{1.758} = 5.80$. This factor is the same for every
-student. The change in *probability* is not: the curve is steep in the middle and flat at the ends.
+What does the slope mean? One more hour of study adds $1.758$ to the log odds. Adding on the log scale is multiplying on the odds scale, so the odds of passing are multiplied by $e^{1.758} = 5.80$. This factor is the same for every student. The change in *probability* is not: the curve is steep in the middle and flat at the ends.
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -199,18 +175,15 @@ student. The change in *probability* is not: the curve is steep in the middle an
 :::
 1. The probability of rain is 0.75. What are the odds of rain? `r fitb(3, num = TRUE, tol = 0.01)`
 2. The odds of winning are 1 to 4, so 0.25. What is the probability? `r fitb(0.2, num = TRUE, tol = 0.005)`
-3. After how many hours of study is the predicted chance of passing exactly one half?
-   `r fitb(2.68, num = TRUE, tol = 0.03)`
-4. True or false: one more hour raises the probability of passing by the same amount for every student.
-   `r torf(FALSE)`
+3. After how many hours of study is the predicted chance of passing exactly one half? `r fitb(2.68, num = TRUE, tol = 0.03)`
+4. True or false: one more hour raises the probability of passing by the same amount for every student. `r torf(FALSE)`
 
 `r hide("Solutions")`
 
 1. $0.75 / 0.25 = 3$. It rains three times for every time it stays dry.
 2. One win and four losses make five games: $1/5 = 0.20$. With the formula: $0.25 / 1.25 = 0.20$.
 3. One half means log odds of 0. Solve $-4.709 + 1.758 \cdot \text{hours} = 0$: $4.709 / 1.758 = 2.68$.
-4. False. From two to three hours the probability rises from 0.23 to 0.64, from five to six hours only from 0.98 to
-   almost 1. What stays the same is the factor on the odds.
+4. False. From two to three hours the probability rises from 0.23 to 0.64, from five to six hours only from 0.98 to almost 1. What stays the same is the factor on the odds.
 
 `r unhide()`
 ::::
@@ -221,8 +194,7 @@ student. The change in *probability* is not: the curve is steep in the middle an
 knitr::include_graphics("images/titanic.png")
 ```
 
-Of the 2,224 people on board, 1,502 died.[^log-kaggle] Luck played a part, but some groups had a better chance than
-others. Which ones? Survival is a binary outcome, so this is a case for logistic regression.
+Of the 2,224 people on board, 1,502 died.[^log-kaggle] Luck played a part, but some groups had a better chance than others. Which ones? Survival is a binary outcome, so this is a case for logistic regression.
 
 #### The data {#log-titanic-data}
 
@@ -233,12 +205,9 @@ titanic <- read.csv(file.path("data", "train.csv"), na.strings = "")
 colSums(is.na(titanic))
 ```
 
-`Survived` is `1` for passengers who lived. `Pclass` is the ticket class from 1 to 3, `SibSp` counts siblings and
-spouses on board, `Parch` parents and children, `Fare` is the ticket price in pounds, and `Embarked` the port.
+`Survived` is `1` for passengers who lived. `Pclass` is the ticket class from 1 to 3, `SibSp` counts siblings and spouses on board, `Parch` parents and children, `Fare` is the ticket price in pounds, and `Embarked` the port.
 
-`Cabin` is missing for 687 of the 891 passengers, so we drop the whole variable, together with name and ticket
-number. `Age` is missing for 177 and `Embarked` for 2. We keep the passengers with complete information, a *complete case
-analysis*, and Section \@ref(missing-data) explains what that can cost. This leaves 712 passengers.
+`Cabin` is missing for 687 of the 891 passengers, so we drop the whole variable, together with name and ticket number. `Age` is missing for 177 and `Embarked` for 2. We keep the passengers with complete information, a *complete case analysis*, and Section \@ref(missing-data) explains what that can cost. This leaves 712 passengers.
 
 ```{r log-titanic-clean, echo=TRUE}
 titanic <- titanic %>%
@@ -250,10 +219,7 @@ DT::datatable(titanic, rownames = FALSE, options = list(pageLength = 5),
 ```
 
 ::: {.analysis-warning}
-Many copies of this data set on the web have 1,309 passengers. The extra 418 come from a Kaggle competition, which keeps
-their fate secret. Some copies fill the gap with Kaggle's *example* submission, and that file simply declares every woman
-a survivor and every man dead. A model fitted to it finds a huge effect of sex, partly because somebody typed it in.
-Always ask where an outcome comes from.
+Many copies of this data set on the web have 1,309 passengers. The extra 418 come from a Kaggle competition, which keeps their fate secret. Some copies fill the gap with Kaggle's *example* submission, and that file simply declares every woman a survivor and every man dead. A model fitted to it finds a huge effect of sex, partly because somebody typed it in. Always ask where an outcome comes from.
 :::
 
 #### No predictor variables {#log-empty-model}
@@ -294,13 +260,11 @@ table(titanic$Survived)
 - $0.404 / (1 - 0.404) = 0.679$ are the odds of surviving.
 - $\log(0.679) = -0.387$ are the log odds of surviving.
 
-The empty linear model returned the mean. The empty logistic model returns the mean as well, only written in log odds. All
-coefficients of a logistic regression come in this unit.
+The empty linear model returned the mean. The empty logistic model returns the mean as well, only written in log odds. All coefficients of a logistic regression come in this unit.
 
 #### Single dichotomous predictor {#log-one-dummy}
 
-"<u id='birkenhead'>Women and children first</u>" was the order at the lifeboats. So we add sex, and expect that being
-male lowers the chance of survival. @hall1986social found that both sex and class were related to it.
+"<u id='birkenhead'>Women and children first</u>" was the order at the lifeboats. So we add sex, and expect that being male lowers the chance of survival. @hall1986social found that both sex and class were related to it.
 
 ```{r log-birkenhead, echo=FALSE}
 tippy::tippy_this(elementId = "birkenhead", tooltip = "known to a lesser extent as the Birkenhead drill")
@@ -338,19 +302,16 @@ $$
 \text{odds ratio} = \frac{93/360}{195/64} = \frac{0.258}{3.047} = 0.085
 $$
 
-This is the right-hand column of the table, because $e^{-2.468} = 0.085$. The odds of a man were about 8.5 per cent of
-the odds of a woman. Turned round, $1/0.085 = 11.8$: the odds of a woman were almost twelve times those of a man.
+This is the right-hand column of the table, because $e^{-2.468} = 0.085$. The odds of a man were about 8.5 per cent of the odds of a woman. Turned round, $1/0.085 = 11.8$: the odds of a woman were almost twelve times those of a man.
 
 :::: {.defbox #def-odds-ratio}
 ::: {.titeldefbox}
 <h2>Definition</h2>
 :::
-An **odds ratio** compares the odds of an outcome in two groups, or before and after a one-unit increase in $x$. It equals
-$e^{\beta}$. Above 1 the odds rise, below 1 they fall, and exactly 1 means no difference.
+An **odds ratio** compares the odds of an outcome in two groups, or before and after a one-unit increase in $x$. It equals $e^{\beta}$. Above 1 the odds rise, below 1 they fall, and exactly 1 means no difference.
 ::::
 
-So $0.085$ is the odds ratio of men compared with women. It has the same size for every passenger, which is why tables of results
-prefer it. But it is not a ratio of probabilities, as you can check yourself.
+So $0.085$ is the odds ratio of men compared with women. It has the same size for every passenger, which is why tables of results prefer it. But it is not a ratio of probabilities, as you can check yourself.
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -360,24 +321,20 @@ Use the table of counts above.
 
 1. What share of the women survived, in per cent? `r fitb(75.3, num = TRUE, tol = 0.6)`
 2. And what share of the men? `r fitb(20.5, num = TRUE, tol = 0.6)`
-3. True or false: an odds ratio of 0.085 means that a man's *probability* of survival was 8.5 per cent of a woman's.
-   `r torf(FALSE)`
+3. True or false: an odds ratio of 0.085 means that a man's *probability* of survival was 8.5 per cent of a woman's. `r torf(FALSE)`
 
 `r hide("Solutions")`
 
 1. $195 / (195 + 64) = 195/259 = 0.753$.
 2. $93 / (93 + 360) = 93/453 = 0.205$.
-3. False. The ratio of the probabilities is $0.205 / 0.753 = 0.27$. An odds ratio is always further from 1 than the ratio of
-   probabilities, and the two are close only when the outcome is rare. Mixing them up is the most common mistake with this
-   model.
+3. False. The ratio of the probabilities is $0.205 / 0.753 = 0.27$. An odds ratio is always further from 1 than the ratio of probabilities, and the two are close only when the outcome is rare. Mixing them up is the most common mistake with this model.
 
 `r unhide()`
 ::::
 
 #### Effect plot {#log-effect-plot}
 
-Log odds are good for the model, odds ratios for tables. For readers, probabilities are best. `predict()` returns them for any
-passenger we describe:
+Log odds are good for the model, odds ratios for tables. For readers, probabilities are best. `predict()` returns them for any passenger we describe:
 
 ```{r log-effect-table, echo=TRUE}
 by_sex <- data.frame(Sex = c("female", "male"))
@@ -398,8 +355,7 @@ ggplot(by_sex, aes(Sex, survival)) +
   theme_minimal()
 ```
 
-How to express such differences as one number when the model has many predictors is the subject of Section
-\@ref(marginal-effects).
+How to express such differences as one number when the model has many predictors is the subject of Section \@ref(marginal-effects).
 
 #### Chi square {#log-chi-square}
 
@@ -409,17 +365,14 @@ Survival and sex are both binary. For two categorical variables there is an olde
 ::: {.titeldefbox}
 <h2>Definition</h2>
 :::
-The **chi-square test of independence** asks whether two categorical variables are related. It compares the observed
-frequencies $O$ with the frequencies $E$ expected if there were no relationship:
+The **chi-square test of independence** asks whether two categorical variables are related. It compares the observed frequencies $O$ with the frequencies $E$ expected if there were no relationship:
 
 $$
 X^2 = \sum \frac{(O - E)^2}{E}
 $$
 ::::
 
-Take the 195 women who survived. Of all passengers, $288/712$ survived. If sex had not mattered, the same share of the 259 women
-would have: $259 \cdot 288/712 = 104.8$. That is $E$. This cell contributes $(195 - 104.8)^2 / 104.8 = 77.7$, and the
-other three are calculated in the same way:
+Take the 195 women who survived. Of all passengers, $288/712$ survived. If sex had not mattered, the same share of the 259 women would have: $259 \cdot 288/712 = 104.8$. That is $E$. This cell contributes $(195 - 104.8)^2 / 104.8 = 77.7$, and the other three are calculated in the same way:
 
 ```{r log-chi-hand, echo=TRUE}
 observed <- table(titanic$Survived, titanic$Sex)
@@ -436,15 +389,13 @@ R does all of it in one line. `correct = FALSE` switches off a small correction 
 chisq.test(titanic$Survived, titanic$Sex, correct = FALSE)
 ```
 
-The test and the regression are relatives, as ANOVA and the linear model are (Section \@ref(tests-as-models)). Ask the logistic
-model for its *score test* and the same number appears in the column `Rao`:
+The test and the regression are relatives, as ANOVA and the linear model are (Section \@ref(tests-as-models)). Ask the logistic model for its *score test* and the same number appears in the column `Rao`:
 
 ```{r log-chi-score, echo=TRUE}
 anova(logistic1, test = "Rao")
 ```
 
-The chi-square test says *that* there is a relationship. The regression also says how strong it is and in which direction, and it
-can take on more predictors.
+The chi-square test says *that* there is a relationship. The regression also says how strong it is and in which direction, and it can take on more predictors.
 
 #### Some are more equal than others {#log-class}
 
@@ -454,9 +405,7 @@ Ticket class stands for wealth. Did money buy a place in a lifeboat?
 table(titanic$Survived, titanic$Pclass)
 ```
 
-In first class more people survived (120) than died (64). In third class it was the reverse: 85 survived and 270 died. All men may
-be created equal, but some are more equal than others. We tell R that `Pclass` is a group and not a quantity by writing
-`factor(Pclass)`. The first class becomes the reference.
+In first class more people survived (120) than died (64). In third class it was the reverse: 85 survived and 270 died. All men may be created equal, but some are more equal than others. We tell R that `Pclass` is a group and not a quantity by writing `factor(Pclass)`. The first class becomes the reference.
 
 ```{r log-class-fit, echo=TRUE}
 logistic2 <- glm(Survived ~ factor(Pclass), family = binomial(link = "logit"), data = titanic)
@@ -476,8 +425,7 @@ The coefficients are $0.629$ (constant), $-0.710$ (class 2) and $-1.784$ (class 
 
 1. What are the log odds of survival in second class? `r fitb(-0.081, num = TRUE, tol = 0.006)`
 2. Turn them into a probability. `r fitb(0.48, num = TRUE, tol = 0.01)`
-3. Which count in the table confirms it?
-   `r mcq(c("83 of 712", answer = "83 of 173", "90 of 173"))`
+3. Which count in the table confirms it? `r mcq(c("83 of 712", answer = "83 of 173", "90 of 173"))`
 
 `r hide("Solutions")`
 
@@ -501,8 +449,7 @@ $$
 \text{logit}(p) = -0.8945 + 0.0157 \cdot \text{fare}
 $$
 
-The **intercept** is the log odds of somebody with a fare of zero. The **slope** is best understood by comparing two passengers
-who paid one pound more or less. The average fare is about 35 pounds:
+The **intercept** is the log odds of somebody with a fare of zero. The **slope** is best understood by comparing two passengers who paid one pound more or less. The average fare is about 35 pounds:
 
 $$
 \begin{aligned}
@@ -511,11 +458,9 @@ $$
 \end{aligned}
 $$
 
-The difference is $0.0157$, the slope. As before, a difference in log odds becomes a factor on the odds: $e^{0.0157} = 1.016$. For each
-additional pound, the odds of survival rise by about 1.6 per cent, whether we start at 35 pounds or at 350.
+The difference is $0.0157$, the slope. As before, a difference in log odds becomes a factor on the odds: $e^{0.0157} = 1.016$. For each additional pound, the odds of survival rise by about 1.6 per cent, whether we start at 35 pounds or at 350.
 
-One pound is a small step. For ten pounds, multiply ten times: $1.016^{10}$, or directly $e^{10 \cdot 0.0157} = 1.17$, so 17 per
-cent. Confidence intervals can be translated in the same way:
+One pound is a small step. For ten pounds, multiply ten times: $1.016^{10}$, or directly $e^{10 \cdot 0.0157} = 1.17$, so 17 per cent. Confidence intervals can be translated in the same way:
 
 ```{r log-fare-confint, echo=TRUE}
 round(exp(cbind(estimate = coef(logistic3), confint(logistic3))), 3)
@@ -534,8 +479,7 @@ ggplot(titanic, aes(Fare, Survived)) +
 
 ### The Bigger Picture {#log-bigger-picture}
 
-So far each predictor came alone. Now the small model takes sex, class and fare together, and the big model adds age, family on
-board and the port.
+So far each predictor came alone. Now the small model takes sex, class and fare together, and the big model adds age, family on board and the port.
 
 ```{r log-big-fit, echo=TRUE}
 logistic4_small <- glm(Survived ~ Sex + factor(Pclass) + Fare,
@@ -551,8 +495,7 @@ modelsummary(list("Small: log odds"   = logistic4_small, "Small: odds ratio" = l
              gof_omit = "R2|RMSE|Log.Lik.|F", coef_map = log_names)
 ```
 
-Look at the fare. Alone it mattered, now its odds ratio is close to 1. Expensive tickets were first-class tickets, and at a given class
-and sex the price tells us little more. Each coefficient now compares passengers who are alike in all the other variables.
+Look at the fare. Alone it mattered, now its odds ratio is close to 1. Expensive tickets were first-class tickets, and at a given class and sex the price tells us little more. Each coefficient now compares passengers who are alike in all the other variables.
 
 Which model is better? Two numbers at the bottom of the table help.
 
@@ -560,14 +503,12 @@ Which model is better? Two numbers at the bottom of the table help.
 ::: {.titeldefbox}
 <h2>Definition</h2>
 :::
-The **Akaike information criterion (AIC)** and the **Bayesian information criterion (BIC)** reward a model for fitting the data and
-charge it for every coefficient. The BIC charges more. Lower is better, and only models for the same data can be compared.
+The **Akaike information criterion (AIC)** and the **Bayesian information criterion (BIC)** reward a model for fitting the data and charge it for every coefficient. The BIC charges more. Lower is better, and only models for the same data can be compared.
 ::::
 
 Both are lower for the big model: 652 against 681, and 698 against 704. The extra predictors are worth their price.
 
-Another way is to ask how well a model separates survivors from victims. Call everyone with a predicted probability above 0.5 a
-"survivor" and count:
+Another way is to ask how well a model separates survivors from victims. Call everyone with a predicted probability above 0.5 a "survivor" and count:
 
 ```{r log-threshold, echo=TRUE}
 table(predicted = fitted(logistic4_big) > 0.5, survived = titanic$Survived)
@@ -576,16 +517,13 @@ table(predicted = fitted(logistic4_big) > 0.5, survived = titanic$Survived)
 - Of the 288 survivors the big model finds 205. This share, $205/288 = 0.71$, is the [**sensitivity**]{#def-sensitivity}.
 - Of the 424 who died it wrongly calls 59 survivors: $59/424 = 0.14$, the [**false alarm rate**]{#def-false-alarm-rate}.
 
-The threshold of 0.5 is only a habit. A lower one finds more survivors and raises more false alarms. Instead of
-settling on one threshold, we can try them all.
+The threshold of 0.5 is only a habit. A lower one finds more survivors and raises more false alarms. Instead of settling on one threshold, we can try them all.
 
 :::: {.defbox #def-roc-curve}
 ::: {.titeldefbox}
 <h2>Definition</h2>
 :::
-The **ROC curve** (receiver operating characteristic) shows the sensitivity of a model against its false alarm rate, with one point
-for every possible threshold. It starts at the lower left, where nobody is called a survivor, and ends at the upper right, where
-everybody is. The closer it comes to the upper left corner, the better the model separates the two groups.
+The **ROC curve** (receiver operating characteristic) shows the sensitivity of a model against its false alarm rate, with one point for every possible threshold. It starts at the lower left, where nobody is called a survivor, and ends at the upper right, where everybody is. The closer it comes to the upper left corner, the better the model separates the two groups.
 
 Many books call the false alarm rate "1 − specificity". It is the same number.
 ::::
@@ -610,8 +548,7 @@ ggplot(roc_both, aes(false_alarm, sensitivity, colour = model)) +
   theme_minimal()
 ```
 
-The big model runs slightly above the small one. The area under the curve, the [**AUC**]{#def-auc}, puts this into one number. It has a simple
-meaning: pick one survivor and one victim at random. How often does the model give the survivor the higher probability?
+The big model runs slightly above the small one. The area under the curve, the [**AUC**]{#def-auc}, puts this into one number. It has a simple meaning: pick one survivor and one victim at random. How often does the model give the survivor the higher probability?
 
 ```{r log-auc, echo=TRUE}
 auc <- function(model) {
@@ -625,8 +562,7 @@ round(c(small = auc(logistic4_small), big = auc(logistic4_big)), 3)
 
 Guessing would give 0.5. The big model is right in 86 per cent of the pairs, the small one in 84.
 
-Both checks use the same passengers that were used to fit the model, which flatters it. How to test a model on new cases is the
-subject of Section \@ref(learning-from-data).
+Both checks use the same passengers that were used to fit the model, which flatters it. How to test a model on new cases is the subject of Section \@ref(learning-from-data).
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -634,14 +570,11 @@ subject of Section \@ref(learning-from-data).
 :::
 Did the order hold for children, too? Continue with the data frame `titanic` from above.
 
-1. Create a variable `child` that is `TRUE` for passengers younger than 10. How many are there?
-   `r fitb(62, num = TRUE, tol = 0.5)`
+1. Create a variable `child` that is `TRUE` for passengers younger than 10. How many are there? `r fitb(62, num = TRUE, tol = 0.5)`
 2. What share of the boys younger than 10 survived, in per cent? `r fitb(59.4, num = TRUE, tol = 1)`
-3. Fit `Survived ~ Sex * child + factor(Pclass)`. By what factor does being a child multiply the odds of a *male* passenger of the
-   same class? `r fitb(13.2, num = TRUE, tol = 0.5)`
+3. Fit `Survived ~ Sex * child + factor(Pclass)`. By what factor does being a child multiply the odds of a *male* passenger of the same class? `r fitb(13.2, num = TRUE, tol = 0.5)`
 4. And of a *female* passenger? `r fitb(0.93, num = TRUE, tol = 0.06)`
-5. So for whom did "children first" make a difference?
-   `r mcq(c("for girls more than for boys", answer = "for boys: they were treated like women rather than like men", "for nobody"))`
+5. So for whom did "children first" make a difference? `r mcq(c("for girls more than for boys", answer = "for boys: they were treated like women rather than like men", "for nobody"))`
 
 `r hide("Solutions")`
 
@@ -658,10 +591,8 @@ round(coef(children), 3)
 
 1. `sum()` counts every `TRUE`: 62 children.
 2. The table shows 0.594 for boys, so 59.4 per cent. Among men of 10 years and older only 17.6 per cent survived.
-3. The model has an interaction (Section \@ref(interactions)). For males, the effect of being a child is the sum of `childTRUE` and
-   `Sexmale:childTRUE`: $-0.074 + 2.655 = 2.581$, and $e^{2.581} = 13.2$.
-4. For females `male` is 0, so only `childTRUE` counts: $e^{-0.074} = 0.93$. This is below 1, but it rests on just 30 girls and is
-   far from significant.
+3. The model has an interaction (Section \@ref(interactions)). For males, the effect of being a child is the sum of `childTRUE` and `Sexmale:childTRUE`: $-0.074 + 2.655 = 2.581$, and $e^{2.581} = 13.2$.
+4. For females `male` is 0, so only `childTRUE` counts: $e^{-0.074} = 0.93$. This is below 1, but it rests on just 30 girls and is far from significant.
 5. Boys gained a great deal, girls nothing measurable: females had good odds at any age.
 
 `r unhide()`
@@ -670,19 +601,14 @@ round(coef(children), 3)
 So the famous sentence deserves a footnote: at the lifeboats, "children first" changed the fate of boys.
 
 ::: {.analysis-takeaway}
-Logistic regression draws a straight line on the scale of log odds, and the line becomes an S-curve between 0 and 1. Its coefficients add up in
-log odds, their exponentials are odds ratios, and `predict(type = "response")` returns probabilities, the scale to report. The same curve comes
-back in Section \@ref(items), where it describes the chance that a child solves a task.
+Logistic regression draws a straight line on the scale of log odds, and the line becomes an S-curve between 0 and 1. Its coefficients add up in log odds, their exponentials are odds ratios, and `predict(type = "response")` returns probabilities, the scale to report. The same curve comes back in Section \@ref(items), where it describes the chance that a child solves a task.
 :::
 
 ### Readings {#log-readings -}
 
-- Hall, W. (1986). Social class and survival on the SS Titanic. *Social Science & Medicine*, 22(6), 687–690. Short, and written long
-  before the data set became a competition.
+- Hall, W. (1986). Social class and survival on the SS Titanic. *Social Science & Medicine*, 22(6), 687–690. Short, and written long before the data set became a competition.
 - Hosmer, D. W., Lemeshow, S., & Sturdivant, R. X. (2013). *Applied Logistic Regression* (3rd ed.). Wiley.
   <https://doi.org/10.1002/9781118548387>. The standard textbook.
-- UCLA Statistical Consulting Group. [How do I interpret odds ratios in logistic
-  regression?](https://stats.idre.ucla.edu/other/mult-pkg/faq/general/faq-how-do-i-interpret-odds-ratios-in-logistic-regression/)
-  The same steps with another example.
+- UCLA Statistical Consulting Group. [How do I interpret odds ratios in logistic regression?](https://stats.idre.ucla.edu/other/mult-pkg/faq/general/faq-how-do-i-interpret-odds-ratios-in-logistic-regression/) The same steps with another example.
 
 [^log-kaggle]: Kaggle, *Titanic -- Machine Learning from Disaster*: <https://www.kaggle.com/competitions/titanic/overview>. The passenger data used here are the file `train.csv` from this competition.

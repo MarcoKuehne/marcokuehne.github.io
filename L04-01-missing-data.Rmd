@@ -64,13 +64,13 @@ A trap that catches nearly everyone: missing values on different variables usual
 
 R ships with a small data set that shows this well. `airquality` records daily air measurements in New York from May to September 1973.
 
-```{r md-aq-overview}
+```{r md-aq-overview, echo=TRUE}
 colSums(is.na(airquality))
 ```
 
 Only two variables have gaps at all: `Ozone` is missing on `r sum(is.na(airquality$Ozone))` of `r nrow(airquality)` days, `Solar.R` on `r sum(is.na(airquality$Solar.R))`. That looks like a modest problem. But those two sets of days barely overlap:
 
-```{r md-aq-complete}
+```{r md-aq-complete, echo=TRUE}
 nrow(airquality)                      # all days
 sum(complete.cases(airquality))       # days with nothing missing
 ```
@@ -103,7 +103,7 @@ Before a value can be handled it has to be recognised, and this is where a surpr
 
 R has one general marker for a missing value, and several things that look like it but are not.
 
-```{r md-na-family}
+```{r md-na-family, echo=TRUE}
 c(1, NA, 3)          # NA: a value that exists but is unknown
 c(1, NULL, 3)        # NULL: nothing at all - the vector is shorter
 0 / 0                # NaN: an undefined numerical result
@@ -113,14 +113,14 @@ c(1, NULL, 3)        # NULL: nothing at all - the vector is shorter
 
 The relationship between the last two is asymmetric and catches people out:
 
-```{r md-nan-na}
+```{r md-nan-na, echo=TRUE}
 is.na(NaN)     # TRUE  - NaN counts as missing
 is.nan(NA)     # FALSE - NA is not a failed calculation
 ```
 
 Unlike some other statistical packages, R uses the same `NA` for numeric and character data, so there is no separate missing-string convention. But an empty string is *not* missing:
 
-```{r md-empty-string}
+```{r md-empty-string, echo=TRUE}
 x <- c("yes", "", NA)
 is.na(x)
 nchar(x)
@@ -155,7 +155,7 @@ These are not seven flavours of the same thing. A $-2$ means the question was co
 
 This is the point worth taking away from the box. Converting everything to `NA` is the standard first step, and it throws away exactly the information needed to judge what kind of problem you have:
 
-```{r md-recode}
+```{r md-recode, echo=TRUE}
 erwerb <- c(1, 2, -2, 1, -8, -1, 2)      # a small illustration
 
 # The usual move: everything negative becomes NA
@@ -183,14 +183,14 @@ The SOEP practice data used elsewhere in this book has already been through this
 
 `NA` is contagious by design. Any arithmetic touching an unknown value produces an unknown result, because that is the honest answer.
 
-```{r md-contagion}
+```{r md-contagion, echo=TRUE}
 mean(airquality$Ozone)
 sum(c(1, 2, NA))
 ```
 
 This is a feature. R refuses to guess, and it tells you loudly. The cure is to state explicitly that missing values should be dropped:
 
-```{r md-narm}
+```{r md-narm, echo=TRUE}
 mean(airquality$Ozone, na.rm = TRUE)
 ```
 
@@ -200,7 +200,7 @@ Note what `na.rm = TRUE` actually claims. It does not remove a problem; it compu
 
 The single most common `NA` bug in R:
 
-```{r md-na-equal}
+```{r md-na-equal, echo=TRUE}
 NA == NA
 NA > 5
 ```
@@ -209,7 +209,7 @@ Both return `NA`, not `TRUE` or `FALSE`. Logically this is right — comparing t
 
 It also means filters behave oddly. In base R, rows with `NA` in the filtering variable produce phantom rows of `NA`:
 
-```{r md-filter-trap}
+```{r md-filter-trap, echo=TRUE}
 d <- data.frame(id = 1:5, x = c(10, NA, 30, NA, 50))
 d[d$x > 20, ]
 ```
@@ -233,7 +233,7 @@ This is the practical heart of the matter. Some functions refuse to proceed, som
 
 The quiet row that matters most is `table()`, because it is what people use to check a variable:
 
-```{r md-table-trap}
+```{r md-table-trap, echo=TRUE}
 x <- c("yes", "no", NA, "yes", NA)
 table(x)                    # 3 observations reported, 5 exist
 table(x, useNA = "ifany")   # the truth
@@ -263,7 +263,7 @@ Ask a room of social scientists how they handle missing data and most will say l
 
 The honest answer is simpler. **They did not choose it.** R chose it for them, and did not mention it.
 
-```{r md-lm-silent}
+```{r md-lm-silent, echo=TRUE}
 model <- lm(Ozone ~ Temp + Wind, data = airquality)
 
 nrow(airquality)   # rows in the data
@@ -272,13 +272,13 @@ nobs(model)        # rows the model actually used
 
 `r nrow(airquality) - nobs(model)` days — `r round(100 * (1 - nobs(model)/nrow(airquality)), 1)` % of the data — were removed, and `lm()` printed nothing about it. The behaviour is controlled by a global option most users never see:
 
-```{r md-na-action}
+```{r md-na-action, echo=TRUE}
 getOption("na.action")
 ```
 
 `na.omit` silently discards incomplete rows. There are alternatives. `na.exclude` also drops them from the fit but pads `residuals()` and `fitted()` back to the original length, which makes plotting against the original data far less error-prone. And `na.fail` refuses to run at all:
 
-```{r md-na-fail, error=TRUE}
+```{r md-na-fail, error=TRUE, echo=TRUE}
 lm(Ozone ~ Temp + Wind, data = airquality, na.action = na.fail)
 ```
 
@@ -356,7 +356,7 @@ This is uncomfortable, and it is the honest situation. The response is not a tes
 
 Since we cannot test the mechanism in real data, we simulate one where the answer is known. Two thousand people, income generated from education, then three different missingness mechanisms applied to the same income variable.
 
-```{r md-sim-setup}
+```{r md-sim-setup, echo=TRUE}
 set.seed(20260806)
 
 N   <- 2000
@@ -396,14 +396,14 @@ The crucial observation: **the three data sets look equally damaged**. Same vari
 
 Before choosing a remedy, look at the gaps. Three questions are usually enough: how much, where, and together with what.
 
-```{r md-pattern-counts}
+```{r md-pattern-counts, echo=TRUE}
 sapply(airquality, function(x) sum(is.na(x)))
 sapply(airquality, function(x) round(mean(is.na(x)), 3))
 ```
 
 A picture of the whole matrix shows structure that counts cannot:
 
-```{r md-pattern-plot, fig.align='center', fig.height=4, fig.cap="Missing values in airquality. Each column is a variable, each row a day."}
+```{r md-pattern-plot, fig.align='center', fig.height=4, fig.cap="Missing values in airquality. Each column is a variable, each row a day.", echo=TRUE}
 
 missmap <- data.frame(
   day      = rep(seq_len(nrow(airquality)), times = ncol(airquality)),
@@ -425,7 +425,7 @@ The gaps in `Ozone` are not scattered evenly — they cluster into runs of conse
 
 The second diagnostic is more direct: compare observed variables between cases with and without a gap. If they differ, MCAR is already in trouble.
 
-```{r md-pattern-compare}
+```{r md-pattern-compare, echo=TRUE}
 aggregate(cbind(Temp, Wind, Month) ~ is.na(Ozone), data = airquality, FUN = mean)
 
 table(Month = airquality$Month, missing = is.na(airquality$Ozone))
@@ -454,7 +454,7 @@ We now walk up a ladder, using one deliberately simple target: the average ozone
 
 #### Rung 1: complete cases {#md-remedy-cc}
 
-```{r md-remedy-cc}
+```{r md-remedy-cc, echo=TRUE}
 observed <- !is.na(airquality$Ozone)
 ozone_cc <- airquality$Ozone[observed]
 
@@ -468,7 +468,7 @@ c(n    = length(ozone_cc),
 
 Fill every gap with the mean of the observed values. It is the most intuitive repair, and it is worse than doing nothing.
 
-```{r md-remedy-mean}
+```{r md-remedy-mean, echo=TRUE}
 ozone_meanimp <- airquality$Ozone
 ozone_meanimp[!observed] <- mean(ozone_cc)
 
@@ -492,7 +492,7 @@ A better guess uses the other variables. Predict ozone from temperature, wind an
 
 Month enters as a **factor**, not as a number. Ozone does not rise steadily from May to September; it peaks in July and August. A linear month term would impose a straight line on a hump, and Section \@ref(md-imputation-model) shows what that costs.
 
-```{r md-remedy-reg}
+```{r md-remedy-reg, echo=TRUE}
 fit <- lm(Ozone ~ Temp + Wind + factor(Month), data = airquality)
 
 ozone_reg <- airquality$Ozone
@@ -509,7 +509,7 @@ But the variance is still too small, and for an instructive reason: every impute
 
 The repair is to add a random draw from the residual distribution to each prediction, so that imputed values scatter the way real ones do.
 
-```{r md-remedy-stoch}
+```{r md-remedy-stoch, echo=TRUE}
 set.seed(20260806)
 sigma <- summary(fit)$sigma
 
@@ -530,7 +530,7 @@ Create $M$ completed data sets, each with different random draws. Run the analys
 
 Following the spirit of Section \@ref(regression), we build it by hand before reaching for a package.
 
-```{r md-mi-hand}
+```{r md-mi-hand, echo=TRUE}
 set.seed(20260806)
 M <- 5
 
@@ -561,7 +561,7 @@ B = \frac{1}{M-1} \sum_{m=1}^{M} (Q_m - \bar{Q})^2$$
 
 $$T = \bar{U} + \left(1 + \frac{1}{M}\right) B$$
 
-```{r md-mi-rubin}
+```{r md-mi-rubin, echo=TRUE}
 Qbar <- mean(Q)
 Ubar <- mean(U)
 B    <- var(Q)
@@ -578,7 +578,7 @@ Everything above depends on one thing we have not yet examined: whether the mode
 
 Recall the choice made in Section \@ref(md-remedy-reg) to treat month as a factor. Suppose we had written `Month` instead — the obvious, careless thing to do, since month is stored as a number.
 
-```{r md-wrong-model}
+```{r md-wrong-model, echo=TRUE}
 fit_linear <- lm(Ozone ~ Temp + Wind + Month, data = airquality)
 
 june <- !observed & airquality$Month == 6
@@ -645,7 +645,7 @@ Then remove `Wind` from the imputation model and rerun. What happens to $B$, and
 
 In practice nobody codes this by hand. The `mice` package implements multiple imputation by chained equations, handling several incomplete variables at once, each with a model suited to its type.[^md-mice]
 
-```{r md-mice, eval=FALSE}
+```{r md-mice, eval=FALSE, echo=TRUE}
 # install.packages("mice")
 library(mice)
 

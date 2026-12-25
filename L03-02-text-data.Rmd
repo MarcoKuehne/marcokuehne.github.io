@@ -40,7 +40,7 @@ Every one of those facts is part of the data. Who wrote the texts, why, for whom
 
 Start with the simplest thing that could possibly work.
 
-```{r txt-load, warning=FALSE, message=FALSE}
+```{r txt-load, warning=FALSE, message=FALSE, echo=TRUE}
 library(tidytext)
 
 trip <- read.csv("data/tripadvisor_berlin_global.csv")
@@ -53,7 +53,7 @@ Forty-six rows, four columns. Each review sits in one cell, between 428 and 2,88
 
 A surprising amount of analysis is available at this rung, as long as the question can be answered by *searching* rather than *counting*:
 
-```{r txt-detect}
+```{r txt-detect, echo=TRUE}
 sum(str_detect(tolower(trip$Text), "colonial"))
 sum(str_detect(tolower(trip$Text), "global"))
 ```
@@ -86,7 +86,7 @@ A **token** is a meaningful unit of text — most often a word, sometimes a sent
 **Tokenization** is the process of splitting text into tokens.
 ::::
 
-```{r txt-tokens}
+```{r txt-tokens, echo=TRUE}
 tokens <- trip %>%
   select(Author, Text) %>%
   unnest_tokens(word, Text)
@@ -99,7 +99,7 @@ Forty-six reviews have become **11,378 rows**, drawn from a vocabulary of **2,05
 
 That is why this format belongs in this book. It buys word-level analysis without asking you to learn a new data structure.
 
-```{r txt-topraw}
+```{r txt-topraw, echo=TRUE}
 tokens %>% count(word, sort = TRUE) %>% head(5)
 ```
 
@@ -109,7 +109,7 @@ And there is the problem Mosteller and Wallace built a career on, staring back a
 
 The standard remedy is to remove them.
 
-```{r txt-stopwords}
+```{r txt-stopwords, echo=TRUE}
 data(stop_words)
 
 clean <- tokens %>% anti_join(stop_words, by = "word")
@@ -156,7 +156,7 @@ Now remove it, along with *berlin* and *exhibition*, and look at the next ten wo
 
 The course questionnaire from Section \@ref(synthetic-data) had one column we ignored there. Alongside age, degree and semesters, every student wrote a free-text answer to a single question: *what do you expect from this course?*
 
-```{r txt-expect, warning=FALSE, message=FALSE}
+```{r txt-expect, warning=FALSE, message=FALSE, echo=TRUE}
 course <- read.csv(file.path("data", "Course", "GF_AllTime.csv"), sep = ";")
 course <- course[trimws(course$Expectations) != "", ]
 
@@ -190,7 +190,7 @@ A **document-term matrix (DTM)** has one row per document, one column per term i
 Because it discards word order entirely, this representation is known as a **bag of words**.
 ::::
 
-```{r txt-dtm, warning=FALSE, message=FALSE}
+```{r txt-dtm, warning=FALSE, message=FALSE, echo=TRUE}
 library(Matrix)
 
 dtm <- clean %>%
@@ -203,7 +203,7 @@ round(100 * (1 - length(dtm@x) / prod(dim(dtm))), 1)   # per cent zeros
 
 Here is where the rectangular assumption of this book finally strains. Forty-six documents and 1,637 terms make **75,302 cells, of which 95.3 % are zero**. A vocabulary is long; any single document uses a tiny slice of it.
 
-```{r txt-sparse-memory}
+```{r txt-sparse-memory, echo=TRUE}
 c(dense  = object.size(as.matrix(dtm)),
   sparse = object.size(dtm))
 ```
@@ -218,7 +218,7 @@ A new data structure is not a complication for its own sake. It is what happens 
 
 What the DTM buys is comparison. With documents as vectors, the angle between them measures similarity:
 
-```{r txt-similarity}
+```{r txt-similarity, echo=TRUE}
 norm <- dtm / sqrt(rowSums(dtm^2))
 sim  <- as.matrix(norm %*% t(norm))
 diag(sim) <- NA
@@ -231,7 +231,7 @@ Typical pairs of reviews share about a quarter of their direction; the most simi
 
 **What it costs is word order.**
 
-```{r txt-bagofwords}
+```{r txt-bagofwords, echo=TRUE}
 a <- "the exhibition was not good at all"
 b <- "the exhibition was good not at all"
 
@@ -276,7 +276,7 @@ The **dictionary approach** does this by counting words from prepared lists.
 
 Rather than call a package, we build the smallest possible version by hand, so that nothing is hidden:
 
-```{r txt-sentiment}
+```{r txt-sentiment, echo=TRUE}
 positive <- c("good", "great", "interesting", "impressive", "beautiful",
               "modern", "fun", "informative", "recommend", "amazing")
 negative <- c("boring", "bad", "confusing", "disappointing", "expensive",

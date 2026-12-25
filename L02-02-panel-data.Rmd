@@ -89,7 +89,7 @@ Read More: [Unemployment: Its Measurement and Types](https://www.rba.gov.au/educ
 
 SOEP practice data (2015 - 2019) comes labelled and ready for analysis. SOEP provides a digital object identifier (DOI) for this data: <https://doi.org/10.5684/soep.practice.v36>.^[Why are DOIs important? A DOI is a unique identifier for a digital document. DOIs are important in academic citation because they are more permanent than URLs, ensuring that your reader can reliably locate the source. Read More: [What is a DOI? | Finding and Using Digital Object Identifiers](https://www.scribbr.com/citing-sources/what-is-a-doi/){target="_blank"}]
 
-```{r pan-data-inspection, warning=FALSE, message=FALSE}
+```{r pan-data-inspection, warning=FALSE, message=FALSE, echo=TRUE}
 soep <- read_dta(file.path("data", "SOEP", "practice_en", "practice_dataset_eng.dta"))
 ```
 
@@ -173,7 +173,7 @@ Note that the output further tells you `# A tibble: 3,550 x 2`, i.e. there are 3
 
 Negative values indicate several different forms of missing data in SOEP.^[Read more on the SOEPcompanion [Missing Conventions](http://companion.soep.de/Data%20Structure%20of%20SOEPcore/Missing%20Conventions.html){target="_blank"}] Actually, there are no negative values in this dataset. As for levels of a factor variables, labels can be empty.  
 
-```{r pan-data-inspection-12}
+```{r pan-data-inspection-12, echo=TRUE}
 table(soep$erwerb)
 ```
 
@@ -188,7 +188,7 @@ table(soep$erwerb)
 
 We summarise categories with a combination of `mutate()` and `case_when()`. For each value in `erwerb` conduct a logical comparison via `==` and assign a new value. In this case it combines *Employed part-time* with *Irregular employment or in marginal*.
 
-```{r pan-data-preparation}
+```{r pan-data-preparation, echo=TRUE}
 soep <- soep %>% 
   mutate(erwerb = case_when(erwerb == 1 ~ "fulltime",
                             erwerb == 2 ~ "parttime",
@@ -201,7 +201,7 @@ soep <- soep %>%
 
 The unemployment rate represents the proportion of the civilian labour force that is unemployed. The labour force consists of all employed and unemployed persons of working age. Filter for working age between 18 and 67 years. There are `r table(soep$alter<18)[2]` observations younger than 18 and `r table(soep$alter>67)[2]` older than 67.
 
-```{r pan-data-preparation-2}
+```{r pan-data-preparation-2, echo=TRUE}
 soep <- soep %>% 
   filter(alter %in% c(18:67))
 ```
@@ -263,17 +263,14 @@ The unemployment rate in this data is unreasonably high.
 Use the counts per year and employment status from above.
 
 1. What is the unemployment rate in 2019, in per cent? `r fitb(23.3, num = TRUE, tol = 0.15)`
-2. Of the 6,355 people in the data, 3,113 were observed in all five years. What share is that, in per cent?
-   `r fitb(49, num = TRUE, tol = 0.6)`
-3. Why is the rate so much higher than the official one?
-   `r mcq(c("the sample is too small", answer = "category 5 means 'not employed' and includes people who are not looking for work", "working age was defined too narrowly"))`
+2. Of the 6,355 people in the data, 3,113 were observed in all five years. What share is that, in per cent? `r fitb(49, num = TRUE, tol = 0.6)`
+3. Why is the rate so much higher than the official one? `r mcq(c("the sample is too small", answer = "category 5 means 'not employed' and includes people who are not looking for work", "working age was defined too narrowly"))`
 
 `r hide("Solutions")`
 
 1. $722 / (1467 + 904 + 722) = 722/3093 = 0.233$.
 2. $3113 / 6355 = 0.490$. About half of the people miss at least one year.
-3. Officially, only those who are looking for work are unemployed. Pensioners, students and people who keep house are "not in the labour
-   force", but here they are counted.
+3. Officially, only those who are looking for work are unemployed. Pensioners, students and people who keep house are "not in the labour force", but here they are counted.
 
 `r unhide()`
 ::::
@@ -284,7 +281,7 @@ Use the counts per year and employment status from above.
 
 Pick up the calculation of the unemployment rate and pipe it into a `ggplot()` call. Define the axes elements within `aes()` (for aesthetics) and ask for points that are connected by a line. 
 
-```{r pan-unemployment-status, fig.align='center', class.source='fold-hide', fig.cap="Unemployment rate in the SOEP practice data falls from 28 to 23 per cent, far above the official German figure."}
+```{r pan-unemployment-status, fig.align='center', class.source='fold-hide', fig.cap="Unemployment rate in the SOEP practice data falls from 28 to 23 per cent, far above the official German figure.", echo=TRUE}
 soep %>% 
   group_by(syear, erwerb) %>%
   summarise(n = n()) %>% 
@@ -300,7 +297,7 @@ soep %>%
 
 Pick up the number of observations per individual and pipe it in a barplot with `geom_bar()`.
 
-```{r pan-obs-per-individual, fig.align='center', fig.cap="How many of the five SOEP waves each person appears in. Over a third are observed every year."}
+```{r pan-obs-per-individual, fig.align='center', fig.cap="How many of the five SOEP waves each person appears in. Over a third are observed every year.", echo=TRUE}
 soep %>% 
   group_by(id) %>% 
   count() %>% 

@@ -12,44 +12,18 @@ library("patchwork")     # combining two panels into one figure
 theme_set(theme_minimal(base_size = 11))
 ```
 
-It is a Monday morning in Year 3. Twenty-four children sit down in front of the
-same sheet of paper. Fourteen small mathematics tasks: count backwards from 30,
-find a number on a number line, read a clock, work out half of 18, pull a value
-out of a little table. Some children finish in ten minutes, some are still
-staring at task 9 when the bell rings.
+It is a Monday morning in Year 3. Twenty-four children sit down in front of the same sheet of paper. Fourteen small mathematics tasks: count backwards from 30, find a number on a number line, read a clock, work out half of 18, pull a value out of a little table. Some children finish in ten minutes, some are still staring at task 9 when the bell rings.
 
-By lunchtime the teacher has twenty-four numbers between 0 and 14. And then the
-awkward questions begin. Is a 9 good? Marie got 9 and Jonas got 9, but they got
-different tasks right — did they learn the same amount? Task 12 was solved by six
-children last year and by three children this year; was this year's class weaker,
-or was this year's version of task 12 harder? And if the school down the road
-uses a different sheet with twelve tasks, can the two classes be compared at all?
+By lunchtime the teacher has twenty-four numbers between 0 and 14. And then the awkward questions begin. Is a 9 good? Marie got 9 and Jonas got 9, but they got different tasks right — did they learn the same amount? Task 12 was solved by six children last year and by three children this year; was this year's class weaker, or was this year's version of task 12 harder? And if the school down the road uses a different sheet with twelve tasks, can the two classes be compared at all?
 
-Every one of those questions is about the same thing: the sheet of paper and the
-children are tangled up in each other. A raw score confounds *how much a child
-can do* with *how hard the tasks happened to be*. Factor analysis, in Section
-\@ref(latent-variables), took several indicators and asked what latent variable
-might explain why they covary. Item response theory turns the problem around and
-looks at one response at a time:
+Every one of those questions is about the same thing: the sheet of paper and the children are tangled up in each other. A raw score confounds *how much a child can do* with *how hard the tasks happened to be*. Factor analysis, in Section \@ref(latent-variables), took several indicators and asked what latent variable might explain why they covary. Item response theory turns the problem around and looks at one response at a time:
 
 > How likely is a person with a particular level of competence to answer this
 > particular item correctly?
 
-That single change of viewpoint makes **persons and items equally visible**. A
-wrong answer can be wrong because the child has less of the relevant competence,
-because the task is difficult, or because the model does not describe what
-actually happened in that child's head. The rest of this section is about telling
-those three apart — and about how much data you need before you are allowed to
-try.
+That single change of viewpoint makes **persons and items equally visible**. A wrong answer can be wrong because the child has less of the relevant competence, because the task is difficult, or because the model does not describe what actually happened in that child's head. The rest of this section is about telling those three apart — and about how much data you need before you are allowed to try.
 
-Item response theory (IRT) is the family of latent-variable models for exactly
-this situation: answers that are right or wrong, or worth a few points, and behind them an
-ability, or competence, that nobody observes. Its members differ in how many numbers
-they give each item. The **Rasch model** gives each item one — a difficulty — and
-nothing else. Its relatives add a *discrimination* (how sharply an item separates
-weaker from stronger children, the 2PL model), a *guessing* floor for multiple
-choice (3PL), or *partial credit* for answers worth 0, 1 or 2 points. This section
-uses only the Rasch model, and computes it once, completely, on one class.
+Item response theory (IRT) is the family of latent-variable models for exactly this situation: answers that are right or wrong, or worth a few points, and behind them an ability, or competence, that nobody observes. Its members differ in how many numbers they give each item. The **Rasch model** gives each item one — a difficulty — and nothing else. Its relatives add a *discrimination* (how sharply an item separates weaker from stronger children, the 2PL model), a *guessing* floor for multiple choice (3PL), or *partial credit* for answers worth 0, 1 or 2 points. This section uses only the Rasch model, and computes it once, completely, on one class.
 
 ### The Rasch Model in One Line {#irt-person-item-scale}
 
@@ -61,27 +35,17 @@ P(X_{pi} = 1 \mid \theta_p, b_i)
 \frac{\exp(\theta_p - b_i)}{1 + \exp(\theta_p - b_i)},
 $$
 
-where $X_{pi} = 1$ means that person $p$ answered item $i$ correctly, $\theta_p$
-is that person's latent competence, and $b_i$ is that item's difficulty. The
-formula uses a single number, the difference $\theta_p - b_i$: how far the person
-stands above the item (positive) or below it (negative). Everything else in it is
-the conversion of that difference into a chance. The conversion passes through a
-quantity better known from betting than from statistics, so before the formula can
-be read it helps to have three ways of writing one and the same chance side by side.
+where $X_{pi} = 1$ means that person $p$ answered item $i$ correctly, $\theta_p$ is that person's latent competence, and $b_i$ is that item's difficulty. The formula uses a single number, the difference $\theta_p - b_i$: how far the person stands above the item (positive) or below it (negative). Everything else in it is the conversion of that difference into a chance. The conversion passes through a quantity better known from betting than from statistics, so before the formula can be read it helps to have three ways of writing one and the same chance side by side.
 
 #### Three ways to write the same chance {#irt-three-scales -}
 
 Take a child who solves three tasks of a certain kind out of every four.
 
 - **Probability** — right out of all attempts: $3/4 = .75$. It runs from 0 to 1.
-- **Odds** — right *against* wrong: $3 : 1$, or as one number
-  $p/(1-p) = .75/.25 = 3$. Odds run from 0 to infinity, and 1 means evens.
-- **Logit** — the natural logarithm of the odds: $\ln 3 = 1.10$. It runs over the
-  whole number line, and 0 means evens.
+- **Odds** — right *against* wrong: $3 : 1$, or as one number $p/(1-p) = .75/.25 = 3$. Odds run from 0 to infinity, and 1 means evens.
+- **Logit** — the natural logarithm of the odds: $\ln 3 = 1.10$. It runs over the whole number line, and 0 means evens.
 
-Going back is the same two steps in reverse: from the logit to the odds with
-$e^{x}$, and from the odds to the probability with $\text{odds}/(1 + \text{odds})$.
-For the child, $e^{1.10} = 3$ and $3/(1 + 3) = .75$.
+Going back is the same two steps in reverse: from the logit to the odds with $e^{x}$, and from the odds to the probability with $\text{odds}/(1 + \text{odds})$. For the child, $e^{1.10} = 3$ and $3/(1 + 3) = .75$.
 
 Try it. Move the slider and watch one chance appear on all three scales at once.
 
@@ -232,20 +196,13 @@ Try it. Move the slider and watch one chance appear on all three scales at once.
 </div>
 ```
 
-The logit is the log of the **odds**, not of the probability, and that settles the
-question that usually comes first. If $\theta_p = b_i$, the logit is 0. Anyone who
-remembers that $\ln x = 0$ means $x = 1$ is right — but the $x$ here is the odds.
-Odds of 1 are one right for every wrong, and $1/(1 + 1) = .50$. A logit of 0 is
-evens: a child exactly as strong as the task.
+The logit is the log of the **odds**, not of the probability, and that settles the question that usually comes first. If $\theta_p = b_i$, the logit is 0. Anyone who remembers that $\ln x = 0$ means $x = 1$ is right — but the $x$ here is the odds. Odds of 1 are one right for every wrong, and $1/(1 + 1) = .50$. A logit of 0 is evens: a child exactly as strong as the task.
 
-The Rasch formula is nothing but those two backward steps written as one fraction:
-$e^{\theta_p - b_i}$ is the odds, and dividing by $1 + e^{\theta_p - b_i}$ is
-"odds over one plus odds".
+The Rasch formula is nothing but those two backward steps written as one fraction: $e^{\theta_p - b_i}$ is the odds, and dividing by $1 + e^{\theta_p - b_i}$ is "odds over one plus odds".
 
 #### Whole logits by hand {#irt-whole-logits -}
 
-One constant is enough: $e \approx 2.718$. With it, every whole-number distance
-between a child and a task becomes a probability in two lines of arithmetic.
+One constant is enough: $e \approx 2.718$. With it, every whole-number distance between a child and a task becomes a probability in two lines of arithmetic.
 
 ```{r irt-whole-logits-table, echo=FALSE}
 whole_logits <- -2:2
@@ -268,28 +225,15 @@ knitr::kable(
 )
 ```
 
-Read the table downwards and two things appear. First, the odds in each row are the
-odds in the row above multiplied by $2.718$: that, and nothing else, is what "one
-logit further" means. Second, the percentage points gained are not constant. One
-logit adds 23 points in the middle of the scale, 15 points one step further out,
-and the next step, from 2 to 3 logits, would add only 7 ($.881 \to .953$). The same
-distance on the logit scale is a large step in the middle of the percentage scale
-and a small one near its ends.
+Read the table downwards and two things appear. First, the odds in each row are the odds in the row above multiplied by $2.718$: that, and nothing else, is what "one logit further" means. Second, the percentage points gained are not constant. One logit adds 23 points in the middle of the scale, 15 points one step further out, and the next step, from 2 to 3 logits, would add only 7 ($.881 \to .953$). The same distance on the logit scale is a large step in the middle of the percentage scale and a small one near its ends.
 
-The lower half mirrors the upper half. $\frac{1}{1 + e}$ and $\frac{e}{1 + e}$ add
-up to exactly one, so a child one logit *below* a task fails it with the same
-probability, $.731$, with which a child one logit *above* solves it.
+The lower half mirrors the upper half. $\frac{1}{1 + e}$ and $\frac{e}{1 + e}$ add up to exactly one, so a child one logit *below* a task fails it with the same probability, $.731$, with which a child one logit *above* solves it.
 
 :::: {.defbox #def-logit}
 ::: {.titeldefbox}
 <h2>Definition</h2>
 :::
-A **logit** is the natural logarithm of the odds, $\operatorname{logit}(p) =
-\ln\{p/(1-p)\}$. A step of one logit always multiplies the odds by
-$e \approx 2.72$ — from $1:1$ to $2.72:1$, from $2.72:1$ to $7.39:1$ — wherever it
-starts. How many *percentage points* that step adds depends on where it starts:
-23 from $.50$, 15 from $.73$, 7 from $.88$. "Equal distances" in IRT always means
-equal distances on the logit scale, never on the percentage scale.
+A **logit** is the natural logarithm of the odds, $\operatorname{logit}(p) = \ln\{p/(1-p)\}$. A step of one logit always multiplies the odds by $e \approx 2.72$ — from $1:1$ to $2.72:1$, from $2.72:1$ to $7.39:1$ — wherever it starts. How many *percentage points* that step adds depends on where it starts: 23 from $.50$, 15 from $.73$, 7 from $.88$. "Equal distances" in IRT always means equal distances on the logit scale, never on the percentage scale.
 ::::
 
 ```{r irt-logit-ruler, echo=FALSE, fig.cap="The same seven chances on two rulers. Above, the logit scale with equal steps of one logit and the odds belonging to each; below, the percentage scale. The lines show where each logit lands: equal steps above become wide steps in the middle and ever narrower steps towards 0 and 100 per cent.", fig.align='center', out.width="90%", fig.height=3}
@@ -317,42 +261,25 @@ ggplot(ruler) +
   theme_void()
 ```
 
-A higher number means more competence for a person and more difficulty for an
-item, and the two live on the same axis. That is why a Rasch difficulty can be
-printed next to a child's estimate and compared directly, which a percentage
-never can.
+A higher number means more competence for a person and more difficulty for an item, and the two live on the same axis. That is why a Rasch difficulty can be printed next to a child's estimate and compared directly, which a percentage never can.
 
 #### Why this model, and not a richer one {#irt-why-short -}
 
-The Rasch model gives every item the same steepness and nothing but a difficulty.
-That restriction is the point, because it buys three things that no richer model
-keeps:
+The Rasch model gives every item the same steepness and nothing but a difficulty. That restriction is the point, because it buys three things that no richer model keeps:
 
-- **Counting is enough.** On a complete test the raw score contains everything
-  the answers say about a child's competence. Two children with 9 out of 14 get the
-  same estimate, whichever nine tasks they solved.
-- **Comparisons do not depend on the instrument.** Which of two children is
-  stronger does not depend on which tasks they sat, and which of two tasks is harder
-  does not depend on which children answered it. Rasch called this *specific
-  objectivity*.
-- **The model can fail.** Because it is so strict, data can contradict it — which
-  makes a misbehaving item visible instead of absorbing it into an extra parameter.
+- **Counting is enough.** On a complete test the raw score contains everything the answers say about a child's competence. Two children with 9 out of 14 get the same estimate, whichever nine tasks they solved.
+- **Comparisons do not depend on the instrument.** Which of two children is stronger does not depend on which tasks they sat, and which of two tasks is harder does not depend on which children answered it. Rasch called this *specific objectivity*.
+- **The model can fail.** Because it is so strict, data can contradict it — which makes a misbehaving item visible instead of absorbing it into an extra parameter.
 
 :::: {.challenge}
 ::: {.titelchallenge}
 <h2>Your Turn</h2>
 :::
-A child's competence is exactly equal to an item's difficulty. The probability
-that the child answers correctly is `r fitb(0.5, num = TRUE, tol = 0.01)`.
+A child's competence is exactly equal to an item's difficulty. The probability that the child answers correctly is `r fitb(0.5, num = TRUE, tol = 0.01)`.
 
-The same child meets a second item that is one logit *easier*. The probability is
-now closest to `r mcq(c(".50", ".62", answer = ".73", ".88"))`.
+The same child meets a second item that is one logit *easier*. The probability is now closest to `r mcq(c(".50", ".62", answer = ".73", ".88"))`.
 
-True or false: doubling a child's probability of a correct answer always means
-adding the same number of logits, no matter where on the scale you start.
-`r torf(FALSE)` `r hide("Why?")` Probabilities are bounded at 1. Going from .10 to
-.20 is possible; going from .60 to 1.20 is not. Logits are additive in the
-*odds*, not in the probability. `r unhide()`
+True or false: doubling a child's probability of a correct answer always means adding the same number of logits, no matter where on the scale you start. `r torf(FALSE)` `r hide("Why?")` Probabilities are bounded at 1. Going from .10 to .20 is possible; going from .60 to 1.20 is not. Logits are additive in the *odds*, not in the probability. `r unhide()`
 
 `r hide("Solutions")`
 
@@ -364,13 +291,9 @@ adding the same number of logits, no matter where on the scale you start.
 
 ### One Class, Fourteen Tasks {#irt-class}
 
-Now the model meets a classroom. A response model says how data would have arisen,
-so it can be run forwards: write fourteen tasks, give each a difficulty, enrol
-twenty-four children, and let the formula decide who solves what. Because we build
-the class ourselves, we know the truth and can check every estimate against it.
+Now the model meets a classroom. A response model says how data would have arisen, so it can be run forwards: write fourteen tasks, give each a difficulty, enrol twenty-four children, and let the formula decide who solves what. Because we build the class ourselves, we know the truth and can check every estimate against it.
 
-Here is the test. The right-hand column is the only thing the model needs: where
-each task sits on the logit scale.
+Here is the test. The right-hand column is the only thing the model needs: where each task sits on the logit scale.
 
 ```{r irt-task-table, echo=FALSE}
 task_sheet <- data.frame(
@@ -405,8 +328,7 @@ knitr::kable(
 )
 ```
 
-Three lines of R turn that column into a class. There is no library call and no
-model fitting here — this is the Rasch formula, run forwards.
+Three lines of R turn that column into a class. There is no library call and no model fitting here — this is the Rasch formula, run forwards.
 
 ```{r irt-simulate-class, echo=TRUE}
 set.seed(2026)
@@ -422,8 +344,7 @@ responses <- matrix(rbinom(length(prob), size = 1, prob = prob), nrow = 24,
                     dimnames = list(sprintf("P%02d", 1:24), names(difficulty)))
 ```
 
-And this is the result: every child, every task. It is the only data the rest of
-this section uses — 336 zeros and ones.
+And this is the result: every child, every task. It is the only data the rest of this section uses — 336 zeros and ones.
 
 ```{r irt-full-matrix, echo=FALSE}
 full_matrix <- responses
@@ -438,15 +359,9 @@ knitr::kable(
 )
 ```
 
-Two things about this class matter for everything that follows. First, we know the
-truth: the fourteen difficulties and the twenty-four competences are written down
-above, so every estimate can be checked
-against the answer. Second, the data were generated by a *perfect* Rasch model — no
-misfitting item, no guessing, no second dimension. Whatever goes wrong from here is
-not the model's fault. It is the sample size.
+Two things about this class matter for everything that follows. First, we know the truth: the fourteen difficulties and the twenty-four competences are written down above, so every estimate can be checked against the answer. Second, the data were generated by a *perfect* Rasch model — no misfitting item, no guessing, no second dimension. Whatever goes wrong from here is not the model's fault. It is the sample size.
 
-Nobody scored 0 and nobody scored 14, which is lucky and will matter in Section
-\@ref(irt-score-options).
+Nobody scored 0 and nobody scored 14, which is lucky and will matter in Section \@ref(irt-score-options).
 
 ```{r irt-icc-figure, echo=FALSE, fig.cap="Three of the fourteen tasks, drawn as item characteristic curves. All Rasch curves have the same shape and differ only in where they sit; each crosses the dotted line at .50 exactly above its own difficulty.", fig.align='center', out.width="90%"}
 shown_items <- c("count_back", "times_table", "data_table")
@@ -470,11 +385,9 @@ ggplot(icc_data, aes(theta, prob, colour = label)) +
 
 ### Estimating the Model {#irt-r-example}
 
-Three steps: estimate the item difficulties from the matrix, read them, and put
-children and tasks on one picture.
+Three steps: estimate the item difficulties from the matrix, read them, and put children and tasks on one picture.
 
-The package is **eRm**.[^irt-erm] It estimates the Rasch model by *conditional*
-maximum likelihood, the estimator that uses the sufficiency of the raw score.
+The package is **eRm**.[^irt-erm] It estimates the Rasch model by *conditional* maximum likelihood, the estimator that uses the sufficiency of the raw score.
 
 #### Step 1: estimate the model {#irt-step-estimate -}
 
@@ -490,10 +403,7 @@ item_difficulty <- item_difficulty - mean(item_difficulty)
 ```
 
 ::: {.analysis-warning}
-The sign trap. `eRm` returns **easiness** parameters, `TAM` and `mirt` return
-**difficulty**. A whole analysis can silently come out upside down if the
-conversion is skipped. The check takes two seconds: the item everybody solved
-must end up with the *lowest* number.
+The sign trap. `eRm` returns **easiness** parameters, `TAM` and `mirt` return **difficulty**. A whole analysis can silently come out upside down if the conversion is skipped. The check takes two seconds: the item everybody solved must end up with the *lowest* number.
 :::
 
 #### Step 2: read the item table {#irt-step-items -}
@@ -515,24 +425,15 @@ knitr::kable(
 
 Three things to notice, in increasing order of importance.
 
-The ordering of `estimate` is exactly the ordering of `solved`. That is not a
-coincidence and not a weakness — for a complete dichotomous Rasch test, the item
-difficulty estimate is a strictly increasing function of the number of children
-who got the item wrong. Rasch does not reorder the items. What it does is put
-them on a scale with a defined unit, on which the children also live.
+The ordering of `estimate` is exactly the ordering of `solved`. That is not a coincidence and not a weakness — for a complete dichotomous Rasch test, the item difficulty estimate is a strictly increasing function of the number of children who got the item wrong. Rasch does not reorder the items. What it does is put them on a scale with a defined unit, on which the children also live.
 
-The standard errors run from 0.47 to 0.99 logits. The best-measured task in this
-class has a 95% interval about two logits wide.
+The standard errors run from 0.47 to 0.99 logits. The best-measured task in this class has a 95% interval about two logits wide.
 
-And `count_back`, which was generated as the second-easiest task, came out third,
-while `place_value` came out easiest by a full logit. Nothing is wrong with the
-model, the items or the children. There are simply twenty-four of them.
+And `count_back`, which was generated as the second-easiest task, came out third, while `place_value` came out easiest by a full logit. Nothing is wrong with the model, the items or the children. There are simply twenty-four of them.
 
 #### What range do these numbers have? {#irt-ranges -}
 
-The first thing anyone wants after a fit is a sense of what counts as a big number,
-and logits give no help until you have one. The answer follows from the ladder of
-Section \@ref(irt-person-item-scale) and it is worth pinning down once.
+The first thing anyone wants after a fit is a sense of what counts as a big number, and logits give no help until you have one. The answer follows from the ladder of Section \@ref(irt-person-item-scale) and it is worth pinning down once.
 
 ```{r irt-range-table, echo=TRUE}
 distance <- 0:4
@@ -551,41 +452,24 @@ knitr::kable(
 
 That decay is why logits do not run far in practice. Three rules of thumb follow.
 
-- **Item difficulties sit between about $-3$ and $+3$.** Beyond that an item is
-  solved by almost everybody or almost nobody, and its standard error explodes. In
-  this class the range is $-3.70$ to $+3.56$, and the two end items have standard
-  errors of $0.99$ against $0.47$ in the middle.
-- **Person estimates sit between about $-4$ and $+4$.** Above four logits every
-  item is solved with probability $.98$; there is nothing left to measure with.
-  That is why all-right and all-wrong patterns are special (Table
-  \@ref(tab:irt-score-table-display)).
-- **A population spreads over about one logit.** The real VERA reference
-  populations come out at 1.1 to 1.2 logits, so one logit is roughly one standard
-  deviation: large. Half a logit is substantial; a tenth of a logit is nothing.
+- **Item difficulties sit between about $-3$ and $+3$.** Beyond that an item is solved by almost everybody or almost nobody, and its standard error explodes. In this class the range is $-3.70$ to $+3.56$, and the two end items have standard errors of $0.99$ against $0.47$ in the middle.
+- **Person estimates sit between about $-4$ and $+4$.** Above four logits every item is solved with probability $.98$; there is nothing left to measure with. That is why all-right and all-wrong patterns are special (Table \@ref(tab:irt-score-table-display)).
+- **A population spreads over about one logit.** The real VERA reference populations come out at 1.1 to 1.2 logits, so one logit is roughly one standard deviation: large. Half a logit is substantial; a tenth of a logit is nothing.
 
-If a report shows item difficulties from $-8$ to $+8$, something went wrong; if it
-calls a difference of $0.05$ logits meaningful, it is describing noise.
+If a report shows item difficulties from $-8$ to $+8$, something went wrong; if it calls a difference of $0.05$ logits meaningful, it is describing noise.
 
 :::: {.amazing}
 ::: {.titelamazing}
 <h2>Rasch does not tell you which item is harder — you knew that already</h2>
 :::
-With complete data and dichotomous items, the Rasch ranking of items is identical
-to the ranking by percentage correct, and the Rasch ranking of children is
-identical to the ranking by raw score. Every bit of the *ordering* was already in
-the crosstab.
+With complete data and dichotomous items, the Rasch ranking of items is identical to the ranking by percentage correct, and the Rasch ranking of children is identical to the ranking by raw score. Every bit of the *ordering* was already in the crosstab.
 
-What the model adds is everything the ordering cannot do: a unit that means the
-same thing everywhere, a standard error for each number, the ability to compare
-children who sat different tests, and a set of assumptions that the data are
-allowed to contradict. Measurement is not about finding out who is first. It is
-about knowing how far apart people are, and how sure you are.
+What the model adds is everything the ordering cannot do: a unit that means the same thing everywhere, a standard error for each number, the ability to compare children who sat different tests, and a set of assumptions that the data are allowed to contradict. Measurement is not about finding out who is first. It is about knowing how far apart people are, and how sure you are.
 ::::
 
 #### Step 3: put children and tasks on one picture {#irt-step-wright -}
 
-This is Ben Wright's picture, and it is the single most useful output of a Rasch
-analysis.
+This is Ben Wright's picture, and it is the single most useful output of a Rasch analysis.
 
 ```{r irt-wright-map, echo=FALSE, fig.cap="A person-item map. Children above, tasks below, one shared logit axis. The class piles up between -1 and +1.5, where five of the fourteen tasks sit; place_value and estimate_sum are so far outside the class that they measure almost nobody.", fig.align='center', out.width="95%"}
 person <- person.parameter(rasch_fit)
@@ -616,17 +500,11 @@ tasks_panel <- ggplot(task_scale, aes(b, task)) +
 children_panel / tasks_panel + plot_layout(heights = c(1, 2.4))
 ```
 
-A test is **well targeted** when the tasks sit where the children sit. This one is
-not, quite: `estimate_sum` was solved by one child in twenty-four and
-`place_value` by twenty-three, so both spend almost all their information on parts
-of the scale where nobody is standing. Section \@ref(irt-how-many) puts a number
-on what that costs.
+A test is **well targeted** when the tasks sit where the children sit. This one is not, quite: `estimate_sum` was solved by one child in twenty-four and `place_value` by twenty-three, so both spend almost all their information on parts of the scale where nobody is standing. Section \@ref(irt-how-many) puts a number on what that costs.
 
 ### One Child, Five Summaries {#irt-score-options}
 
-Once the items are calibrated, each child's answers give a curve: how plausible each
-competence value is, given exactly this pattern of right and wrong. A person score
-is a summary of that curve, and there are five standard ways to summarise it.
+Once the items are calibrated, each child's answers give a curve: how plausible each competence value is, given exactly this pattern of right and wrong. A person score is a summary of that curve, and there are five standard ways to summarise it.
 
 #### One child, one curve {#irt-person-posterior -}
 
@@ -644,11 +522,9 @@ $$
 p(\theta_p \mid \mathbf{x}_p) \propto L(\theta_p \mid \mathbf{x}_p)\, p(\theta_p).
 $$
 
-The object that matters is the whole curve. A person score is a summary of it —
-or, in the case of a plausible value, a single draw from it.
+The object that matters is the whole curve. A person score is a summary of it — or, in the case of a plausible value, a single draw from it.
 
-Take P16, the strongest child in the class, who answered twelve of the fourteen
-tasks correctly. Three curves, one child:
+Take P16, the strongest child in the class, who answered twelve of the fourteen tasks correctly. Three curves, one child:
 
 ```{r irt-posterior-figure, echo=TRUE, fig.cap="One child, three curves. The likelihood of P16's twelve-out-of-fourteen pattern peaks at 2.63 logits; the population distribution peaks at 0; the posterior lands at 1.68. P16's true competence, which we happen to know, is 1.78 — closer to the shrunken estimate than to the likelihood peak.", fig.align='center', out.width="90%"}
 pattern <- responses["P16", ]
@@ -677,18 +553,10 @@ data.frame(
   theme(legend.position = "top")
 ```
 
-The pull towards the population mean is called **shrinkage**, and it is not a
-flaw. With fourteen items the likelihood is broad, so the population distribution
-still carries real information about where this child probably is — in this case
-it carries the child *closer* to the truth, not further from it. With eighty items
-the likelihood would be narrow and the prior would barely move it.
+The pull towards the population mean is called **shrinkage**, and it is not a flaw. With fourteen items the likelihood is broad, so the population distribution still carries real information about where this child probably is — in this case it carries the child *closer* to the truth, not further from it. With eighty items the likelihood would be narrow and the prior would barely move it.
 
 ::: {.analysis-warning}
-Shrinkage is fair on average and unfair in individual cases. The strongest child
-in a class is systematically pulled down and the weakest is systematically pulled
-up, which is exactly what you do not want if the number is going on a report card
-next to that child's name. This is the main argument for using WLE rather than
-EAP for individual feedback.
+Shrinkage is fair on average and unfair in individual cases. The strongest child in a class is systematically pulled down and the weakest is systematically pulled up, which is exactly what you do not want if the number is going on a report card next to that child's name. This is the main argument for using WLE rather than EAP for individual feedback.
 :::
 
 #### Five summaries of the curve {#irt-score-rules -}
@@ -725,35 +593,21 @@ knitr::kable(
 )
 ```
 
-**EAP** is the posterior mean and **MAP** its highest point: both are stable for
-short tests and extreme patterns, and both are pulled towards the population.
-**WLE**, Warm's bias-corrected likelihood estimate,[^irt-warm] uses no population,
-stays finite for a perfect or an empty score, and is usually the number handed to a
-teacher. **Plausible values** are random draws from the posterior, possibly with
-background variables in it; analysed once per draw and pooled with the
-multiple-imputation rules of Section \@ref(missing-data), they are the right tool
-for population means and group gaps, and the wrong one for a named child.
+**EAP** is the posterior mean and **MAP** its highest point: both are stable for short tests and extreme patterns, and both are pulled towards the population. **WLE**, Warm's bias-corrected likelihood estimate,[^irt-warm] uses no population, stays finite for a perfect or an empty score, and is usually the number handed to a teacher. **Plausible values** are random draws from the posterior, possibly with background variables in it; analysed once per draw and pooled with the multiple-imputation rules of Section \@ref(missing-data), they are the right tool for population means and group gaps, and the wrong one for a named child.
 
 ::: {.analysis-note}
-EAP, MAP and WLE answer: *which single value should stand for this child's
-uncertain competence?* Plausible values answer a different question: *how can a
-later analysis of the whole population keep that uncertainty instead of pretending
-the latent variable was observed?*
+EAP, MAP and WLE answer: *which single value should stand for this child's uncertain competence?* Plausible values answer a different question: *how can a later analysis of the whole population keep that uncertainty instead of pretending the latent variable was observed?*
 :::
 
 #### How far apart they end up {#irt-step-score -}
 
-The scoring rules are all summaries of the same posterior curve, so the interesting question is not how to compute them but
-how far apart they end up. Table \@ref(tab:irt-score-table-display) answers that for
-every score a child could have got on this test.
+The scoring rules are all summaries of the same posterior curve, so the interesting question is not how to compute them but how far apart they end up. Table \@ref(tab:irt-score-table-display) answers that for every score a child could have got on this test.
 
 :::: {.dedicated}
 ::: {.titeldedicated}
 <h2>Truly Dedicated: the four scoring rules in twenty lines</h2>
 :::
-No package is needed for any of this, and writing it out once removes the mystery
-for good. The grid is the posterior drawn above,
-evaluated at 1,201 points; everything else is a different way of pointing at it.
+No package is needed for any of this, and writing it out once removes the mystery for good. The grid is the posterior drawn above, evaluated at 1,201 points; everything else is a different way of pointing at it.
 
 ```{r irt-score-function, echo=TRUE}
 score_pattern <- function(pattern, b, prior_sd = 1) {
@@ -788,13 +642,7 @@ score_pattern <- function(pattern, b, prior_sd = 1) {
 }
 ```
 
-Four lines carry the whole argument. `ml`
-returns `NA` when the pattern is all right or all wrong, because the likelihood
-never turns over. `wle` solves Warm's corrected equation instead and therefore
-always returns something. `post` is where the population distribution enters —
-delete the `dnorm()` factor and MAP and EAP stop shrinking. And `SE_WLE` is the
-test information at that point, which is the only line that depends on how many
-items there are.
+Four lines carry the whole argument. `ml` returns `NA` when the pattern is all right or all wrong, because the likelihood never turns over. `wle` solves Warm's corrected equation instead and therefore always returns something. `post` is where the population distribution enters — delete the `dnorm()` factor and MAP and EAP stop shrinking. And `SE_WLE` is the test information at that point, which is the only line that depends on how many items there are.
 ::::
 
 ```{r irt-score-table-class, echo=TRUE}
@@ -839,32 +687,17 @@ as.data.frame(score_table) %>%
   theme(legend.position = "top")
 ```
 
-Between raw scores 5 and 10 all four rules agree to within a tenth of a logit.
-Outside that band they diverge by more than two logits. The choice of scoring rule
-is irrelevant for the middle of the class and decisive for its edges — which is
-precisely where individual decisions about children tend to get made.
-The rules separate most when the test is short, when the pattern is all right or
-all wrong, and when a child sits far from where the items are.
+Between raw scores 5 and 10 all four rules agree to within a tenth of a logit. Outside that band they diverge by more than two logits. The choice of scoring rule is irrelevant for the middle of the class and decisive for its edges — which is precisely where individual decisions about children tend to get made. The rules separate most when the test is short, when the pattern is all right or all wrong, and when a child sits far from where the items are.
 
 :::: {.challenge}
 ::: {.titelchallenge}
 <h2>Your Turn</h2>
 :::
-In the score table, the child with 7 correct out of 14 has a WLE standard error of
-`r fitb(0.67, num = TRUE, tol = 0.02)` logits — the smallest anywhere in the
-table. Multiply it by 1.96 and double it: the 95% interval for the best-measured
-child in this class is about `r fitb(2.6, num = TRUE, tol = 0.3)` logits wide.
+In the score table, the child with 7 correct out of 14 has a WLE standard error of `r fitb(0.67, num = TRUE, tol = 0.02)` logits — the smallest anywhere in the table. Multiply it by 1.96 and double it: the 95% interval for the best-measured child in this class is about `r fitb(2.6, num = TRUE, tol = 0.3)` logits wide.
 
-The child who got everything right has no ML estimate because
-`r mcq(c("the likelihood is flat", answer = "the likelihood keeps rising and never turns over", "the raw score is not sufficient", "eRm refuses to compute it"))`.
+The child who got everything right has no ML estimate because `r mcq(c("the likelihood is flat", answer = "the likelihood keeps rising and never turns over", "the raw score is not sufficient", "eRm refuses to compute it"))`.
 
-True or false: because MAP and EAP always produce a number, they are the safer
-choice for reporting an individual child's competence. `r torf(FALSE)`
-`r hide("Why not?")` They produce a number by borrowing it from the population
-distribution. For a child at the edge of the class, a large part of the reported
-score is an assumption about children in general rather than evidence about this
-child. WLE borrows less, and its standard error tells you honestly how little the
-test knew. `r unhide()`
+True or false: because MAP and EAP always produce a number, they are the safer choice for reporting an individual child's competence. `r torf(FALSE)` `r hide("Why not?")` They produce a number by borrowing it from the population distribution. For a child at the edge of the class, a large part of the reported score is an assumption about children in general rather than evidence about this child. WLE borrows less, and its standard error tells you honestly how little the test knew. `r unhide()`
 
 `r hide("Solutions")`
 
@@ -876,30 +709,24 @@ test knew. `r unhide()`
 
 ### How Many Children, How Many Items? {#irt-how-many}
 
-Now the question this section was really written for. Would one pupil do? Are
-five items enough? What is the minimum?
+Now the question this section was really written for. Would one pupil do? Are five items enough? What is the minimum?
 
-The answer starts with a distinction that most of the confusion hides behind.
-A Rasch analysis does **two different jobs**, and they consume two different
-resources.
+The answer starts with a distinction that most of the confusion hides behind. A Rasch analysis does **two different jobs**, and they consume two different resources.
 
 :::: {.defbox #def-calibration}
 ::: {.titeldefbox}
 <h2>Definition</h2>
 :::
-**Calibration** estimates the item parameters. Its currency is *persons*: every
-additional child sharpens every item difficulty.
+**Calibration** estimates the item parameters. Its currency is *persons*: every additional child sharpens every item difficulty.
 
-**Measurement** estimates one person's competence given calibrated items. Its
-currency is *items*: every additional task sharpens that one child's estimate.
+**Measurement** estimates one person's competence given calibrated items. Its currency is *items*: every additional task sharpens that one child's estimate.
 
 Neither resource can be exchanged for the other.
 ::::
 
 #### Can one pupil be enough? {#irt-one-pupil -}
 
-For calibration, no — and not for a subtle statistical reason. Ask the class data
-itself:
+For calibration, no — and not for a subtle statistical reason. Ask the class data itself:
 
 ```{r irt-minimum-children, echo=TRUE, warning=FALSE}
 try_calibration <- function(n) {
@@ -919,21 +746,12 @@ knitr::kable(
 )
 ```
 
-With **one** child, all fourteen items are constant. Of course they are: that
-child either solved a task or did not, so every item is 0 or 1 for the whole
-sample. There is nothing left to compare. The difficulty of an item is a
-statement about how children *differ* on it, and a sample of one has no
-differences in it.
+With **one** child, all fourteen items are constant. Of course they are: that child either solved a task or did not, so every item is 0 or 1 for the whole sample. There is nothing left to compare. The difficulty of an item is a statement about how children *differ* on it, and a sample of one has no differences in it.
 
-With two children the model still cannot run; with three it runs on nine of the
-fourteen items with standard errors of 1.3 logits, which is another way of saying
-it has learned nothing. Only at twenty children does every item survive.
+With two children the model still cannot run; with three it runs on nine of the fourteen items with standard errors of 1.3 logits, which is another way of saying it has learned nothing. Only at twenty children does every item survive.
 
 ::: {.analysis-takeaway}
-One pupil can never calibrate an item. One pupil *can* be measured — provided
-somebody else already calibrated the items. That is not a technicality; it is the
-entire business model of educational assessment: calibrate once on thousands of
-children, then score everybody afterwards against the fixed table of difficulties.
+One pupil can never calibrate an item. One pupil *can* be measured — provided somebody else already calibrated the items. That is not a technicality; it is the entire business model of educational assessment: calibrate once on thousands of children, then score everybody afterwards against the fixed table of difficulties.
 :::
 
 #### Are five items enough? {#irt-five-items -}
@@ -947,9 +765,7 @@ short <- responses[, c("number_line", "sub_2digit", "times_table",
 table(rowSums(short))
 ```
 
-Four children got none of the five right and four got all five. That is **eight
-of twenty-four** — a third of the class — for whom maximum likelihood has no
-answer at all. And for the rest:
+Four children got none of the five right and four got all five. That is **eight of twenty-four** — a third of the class — for whom maximum likelihood has no answer at all. And for the rest:
 
 ```{r irt-five-items-reliability, echo=TRUE}
 short_fit    <- RM(short)
@@ -959,19 +775,15 @@ c(five_items     = round(SepRel(short_person)$sep.rel, 3),
   fourteen_items = round(SepRel(person)$sep.rel, 3))
 ```
 
-Person separation reliability collapses from **0.73 to 0.01**. The five-item
-test does not rank the children badly; it barely ranks them at all, because the
-measurement error is as large as the differences between them.
+Person separation reliability collapses from **0.73 to 0.01**. The five-item test does not rank the children badly; it barely ranks them at all, because the measurement error is as large as the differences between them.
 
-The arithmetic behind that is short enough to do by hand. For a Rasch model the
-standard error of one person's estimate is
+The arithmetic behind that is short enough to do by hand. For a Rasch model the standard error of one person's estimate is
 
 $$
 \text{se}(\hat\theta_p) = \frac{1}{\sqrt{\sum_i p_i (1 - p_i)}},
 $$
 
-and $p(1-p)$ is at most $0.25$, reached when the item is exactly at the child's
-level. So even a *perfectly targeted* test cannot beat
+and $p(1-p)$ is at most $0.25$, reached when the item is exactly at the child's level. So even a *perfectly targeted* test cannot beat
 
 $$
 \text{se}(\hat\theta_p) \ge \frac{2}{\sqrt{k}} .
@@ -991,23 +803,16 @@ knitr::kable(
 
 Reading the table as a set of rules of thumb:
 
-- **fewer than 10 items**: enough to sort a class roughly, not enough to say
-  anything about an individual child;
+- **fewer than 10 items**: enough to sort a class roughly, not enough to say anything about an individual child;
 - **20 items**: reliability around .83, the usual floor for classroom feedback;
-- **30–40 items**: reliability .88–.91, which is where a test that carries
-  consequences for individuals should start;
-- **60 items**: reliability .94, and now the booklet is longer than a Year 3
-  child's attention span, which is why large-scale assessments give every child a
-  *different* subset and let the model link them.
+- **30–40 items**: reliability .88–.91, which is where a test that carries consequences for individuals should start;
+- **60 items**: reliability .94, and now the booklet is longer than a Year 3 child's attention span, which is why large-scale assessments give every child a *different* subset and let the model link them.
 
-So: five items is not enough for anything you would want to do with a single
-child. Fourteen — the classroom test in this section — is enough to see the shape
-of a class and not enough to talk about Marie.
+So: five items is not enough for anything you would want to do with a single child. Fourteen — the classroom test in this section — is enough to see the shape of a class and not enough to talk about Marie.
 
 #### How many children for the items? {#irt-how-many-children -}
 
-The other resource. This simulation repeats the whole calibration a hundred times
-for each sample size and records how precisely the items come out.
+The other resource. This simulation repeats the whole calibration a hundred times for each sample size and records how precisely the items come out.
 
 ```{r irt-calibration-simulation, echo=TRUE, cache=TRUE}
 set.seed(451)
@@ -1041,17 +846,11 @@ knitr::kable(
 )
 ```
 
-This reproduces, from scratch, the rule of thumb that Rasch practitioners have
-used since Linacre's one-page note in 1994: roughly **30 persons** for a rough
-sense of an item's difficulty, **100–150** for $\pm 0.3$ logits, and
-**250 or more** when the calibration will be reused as an anchor for other
-tests.[^irt-linacre] A single class of twenty-four is a factor of ten short of
-the last of those.
+This reproduces, from scratch, the rule of thumb that Rasch practitioners have used since Linacre's one-page note in 1994: roughly **30 persons** for a rough sense of an item's difficulty, **100–150** for $\pm 0.3$ logits, and **250 or more** when the calibration will be reused as an anchor for other tests.[^irt-linacre] A single class of twenty-four is a factor of ten short of the last of those.
 
 #### The experiment that settles it {#irt-two-resources -}
 
-Put both levers in one table. Same simulated world, same model; once with eight
-classes instead of one, once with twenty-eight tasks instead of fourteen.
+Put both levers in one table. Same simulated world, same model; once with eight classes instead of one, once with twenty-eight tasks instead of fourteen.
 
 ```{r irt-two-resources, echo=TRUE, cache=TRUE}
 make_class <- function(n_children, item_difficulty, seed = 2026) {
@@ -1091,31 +890,21 @@ knitr::kable(
 
 Read the four rows twice, once down each column.
 
-Down `item_se`: 0.59, **0.19**, 0.58, **0.19**. Only the number of children moves
-it.
+Down `item_se`: 0.59, **0.19**, 0.58, **0.19**. Only the number of children moves it.
 
-Down `child_se`: 0.74, 0.71, **0.51**, **0.50**. Only the number of items moves
-it.
+Down `child_se`: 0.74, 0.71, **0.51**, **0.50**. Only the number of items moves it.
 
 ::: {.analysis-takeaway}
-More children calibrate items. More items measure children. A teacher who wants
-to know more about *her class* needs a longer test; a ministry that wants to
-build an item bank needs more schools. Testing more children with the same short
-test improves the item parameters beautifully and tells you almost nothing new
-about any individual child.
+More children calibrate items. More items measure children. A teacher who wants to know more about *her class* needs a longer test; a ministry that wants to build an item bank needs more schools. Testing more children with the same short test improves the item parameters beautifully and tells you almost nothing new about any individual child.
 :::
 
 :::: {.challenge}
 ::: {.titelchallenge}
 <h2>Your Turn</h2>
 :::
-Frau Berger wants a 95% interval no wider than 2 logits for each child, so a
-standard error of about 0.5. Using $\text{se} \ge 2/\sqrt{k}$, the smallest number
-of perfectly targeted items that could achieve it is `r fitb(16, num = TRUE, tol = 0.5)`.
+Frau Berger wants a 95% interval no wider than 2 logits for each child, so a standard error of about 0.5. Using $\text{se} \ge 2/\sqrt{k}$, the smallest number of perfectly targeted items that could achieve it is `r fitb(16, num = TRUE, tol = 0.5)`.
 
-Her colleague suggests testing all eight Year 3 classes with the same fourteen
-tasks instead, "because more data is better". After that, each child's standard
-error will be `r mcq(c("about half as large", "about a third as large", answer = "essentially unchanged", "impossible to say"))`.
+Her colleague suggests testing all eight Year 3 classes with the same fourteen tasks instead, "because more data is better". After that, each child's standard error will be `r mcq(c("about half as large", "about a third as large", answer = "essentially unchanged", "impossible to say"))`.
 
 `r hide("Solutions")`
 
@@ -1127,19 +916,10 @@ error will be `r mcq(c("about half as large", "about a third as large", answer =
 
 ### What to Take Away {#irt-connections}
 
-A raw score confounds the child with the sheet of paper. The Rasch model separates
-them with one subtraction, $\theta_p - b_i$, read on a logit scale on which one unit
-multiplies the odds of success by $e$. Run forwards, the model turned fourteen
-difficulties into a class; run backwards, it recovered the difficulties from 336
-zeros and ones, put children and tasks on one axis, and summarised each child's
-uncertain competence in five ways that agree in the middle of the class and part
-company at its edges.
+A raw score confounds the child with the sheet of paper. The Rasch model separates them with one subtraction, $\theta_p - b_i$, read on a logit scale on which one unit multiplies the odds of success by $e$. Run forwards, the model turned fourteen difficulties into a class; run backwards, it recovered the difficulties from 336 zeros and ones, put children and tasks on one axis, and summarised each child's uncertain competence in five ways that agree in the middle of the class and part company at its edges.
 
 ::: {.analysis-takeaway}
-More children buy better items; more items buy better children; neither can stand in
-for the other. One class can be described but not calibrated, and one child can be
-measured only against items somebody else calibrated. So far each hidden variable was
-measured on its own; Section \@ref(structural-equations) connects them.
+More children buy better items; more items buy better children; neither can stand in for the other. One class can be described but not calibrated, and one child can be measured only against items somebody else calibrated. So far each hidden variable was measured on its own; Section \@ref(structural-equations) connects them.
 :::
 
 ### Readings {#irt-readings -}
