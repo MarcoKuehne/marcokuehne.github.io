@@ -367,6 +367,27 @@ modelsummary(title = 'Categorical Predictor.',
 
 <!-- ` parallel1$coefficients[1] + 185 * parallel1$coefficients[2] = 90.55837` -->
 
+:::: {.challenge}
+::: {.titelchallenge}
+<h2>Your Turn</h2>
+:::
+Use the coefficients of the tables above and round to whole euros.
+
+1. What is the mean income of women, according to the dummy model? `r fitb(36098, num = TRUE, tol = 2)`
+2. Which income does the parallel slopes model predict for a woman of 40? `r fitb(33871, num = TRUE, tol = 3)`
+3. By how much does the predicted income of a *man* differ between 40 and 50? `r fitb(5013, num = TRUE, tol = 3)`
+4. And of a woman? `r mcq(c("less", answer = "by the same amount", "more"))`
+
+`r hide("Solutions")`
+
+1. $45{,}498.875 - 9{,}401.118 = 36{,}097.76$. The constant is the mean of the men, the coefficient the difference.
+2. $22{,}487.063 + 501.348 \cdot 40 - 8{,}670.282 = 33{,}870.70$.
+3. Ten years at 501.348 euros each: $5{,}013.48$.
+4. The slopes are parallel. The model does not allow anything else; Section \@ref(interactions) lifts this restriction.
+
+`r unhide()`
+::::
+
 ### Model Comparison {#model-comparison}
 
 ```{r lin-model-comparison, warning=FALSE, message=FALSE}
@@ -498,7 +519,12 @@ Here are the interpretations:
 * Linear-Log: For each additional 1% increase in age, we expect the annual income to increase by `r round(linear_log$coefficients[2]/100, 0)` € For a 30-year-old, additional 1% or 3.6 month are expected to increase annual income by `r round(linear_log$coefficients[2]/100, 0)`  €. 
 ::::
 
-Of course other mathematical transformations are possible and some are common, for example the square root or polynomial transformation (the power of two or three). @stutzer2008stress study the effect of commuting time (and commuting time squared) on life satisfaction (Tables 1 to 4). 
+Of course other mathematical transformations are possible and some are common, for example the square root or polynomial transformation (the power of two or three). @stutzer2008stress study the effect of commuting time (and commuting time squared) on life satisfaction (Tables 1 to 4).
+
+::: {.analysis-takeaway}
+Each coefficient is a comparison: one more unit of a continuous variable, one group against the reference group, always with the other predictors held constant. $R^2$ says how much of the variation the model accounts for, not whether the model is right. The outcome was continuous so far; Section \@ref(logistic-models) takes up outcomes with only two values.
+:::
+ 
 
 <!-- square root of time -->
 <!-- https://www.tandfonline.com/doi/abs/10.1080/09644008.2016.1266481 -->

@@ -48,7 +48,7 @@ mapview(FFO.spdf, zcol = "name", layer.name = "University", map = map)
 Latitude and longitude are geographic coordinates used to specify locations on the Earth's surface. They are used to precisely determine a point's position in terms of its north-south and east-west positions.
 
 ```{r lon_lat, echo=FALSE, fig.cap="Longitude lines are perpendicular to and latitude lines are parallel to the Equator.", out.width='80%', fig.align='center'}
-knitr::include_graphics("https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/FedStats_Lat_long.svg/1280px-FedStats_Lat_long.svg.png")
+knitr::include_graphics("images/external/latitude-longitude.png")
 ```
 
 **Latitude** measures the north-south position of a point on the Earth. The equator is defined as 0 degrees latitude, and it divides the Earth into the Northern Hemisphere (positive latitudes) and the Southern Hemisphere (negative latitudes). The range of latitude extends from -90 degrees (South Pole) to +90 degrees (North Pole).
@@ -73,7 +73,7 @@ Europe is a continent located entirely in the Northern Hemisphere and mostly in 
 - Longitude Range: Approximately 25 degrees West to 45 degrees East.
     
 ```{r europe_lat_long, echo=FALSE, fig.cap="Europe c. 650.", out.width='80%', fig.align='center'}
-knitr::include_graphics("https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Europe_around_650.jpg/1920px-Europe_around_650.jpg")
+knitr::include_graphics("images/external/europe-650.jpg")
 ```
 
 #### Angles and Degrees
@@ -247,8 +247,9 @@ Distances are determined by the choice of a distance formula, and considerations
 library(geosphere)
 
 # Define the coordinates of New York City and London
-coord_nyc <- c(40.7128, -74.0060)  # New York City
-coord_ldn <- c(51.5074, -0.1278)   # London
+# geosphere expects longitude first, then latitude
+coord_nyc <- c(-74.0060, 40.7128)  # New York City
+coord_ldn <- c(-0.1278, 51.5074)   # London
 
 # Haversine Distance
 haversine_distance <- distHaversine(coord_nyc, coord_ldn)
@@ -270,6 +271,24 @@ kable(caption = "The same pair of coordinates measured three ways; only the Vinc
   kable_styling("striped", full_width = FALSE) %>% 
   add_header_above(c("Distance between New York and London" = 2))
 ```
+
+:::: {.challenge}
+::: {.titelchallenge}
+<h2>Your Turn</h2>
+:::
+1. Convert 48° 30' 0" to decimal degrees. `r fitb(48.5, num = TRUE, tol = 0.001)`
+2. New York lies at 74.006° West. What is its longitude as a signed number? `r fitb(-74.006, num = TRUE, tol = 0.01)`
+3. Two points have the same longitude and different latitudes. How do they lie to each other?
+   `r mcq(c("one east of the other", answer = "one north of the other", "at the same place"))`
+
+`r hide("Solutions")`
+
+1. $48 + 30/60 + 0/3600 = 48.5$.
+2. West of Greenwich the longitude is negative.
+3. Latitude measures north and south, longitude east and west.
+
+`r unhide()`
+::::
 
 ### Points And Polygons {#points-and-polygons}
 
@@ -334,7 +353,7 @@ for (i in seq(10, 100, by = 10)) {
 
 
 ```{r ger_shape, echo=FALSE, fig.cap="Shape of Germany.", out.width='80%', fig.align='center'}
-knitr::include_graphics("https://upload.wikimedia.org/wikipedia/commons/c/cb/Germany_shape.svg")
+knitr::include_graphics("images/external/germany-shape.svg")
 ```
 
 #### Shapefiles
@@ -574,12 +593,7 @@ ggplot(Germany_map, aes(x = long, y = lat, group = group)) +
 
 ```
 
-
-
-
-
-
-
-
-
+::: {.analysis-takeaway}
+A place is a pair of numbers, latitude for north and south, longitude for east and west, plus the reference system they belong to. Points mark places, polygons mark areas, and every flat map bends the round earth a little. Chapter \@ref(imperfect-data) deals with data that have gaps.
+:::
 

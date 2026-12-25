@@ -82,6 +82,13 @@ With ten or twenty variables — an ordinary regression in social science — th
 Twenty variables, each missing on exactly 5 % of cases, missing independently of one another. What share of rows is complete? Compute $0.95^{20}$ and give the result as a percentage, rounded to the nearest whole number: `r fitb(36, num = TRUE, tol = 1)` %
 
 Now the more useful question. If you found that only 36 % of your rows were complete, would the right response be to (a) run the model on those rows and note the reduced $n$, or (b) find out *which* 64 % disappeared? `r mcq(c("(a)", answer = "(b)", "Both are equally good"))`
+
+`r hide("Solutions")`
+
+- **36 per cent:** each variable is present in 95 per cent of the rows, so all twenty are present in $0.95^{20} = 0.358$ of them.
+- **(b):** a smaller $n$ only costs precision. If the lost 64 per cent differ from the others, the result is wrong, and a larger sample does not repair it.
+
+`r unhide()`
 ::::
 
 ### How Absence Gets Written Down {#md-codes}
@@ -237,6 +244,13 @@ A variable that is 40 % missing looks perfectly healthy in the first output. Mak
 `v <- c(3, NA, 1, 2)`. What does `length(sort(v))` return? `r fitb(3, num = TRUE)`
 
 And is this statement true or false: *`na.rm = TRUE` gives the same answer as an analysis with no missing data.* `r torf(FALSE)`
+
+`r hide("Solutions")`
+
+- **3:** `sort()` silently drops the `NA`, and three values remain. This is why `length()` after `sort()` is a trap.
+- **False:** `na.rm = TRUE` calculates the mean of the values that are left. This equals the mean without gaps only if the gaps are unrelated to the values.
+
+`r unhide()`
 ::::
 
 ### Why Everyone Does Complete-Case Analysis {#md-listwise}
@@ -422,6 +436,12 @@ That single table changes the analysis. Any summer average computed from complet
 <h2>Your Turn</h2>
 :::
 Given that June is nearly absent, is the complete-case mean of `Ozone` more likely to be too high or too low? Think about which months are over-represented among the survivors. `r mcq(c(answer = "too high", "too low", "unbiased"))`
+
+`r hide("Solutions")`
+
+- **Too high:** June is a month with low ozone, and it is almost absent. The hotter months, with more ozone, count for too much.
+
+`r unhide()`
 ::::
 
 ### What Can Be Done {#md-remedies}
@@ -608,6 +628,13 @@ The **standard errors** complete the indictment. Mean imputation claims the grea
 Set `M <- 50` and rerun the loop. Does the pooled estimate change much? Does the standard error?
 
 Then remove `Wind` from the imputation model and rerun. What happens to $B$, and why?
+
+`r hide("Solutions")`
+
+- **`M <- 50`:** the estimate hardly moves (41.4 before, 41.3 after), and the standard error stays near 2.7. More imputations make the answer more stable, but they bring no new information.
+- **Without `Wind`:** the model predicts ozone less well, and its residual standard deviation rises from 21.4 to 22.9. The imputed values scatter more, the data sets disagree more, and $B$ grows (with 50 imputations from 0.45 to 0.52).
+
+`r unhide()`
 ::::
 
 #### On the shoulders of giants {#md-remedy-mice}
@@ -730,7 +757,7 @@ The same quotation appears in Section \@ref(the-reality-behind-the-data), where 
 The pattern of what is absent tells you something about the process that produced your data, and every method of handling it — including doing nothing — encodes an assumption about that process. The assumption cannot be tested. It can be stated, defended, and varied.
 :::
 
-[^md-wald]: Wald, A., *A Method of Estimating Plane Vulnerability Based on Damage of Survivors*, Statistical Research Group, Columbia University, 1943; reprinted by the Center for Naval Analyses in 1980, <https://www.cna.org/analyses/1980/a-method-of-estimating-plane-vulnerability>. The widely circulated diagram of a bomber covered in red dots is a modern illustration, not part of Wald's memoranda. See also <a href="https://en.wikipedia.org/wiki/Survivorship_bias" class="fancy-link"> <img src="https://upload.wikimedia.org/wikipedia/commons/9/97/Wikipedia-logo_thue.png" alt="Wikipedia icon" class="wikipedia-icon"> Survivorship bias</a>.
+[^md-wald]: Wald, A., *A Method of Estimating Plane Vulnerability Based on Damage of Survivors*, Statistical Research Group, Columbia University, 1943; reprinted by the Center for Naval Analyses in 1980, <https://www.cna.org/analyses/1980/a-method-of-estimating-plane-vulnerability>. The widely circulated diagram of a bomber covered in red dots is a modern illustration, not part of Wald's memoranda. See also <a href="https://en.wikipedia.org/wiki/Survivorship_bias" class="fancy-link"> <img src="images/external/wikipedia-logo.png" alt="Wikipedia icon" class="wikipedia-icon"> Survivorship bias</a>.
 
 [^md-digest]: Approximately ten million ballots mailed, about 2.4 million returned; the *Digest* predicted Landon 57 % to Roosevelt 43 %, while Roosevelt took roughly 61 % of the popular vote. See <https://en.wikipedia.org/wiki/Nationwide_opinion_polling_for_the_1936_United_States_presidential_election>.
 

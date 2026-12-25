@@ -361,6 +361,19 @@ The right summary is therefore narrower than the slogan and more useful: *the cl
 7. A colleague reports "we used a Mann-Whitney test because the data were skewed". Explain in one sentence what model they fitted, in the language of this section.
 
 8. You have three measurements on each of 60 patients and analyse them with `lm(y ~ condition)`, forgetting `+ id`. Will your F-statistic be too large or too small, and why? (Compare section \@ref(tm-repeated).)
+
+`r hide("Solutions")`
+
+1. `lm()` turns a factor with four levels into three dummies. The number of levels does not matter.
+2. The model compares two means and assumes the same variance in both groups. This is the classical t-test; Welch's version drops that assumption.
+3. The intercept is the mean of the women, the slope is the difference: $24.500 + 1.122 = 25.622$.
+4. False. The equivalence works in both directions: the t-test inherits the assumptions of the linear model.
+5. True. A clear trend concentrates the evidence in one coefficient, while the unordered test spreads it over five.
+6. The Kolmogorov-Smirnov test compares two whole distributions, not means of values or ranks.
+7. For example: they replaced the outcome by its ranks and fitted a linear model with one group dummy to them.
+8. Too small. Without `id`, the stable differences between patients end up in the residual variance, and $F$ divides by it.
+
+`r unhide()`
 ::::
 
 [^tm-lindeloev]: Lindeløv, J. K., *Common statistical tests are linear models (or: how to teach stats)*, 2019, <https://lindeloev.github.io/tests-as-linear/>. The accompanying one-page cheat sheet tabulates each test, its built-in R function, the equivalent `lm()` call, and whether the correspondence is exact or approximate. The idea itself is older — it is the standard view in the general-linear-model literature — but Lindeløv's presentation is what made it teachable.

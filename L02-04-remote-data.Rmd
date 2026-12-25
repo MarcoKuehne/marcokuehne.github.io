@@ -220,6 +220,24 @@ Three habits cover most projects.
 
 An API key is a password. Never write it into a script and never commit it to Git — put it in your `.Renviron` file, which `usethis::edit_r_environ(scope = "project")` opens for you, and read it with `Sys.getenv("MY_API_KEY")`. Services such as [GitGuardian](https://www.gitguardian.com/) exist because this rule is broken constantly.
 
+:::: {.challenge}
+::: {.titelchallenge}
+<h2>Your Turn</h2>
+:::
+1. Which SQL clause keeps only certain rows? `r fitb("WHERE", ignore_case = TRUE)`
+2. In the World Bank URL, which three letters replace `MHL` to get Germany? `r fitb("DEU", ignore_case = TRUE)`
+3. Where does `collect()` belong?
+   `r mcq(c("at the beginning, so that R has the data", answer = "at the end, after filtering and summarising", "it makes no difference"))`
+
+`r hide("Solutions")`
+
+1. `WHERE` does for SQL what `filter()` does for `dplyr`.
+2. The country is one part of the address, so changing it changes the question.
+3. The server should do the work and send only the short answer. At the beginning, `collect()` would first bring the whole table to your computer.
+
+`r unhide()`
+::::
+
 ### The same idea twice {#the-same-idea-twice}
 
 The two halves of this section were the same manoeuvre.
@@ -237,3 +255,8 @@ The last row is the real difference. In a database you may ask anything the sche
 The two even meet. Some open-data platforms accept SQL *through* the URL: the Socrata portals used by many public administrations take a `$query=SELECT ... WHERE ... GROUP BY ...` parameter, and PostgREST turns an entire PostgreSQL database into a web API without writing a line of server code. Once you see that, the distinction becomes a matter of packaging rather than of principle.
 
 And both share a discipline worth carrying into the next chapters: **ask for little, ask rarely, keep a copy of the answer.** Filter before you `collect()`. Save the result of an API call instead of repeating it at every render. Your future self, the server owner, and anyone rebuilding your analysis in three years will all be better off.
+
+::: {.analysis-takeaway}
+Leave large tables where they are and send a question instead, in SQL to a database or as a URL to an API. Filter first, collect last, and keep a copy of the answer. Section \@ref(files-and-formats) shows in which format to keep it.
+:::
+

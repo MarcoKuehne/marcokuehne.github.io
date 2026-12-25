@@ -201,6 +201,14 @@ Would that interaction appear in the synthetic data? `r mcq(c("Yes, it is in the
 Now add `Age:Academic.level` to `f_sem`, regenerate, and check whether the interaction reappears.
 
 Then try to recover the lost tail. Replace the normal residual in step 4 with a draw from the *observed* age residuals (`sample(residuals(f_age), n, replace = TRUE)`). Does the 42-year-old come back? What have you given up in exchange?
+
+`r hide("Solutions")`
+
+- **No:** step 5 contains one slope for age. Whatever the model does not contain cannot be in the data it generates.
+- **With `Age:Academic.level`** the interaction returns, because now the model knows about it.
+- **The lost tail:** usually it does come back. The residuals of the two 42-year-olds are now in the bowl, and in about five of six synthetic files somebody of 40 or older is drawn. The price is privacy: you reuse real residuals of real people, and it was the rare ones who could be recognised.
+
+`r unhide()`
 ::::
 
 #### On the shoulders of giants {#syn-synthpop}

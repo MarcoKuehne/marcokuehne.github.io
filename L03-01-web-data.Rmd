@@ -86,7 +86,7 @@ dim(paintings_raw)
 names(paintings_raw)
 ```
 
-Ninety-odd rows and eleven columns, in three lines of code. Everything after this point is cleaning.
+A hundred and thirty rows and eleven columns, in three lines of code. Everything after this point is cleaning.
 
 #### Cleaning {#web-paintings-clean}
 
@@ -125,7 +125,7 @@ datatable(caption = "The cleaned Wikipedia ranking: one row per painting, with a
   formatRound("price_musd", digits = 1)
 ```
 
-Four clean columns, sortable and searchable. Ninety paintings that were text on a website a minute ago.
+Four clean columns, sortable and searchable. A hundred and thirty paintings that were text on a website a minute ago.
 
 #### Visualising {#web-paintings-visualise}
 
@@ -158,11 +158,29 @@ paintings %>%
 
 Three things could still go wrong, and it is worth naming them before they bite.
 
-* **The page changes.** Column names, footnotes and row order on Wikipedia are edited by strangers. Our chunk downloads the live page at *every* render, so a rename tomorrow breaks the book today. Keeping a local copy of the page — or of the cleaned result — is the cure.
+* **The page changes.** Column names, footnotes and row order on Wikipedia are edited by strangers. A chunk that downloads the live page at *every* render breaks the book as soon as a column is renamed. That is why we work with a local copy.
 * **The numbers are not comparable.** Prices are converted from euros, pounds and yen at different exchange rates, and inflation adjustment is a second column for a reason. Scraping gives you values, not meaning.
 * **A table is a luxury.** Most websites publish numbers as sentences, in expandable boxes, or as a PDF link.
 
 The next example has exactly that problem, so we will have to describe *where* a value sits before we can read it.
+
+:::: {.challenge}
+::: {.titelchallenge}
+<h2>Your Turn</h2>
+:::
+1. What does `parse_number("$450.3 million")` return? `r fitb(450.3, num = TRUE, tol = 0.01)`
+2. You need a table from a website. What do you try first?
+   `r mcq(c("write a scraper", answer = "look for a download button or an API", "copy the numbers by hand"))`
+3. True or false: `html_element("table.wikitable")` returns all tables with this class. `r torf(FALSE)`
+
+`r hide("Solutions")`
+
+1. The function drops the dollar sign and the word and keeps the number.
+2. A file or an API is made for programs and changes less often. Scraping is the second idea.
+3. False. The singular returns the first match. `html_elements()` with an *s* returns all of them.
+
+`r unhide()`
+::::
 
 ### Student numbers at Viadrina {#student-numbers-at-viadrina}
 
@@ -506,3 +524,8 @@ Two pages, two techniques, one lesson. The Wikipedia ranking was structured by s
 That reconstruction is always a little bit fragile. Column names change, wordings change, a redesign moves everything. So scraping earns its place only when the friendlier routes are closed: no download, no database, no API, and nobody to ask. Then it is a genuinely powerful skill, and `rvest` plus a handful of regular expressions will get you a surprisingly long way.
 
 When those routes *are* open, take them. [Remote Data](#remote-data) shows what the same work looks like when the provider hands you a query interface instead of a page: no selectors, no snapshots, no repair work in two years.
+
+::: {.analysis-takeaway}
+Scraping means finding where a value sits on a page, picking it, and cleaning it. It works until somebody redesigns the page, so save a copy and look for a download or an API first. Section \@ref(text-data) turns from numbers on web pages to words.
+:::
+

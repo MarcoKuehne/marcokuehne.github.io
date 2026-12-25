@@ -53,6 +53,15 @@ report that the programme worked?
 
 Which of the two groups' *levels* matters to the estimate?
 `r mcq(c("the treated group's", "the comparison group's", answer = "neither - only the two changes enter"))`
+
+`r hide("Solutions")`
+
+- **3:** $(46 - 40) - (53 - 50) = 6 - 3$.
+- **−2:** $(46 - 40) - (58 - 50) = 6 - 8$.
+- **No:** the comparison group shows what would have happened anyway, and that was a gain of eight points.
+- **Neither:** add 100 to all values of one group and the result stays the same.
+
+`r unhide()`
 ::::
 
 
@@ -100,6 +109,15 @@ Which of the two is the right specification?
 
 True or false: taking a log of the outcome is a presentational choice with no
 consequences for identification. `r torf(FALSE)`
+
+`r hide("Solutions")`
+
+- **2 and 4:** $12 - 10$ and $24 - 20$.
+- **Parallel in logs:** both wages rose by 20 per cent.
+- **Neither is right in general:** we must say what the treated group would have done without the treatment, either the same number of euros or the same percentage.
+- **False:** the two versions assume different counterfactuals and can give different answers.
+
+`r unhide()`
 ::::
 
 
@@ -188,6 +206,15 @@ Effects grow with exposure. That is the ingredient which will later break
 
 And the `divergent` argument, used later, switches on
 `r mcq(c("a treatment effect", answer = "a violation of parallel trends", "a spillover"))`.
+
+`r hide("Solutions")`
+
+- **Four points below:** the design compares changes, so a constant gap cancels.
+- **−0.30 a year:** a school that only holds its level has done better than expected.
+- **Growing effects:** two-way fixed effects later uses schools with growing gains as a comparison.
+- **`divergent`** lets the two groups drift apart even without a programme. This is exactly what the assumption forbids.
+
+`r unhide()`
 ::::
 
 
@@ -267,6 +294,15 @@ And a small arithmetic check on the note above. The funded schools gained 1.50
 and were credited with 1.80. If the year had been worth $+0.60$ to everybody
 instead of $-0.30$, the programme would have been credited with
 `r fitb(0.9, tol = 0.05)`.
+
+`r hide("Solutions")`
+
+- **1.80:** the interaction measures the *additional* change of the funded schools.
+- **−2.57:** funded schools were weaker before any money arrived.
+- **Yes:** the comparison group fell by 0.30, and we assume the others would have fallen, too.
+- **0.9:** $1.50 - 0.60 = 0.90$.
+
+`r unhide()`
 ::::
 
 
@@ -353,6 +389,14 @@ In the divergent world the first post-period estimate was 0.86 against a truth o
 1.1, and the ninth 6.38 against 9.9. So the bias
 `r mcq(c("is constant", answer = "grows the further from the start you look", "shrinks"))`,
 which is exactly what an ongoing divergence does when you keep subtracting it.
+
+`r hide("Solutions")`
+
+- **−1:** the last year before the treatment is the natural zero. All other coefficients are distances from it.
+- **Not one of the jobs:** after the treatment we never see what would have happened without it, so nothing can test it.
+- **The bias grows:** $1.1 - 0.86 = 0.24$ at the start and $9.9 - 6.38 = 3.52$ in the ninth period.
+
+`r unhide()`
 ::::
 
 
@@ -456,6 +500,14 @@ effects that survives. Same move as the E-value in Section
 reader can argue with.
 
 `r unhide()`
+
+`r hide("Solutions")`
+
+- **0.06:** with a 5 per cent test, about one in twenty true cases is rejected by chance.
+- **A third of the time:** so two out of three studies with a real violation pass.
+- **Worse than underpowered:** passing is a selection. The studies that pass are those in which chance has hidden the drift, and their estimates are off.
+
+`r unhide()`
 ::::
 
 
@@ -490,6 +542,15 @@ which leaves you with `r fitb(16, num = TRUE)` clusters.
 
 With that few clusters, cluster-robust errors are themselves unreliable. The
 standard remedy is the `r fitb("wild cluster bootstrap", ignore_case = TRUE, width = "24")`.
+
+`r hide("Solutions")`
+
+- **45 per cent** instead of the promised 5.
+- **Serial correlation:** a state that is above average this year probably is next year. Twelve such years hold much less information than twelve independent ones.
+- **The Bundesland:** the reform was decided there, so all pupils of a state share the treatment. Germany has 16 states.
+- **Wild cluster bootstrap:** cluster-robust errors rely on many clusters, and 16 are few.
+
+`r unhide()`
 ::::
 
 
@@ -523,6 +584,14 @@ If you had seen only this output, what would have told you something was wrong?
 
 True or false: adding more years of data would have revealed the problem.
 `r torf(FALSE)`
+
+`r hide("Solutions")`
+
+- **Bad comparisons:** the true effect in this simulated world is 3.01, and a standard error of 0.146 is small. Neither a missing effect nor a small sample explains the zero.
+- **Nothing in the output:** the regression answers the question it was given and does not know that the question is odd.
+- **False:** more years bring more schools that are already funded and serve as controls.
+
+`r unhide()`
 ::::
 
 
@@ -554,7 +623,7 @@ c(clean     = compare_2x2(schools, group_a = 0, group_b = 4, 6, 10),
 
 The same programme, the same two years. Compared against schools that were never funded, wave 1 gained **+4.21** points. Compared against wave 1 — which by year 6 had been funded for three years and was still improving — wave 3 *lost* **4.39** points.
 
-Nothing is wrong with the arithmetic. Wave 3's score rose by 0.24 points between year 6 and year 10. Wave 1's rose by 4.4 over the same stretch, because its effect was still growing. Subtract, and a programme that helped both groups reports a large negative number. The already-treated control is not a control at all: it is a treated unit whose treatment is still doing work, and that work gets subtracted from the effect you are trying to measure.
+Nothing is wrong with the arithmetic. The effect of the money on wave 3 grew by 0.24 points between year 6 and year 10. The effect on wave 1 grew by 4.4 over the same stretch. Subtract, and a programme that helped both groups reports a large negative number. The already-treated control is not a control at all: it is a treated unit whose treatment is still doing work, and that work gets subtracted from the effect you are trying to measure.
 
 ::: {.analysis-note}
 A common misreading is that the Goodman-Bacon weights are negative. They are not — they are products of variances and sample shares, and they are non-negative. What is negative is the *estimand* of the forbidden 2×2 itself, because it differences out a growing treatment effect. Negative weights on the underlying treatment effects are a related but distinct result, due to Clément de Chaisemartin and Xavier D'Haultfœuille, and they can make TWFE report a negative number when every single unit-level effect is positive.[^did-chaisemartin]
@@ -567,8 +636,8 @@ A common misreading is that the Goodman-Bacon weights are negative. They are not
 The same programme, the same two years: $+4.21$ against the never-funded schools,
 $-4.39$ against wave 1.
 
-Wave 3's score rose by 0.24 points between year 6 and year 10; wave 1's rose by
-`r fitb(4.4, tol = 0.3)`. Subtract, and you get the second number.
+The effect on wave 3 grew by 0.24 points between year 6 and year 10; the effect on wave 1 grew by
+`r fitb(4.4, tol = 0.3)`. Subtract, and you get the second number, up to some noise.
 
 What is wrong with using wave 1 as a control for wave 3?
 `r mcq(c("wave 1 is too small", answer = "wave 1 is being treated over exactly the period in question, and its ongoing gains are subtracted from wave 3's", "wave 1 started from a different level"))`
@@ -582,6 +651,15 @@ Chaisemartin-D'Haultfœuille one? Negative *weights on treatment effects* are
 `r mcq(c("Goodman-Bacon", answer = "de Chaisemartin and D'Haultfœuille"))`;
 a decomposition into 2×2 comparisons with non-negative weights is
 `r mcq(c(answer = "Goodman-Bacon", "de Chaisemartin and D'Haultfœuille"))`.
+
+`r hide("Solutions")`
+
+- **4.4:** in the simulation we know the effects. Between years 6 and 10 the effect on wave 1 grew from 3.3 to 7.7 points, the effect on wave 3 from 0 to 0.24. The difference is $0.24 - 4.4 = -4.16$; the rest of the $-4.39$ is noise.
+- **Wave 1** is still improving because of its own funding. Its gain is not what would have happened without money.
+- **The same for everyone and at all times:** then the already treated no longer change, and they make fair controls.
+- **Two papers, two views:** one looks at weights on effects, and these can be negative. The other splits the estimate into comparisons of two groups in two periods.
+
+`r unhide()`
 ::::
 
 
@@ -834,6 +912,17 @@ Three waves of schools are funded in different years and the effect grows with e
 True or false: if the treatment effect were identical for every unit and every duration, two-way fixed effects would be fine. `r torf(TRUE)`
 
 And the coding trap, which is subtler than it looks. `fixest::sunab()` treats any cohort value that does not appear among the periods as never-treated. Which of these is the dangerous case? `r mcq(c("never-treated units coded 0 in a panel running from 1 to 12", "never-treated units coded 1000", answer = "units treated before the panel begins, coded with a year that falls outside it"))`
+
+`r hide("Solutions")`
+
+- **1.8:** $(47.96 - 46.46) - (48.73 - 49.03) = 1.50 + 0.30$.
+- **Larger than 1.50:** without money the funded schools would have fallen by 0.30.
+- **Very little:** "not significant" does not mean "no drift". The test often misses exactly the drifts that matter.
+- **Forbidden comparisons:** schools funded earlier are still gaining, and these gains are subtracted.
+- **True:** with one constant effect the earlier schools do not change any more and are fair controls.
+- **The dangerous case:** these units *were* treated, but the function takes them for never-treated. Coding real never-treated units as 0 or 1000 is just what it expects.
+
+`r unhide()`
 ::::
 
 :::: {.reading}
