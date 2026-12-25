@@ -40,20 +40,22 @@ The two parts mirror each other: Data asks what a row *means*, Analysis asks wha
 ```
 index.Rmd              Preface, and the YAML that configures the whole book
 Lnn-mm-name.Rmd        Chapter nn, section mm  (mm = 00 is the chapter wrapper)
-X-references.Rmd       Bibliography page
+L98-resources.Rmd      Recommended reading, annotated
+L99-references.Rmd     Bibliography page, generated from references.bib
 
 _bookdown.yml          Which files are included, and in what order
-_output.yml            Output format defaults
-                       (note: index.Rmd's own `output:` block wins over this)
+DESCRIPTION            Every R package the book needs
 
 css/                   Stylesheets: boxes, animation, layout, TOC
 www/  include/         webex.css and webex.js for the interactive exercises
-js/                    Collapse, dropdown and code-folding helpers
 scripts/webex.R        Loaded before every chapter, sets up webexercises
 data/                  All datasets used in the book, by topic
 images/                Figures, logo, cover
 docs/                  The rendered site — published by GitHub Pages
 references.bib         Bibliography
+renv.lock              Exact package versions of the last working build
+apa.csl                Citation style (APA 7), local copy
+.github/workflows/     Test build after every push, link check once a month
 ```
 
 Filenames sort in reading order in any file browser: `L06-00-model.Rmd` comes before `L06-01-regression.Rmd`, and the chapter number in the filename is the chapter number in the book.
@@ -93,14 +95,13 @@ Rendering writes to `docs/`, which is what GitHub Pages serves. Commit `docs/` a
 
 ## Configuration notes
 
-**The book's output settings live in `index.Rmd`, not in `_output.yml`.** Because `index.Rmd` declares its own `output: bookdown::gitbook:` block, that block takes precedence. If a change to `_output.yml` seems to have no effect, this is why — edit the YAML in `index.Rmd` instead.
+**The book's output settings live in `index.Rmd`**, in its `output: bookdown::gitbook:` block. There is no `_output.yml`.
 
-The `includes:` field there pulls in three small HTML fragments:
+The `includes:` field there pulls in two small HTML fragments:
 
 | File | Where | What it does |
 |:--|:--|:--|
 | `hypothesis.html` | `in_header` | Loads the Hypothes.is annotation layer, so readers can comment on any paragraph |
-| `google_analytics.html` | `in_header` | Google Analytics 4 tag |
 | `top_message.html` | `before_body` | The "Work in Progress" banner at the top of every page |
 
 ## Feedback

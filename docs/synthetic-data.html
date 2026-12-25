@@ -5,25 +5,25 @@
   <meta charset="utf-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <title>4.2 Synthetic Data | Becoming Fluent in Data</title>
-  <meta name="description" content="A guide to becoming fluent in data." />
+  <meta name="description" content="Learn data analysis from the ground up, with R: from reading a table to regression, latent variables and causal inference. Every method starts with an everyday picture and a small example worked out by hand." />
   <meta name="generator" content="bookdown 0.47 and GitBook 2.6.7" />
 
   <meta property="og:title" content="4.2 Synthetic Data | Becoming Fluent in Data" />
   <meta property="og:type" content="book" />
   <meta property="og:image" content="https://becoming-fluent-in-data.com/images/Cover.png" />
-  <meta property="og:description" content="A guide to becoming fluent in data." />
+  <meta property="og:description" content="Learn data analysis from the ground up, with R: from reading a table to regression, latent variables and causal inference. Every method starts with an everyday picture and a small example worked out by hand." />
   <meta name="github-repo" content="MarcoKuehne/marcokuehne.github.io" />
 
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="4.2 Synthetic Data | Becoming Fluent in Data" />
   
-  <meta name="twitter:description" content="A guide to becoming fluent in data." />
+  <meta name="twitter:description" content="Learn data analysis from the ground up, with R: from reading a table to regression, latent variables and causal inference. Every method starts with an everyday picture and a small example worked out by hand." />
   <meta name="twitter:image" content="https://becoming-fluent-in-data.com/images/Cover.png" />
 
 <meta name="author" content="Marco Kühne" />
 
 
-<meta name="date" content="2026-12-24" />
+<meta name="date" content="2026-12-25" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -95,15 +95,6 @@
 </script>
 <script async defer src="https://hypothes.is/embed.js"></script>
 
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-P9BQG7T00K"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-P9BQG7T00K');
-</script>
 
 
 <style type="text/css">
@@ -787,18 +778,16 @@ Definition
 <h3><span class="header-section-number">4.2.3</span> Building One by Hand<a href="synthetic-data.html#syn-byhand" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>As in Section <a href="missing-data.html#missing-data">4.1</a>, we build it before we install it. The method is <strong>sequential regression synthesis</strong>: order the variables, model each one on those already synthesised, and draw.</p>
 <p>The data are real. Over seven consecutive terms, every student entering one of the author's courses filled in the same short questionnaire on arrival — degree programme, gender, age, semesters completed, and self-rated background in statistics, R and academic writing. The courses have ended; the 234 answers remain.<a href="#fn84" class="footnote-ref" id="fnref84"><sup>84</sup></a></p>
-<div class="sourceCode" id="cb162"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb162-1"><a href="synthetic-data.html#cb162-1" tabindex="-1"></a>course <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">paste0</span>(<span class="st">&quot;https://raw.githubusercontent.com/MarcoKuehne/&quot;</span>,</span>
-<span id="cb162-2"><a href="synthetic-data.html#cb162-2" tabindex="-1"></a>                          <span class="st">&quot;marcokuehne.github.io/main/data/Course/GF_AllTime.csv&quot;</span>),</span>
-<span id="cb162-3"><a href="synthetic-data.html#cb162-3" tabindex="-1"></a>                   <span class="at">sep =</span> <span class="st">&quot;;&quot;</span>)</span>
-<span id="cb162-4"><a href="synthetic-data.html#cb162-4" tabindex="-1"></a></span>
-<span id="cb162-5"><a href="synthetic-data.html#cb162-5" tabindex="-1"></a><span class="fu">table</span>(course<span class="sc">$</span>Term)</span>
-<span id="cb162-6"><a href="synthetic-data.html#cb162-6" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb162-7"><a href="synthetic-data.html#cb162-7" tabindex="-1"></a><span class="co">#&gt;      SS 2020      SS 2021      SS 2022      SS 2023 WS 2020 2021 WS 2022 2023 </span></span>
-<span id="cb162-8"><a href="synthetic-data.html#cb162-8" tabindex="-1"></a><span class="co">#&gt;           25           30           57           44           32           18 </span></span>
-<span id="cb162-9"><a href="synthetic-data.html#cb162-9" tabindex="-1"></a><span class="co">#&gt; WS 2023 2024 </span></span>
-<span id="cb162-10"><a href="synthetic-data.html#cb162-10" tabindex="-1"></a><span class="co">#&gt;           28</span></span>
-<span id="cb162-11"><a href="synthetic-data.html#cb162-11" tabindex="-1"></a><span class="fu">range</span>(course<span class="sc">$</span>Age)</span>
-<span id="cb162-12"><a href="synthetic-data.html#cb162-12" tabindex="-1"></a><span class="co">#&gt; [1]  18 278</span></span></code></pre></div>
+<div class="sourceCode" id="cb162"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb162-1"><a href="synthetic-data.html#cb162-1" tabindex="-1"></a>course <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">file.path</span>(<span class="st">&quot;data&quot;</span>, <span class="st">&quot;Course&quot;</span>, <span class="st">&quot;GF_AllTime.csv&quot;</span>), <span class="at">sep =</span> <span class="st">&quot;;&quot;</span>)</span>
+<span id="cb162-2"><a href="synthetic-data.html#cb162-2" tabindex="-1"></a></span>
+<span id="cb162-3"><a href="synthetic-data.html#cb162-3" tabindex="-1"></a><span class="fu">table</span>(course<span class="sc">$</span>Term)</span>
+<span id="cb162-4"><a href="synthetic-data.html#cb162-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb162-5"><a href="synthetic-data.html#cb162-5" tabindex="-1"></a><span class="co">#&gt;      SS 2020      SS 2021      SS 2022      SS 2023 WS 2020 2021 WS 2022 2023 </span></span>
+<span id="cb162-6"><a href="synthetic-data.html#cb162-6" tabindex="-1"></a><span class="co">#&gt;           25           30           57           44           32           18 </span></span>
+<span id="cb162-7"><a href="synthetic-data.html#cb162-7" tabindex="-1"></a><span class="co">#&gt; WS 2023 2024 </span></span>
+<span id="cb162-8"><a href="synthetic-data.html#cb162-8" tabindex="-1"></a><span class="co">#&gt;           28</span></span>
+<span id="cb162-9"><a href="synthetic-data.html#cb162-9" tabindex="-1"></a><span class="fu">range</span>(course<span class="sc">$</span>Age)</span>
+<span id="cb162-10"><a href="synthetic-data.html#cb162-10" tabindex="-1"></a><span class="co">#&gt; [1]  18 278</span></span></code></pre></div>
 <p>That upper bound is not a student. It is a typing error, and it is worth pausing on, because a synthesis model has no way of knowing that.</p>
 <p>Fitted to this file as it stands, the model would treat 278 as a legitimate observation, inflate the residual variance enormously, and scatter impossible ages through the synthetic file. Silently dropping it is not obviously better: the analyst downstream never learns that the original data contained an error.</p>
 <div class="analysis-note">

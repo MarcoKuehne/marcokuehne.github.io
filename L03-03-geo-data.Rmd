@@ -407,17 +407,15 @@ Spatial or geographic entities, such as regions, countries, and cities, often re
 
 ### Google Takeout {#google-takeout}
 
-<!-- https://github.com/yashsakhuja/Cleaning-Google-Takeout-JSON-Data-to-check-places-visited -->
-
-<!-- https://raw.githubusercontent.com/yashsakhuja/Cleaning-Google-Takeout-JSON-Data-to-check-places-visited/main/2023_JANUARY.json -->
-
 Google Takeout is a service provided by Google that allows users to export their data from various Google products. Users can request an archive of their data, which is then compiled into downloadable files. One of the types of data that users can request through Google Takeout is location data.
 
-The Google Takeout in JSON format comes with nest variables in R. The class of `takeout` is a data.frame. 
+The Google Takeout in JSON format comes with nest variables in R. The class of `takeout` is a data.frame.
 
-```{r geo-google-takeout, fig.cap="One month of Google location history, January 2023, with every recorded place visit as a labelled marker."}
+A real location history gives away where somebody lives, works and spends the evening. The file below therefore has the structure of a Takeout export, but person and visits are invented; only the places exist.
+
+```{r geo-google-takeout, fig.cap="An invented month of Google location history in and around Berlin; every place visit is a labelled marker."}
 # Load JSON data
-json_data <- fromJSON("https://raw.githubusercontent.com/yashsakhuja/Cleaning-Google-Takeout-JSON-Data-to-check-places-visited/main/2023_JANUARY.json")
+json_data <- fromJSON(file.path("data", "Geo", "takeout-invented.json"))
 
 # Convert to data frame
 takeout <- as.data.frame(json_data)

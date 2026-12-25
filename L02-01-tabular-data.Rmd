@@ -31,7 +31,7 @@ Look at the following example. This data is collected in `r format(Sys.Date(), "
 **Cross-sectional data** is a type of data collected by observing many subjects (such as individuals, firms, countries, or regions) at the one point or period of time. It can answer questions about *levels*: "How many people are poor in 2023 in Germany?" and questions about *differences*: "How are men and women affected by poverty?".
 
 ```{r tab-cross-section, warning=FALSE, message=FALSE, eval=TRUE, echo=FALSE}
-soep <- read_dta("https://github.com/MarcoKuehne/marcokuehne.github.io/blob/main/data/SOEP/practice_en/practice_dataset_eng.dta?raw=true")
+soep <- read_dta(file.path("data", "SOEP", "practice_en", "practice_dataset_eng.dta"))
 
 library(gt)
 #my_colors <- c("#FF5733", "#33FF57", "#5733FF", "#FF33AA", "#A433FF", "#33A7FF")
@@ -42,7 +42,7 @@ soep %>%
   mutate(Year = as.numeric(rep(format(Sys.Date(), "%Y"), 6))) %>% 
   select(Id, Year, sex, alter, bildung, einkommenj1) %>% 
   rename(Gender = sex, Age = alter, Education = bildung, Income = einkommenj1) %>% 
-  mutate(Gender = as_factor(Gender)) %>%
+  mutate(Gender = haven::as_factor(Gender)) %>%
   gt() %>%
   tab_header(
     title = "Cross-sectional socio-economic data.",  # Set the table title
@@ -75,7 +75,7 @@ soep %>%
   mutate(Year = as.numeric(rep(format(Sys.Date(), "%Y"), 6))) %>% 
   select(Id, Year, sex, alter, bildung, einkommenj1) %>% 
   rename(Gender = sex, Age = alter, Education = bildung, Income = einkommenj1) %>% 
-  mutate(Gender = as_factor(Gender)) %>%
+  mutate(Gender = haven::as_factor(Gender)) %>%
   mutate(Year = c(rep(as.numeric(format(Sys.Date(), "%Y"))-1, 3),
                   rep(as.numeric(format(Sys.Date(), "%Y")), 3))) %>% 
   #datasummary_df(fmt=0, title = "Repeated cross-sectional data.")
@@ -144,7 +144,7 @@ soep %>%
   mutate(Year = c(2021,2022,2023,2021,2022,2023)) %>% 
   select(Id, Year, sex, alter, bildung, einkommenj1) %>% 
   rename(Gender = sex, Age = alter, Education = bildung, Income = einkommenj1) %>% 
-  mutate(Gender = as_factor(Gender)) %>%
+  mutate(Gender = haven::as_factor(Gender)) %>%
   gt() %>%
   tab_header(
     title = "Panel data.",  # Set the table title

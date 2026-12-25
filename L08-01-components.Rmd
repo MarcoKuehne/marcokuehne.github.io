@@ -4,22 +4,31 @@
 Principal component analysis
 :::
 
+```{r pca-setup, echo=FALSE}
+library("patchwork")     # two panels side by side
+library("ggrepel")       # labels that do not cover each other
+
+theme_set(theme_minimal(base_size = 11))
+
+pca_blue   <- "#2f6db5"
+pca_orange <- "#e08a3c"
+```
+
 Principal component analysis (PCA) makes wide tables narrow. When several columns tell partly
 the same story, it replaces them by a few new ones that keep as much as possible of the
 differences between the rows. It needs no outcome variable and no hypothesis, which makes it a
-natural first step with data you do not know yet. Researchers bring three kinds of question
-to it.
+natural first step with data you do not know yet.
 
-- **Can one number stand for many?** Household surveys in poorer countries often record no income,
-  but ask about a radio, a bicycle, piped water. Filmer and Pritchett took the first principal
-  component of such lists as an index of wealth,[^pca-filmer] and the Demographic and Health
-  Surveys sort households into wealth quintiles in the same way.[^pca-dhs]
-- **What are the main patterns?** Governments borrow for three months, for ten years and for
-  everything in between, and each maturity has its own interest rate. Nearly all their movements
-  come down to three patterns: all rates rise or fall together, short and long rates drift apart,
-  or the middle bends.[^pca-bonds]
-- **Who resembles whom?** Two new columns can be drawn as a map, on which similar rows lie close
-  together.
+Researchers bring three kinds of question to it. The first is **Can one number stand for many?**
+Household surveys in poorer countries rarely record income, but they ask about a radio, a bicycle,
+piped water. Filmer and Pritchett took the first principal component of such lists as an index of
+wealth,[^pca-filmer] and the Demographic and Health Surveys sort households into wealth quintiles in
+the same way.[^pca-dhs] The second is **What are the main patterns?** Governments borrow for three
+months, for ten years and for everything in between, and each maturity has its own interest rate.
+Nearly all their movements come down to three patterns: all rates rise or fall together, short and
+long rates drift apart, or the middle bends.[^pca-bonds] The third is **Who resembles whom?** Two new
+columns can be drawn as a map, on which similar rows lie close together. The most famous example is a
+map of Europe.
 
 The same trick prepares data for other methods. A regression or a cluster analysis often works
 better with five uncorrelated columns than with fifty that repeat each other.
@@ -28,39 +37,141 @@ better with five uncorrelated columns than with fifty that repeat each other.
 ::: {.titelamazing}
 <h2>The map of Europe hidden in DNA</h2>
 :::
-In 2008 John Novembre and colleagues ran a PCA on the genomes of more than 1,300 Europeans, each
-described by hundreds of thousands of genetic markers. Nobody told the method where anyone came
-from. Yet when each person was placed by two component scores, the cloud drew a map of Europe, with
-the Iberian and the Italian peninsula clearly visible.[^pca-novembre]
+The table in this study has 1,387 rows, one for each person, and 197,146 columns.[^pca-novembre] A column is
+one position in the DNA where people are known to differ, and its entry counts how many copies of a certain
+variant a person carries: 0, 1 or 2. PCA condensed the 197,146 columns into two, and every person became one
+dot. Follow the dots through the four panels.
+
+```{r pca-europe-figure, echo=FALSE, fig.cap="From anonymous dots to a map of Europe. The raw DNA lies in an archive that opens only on application, but the researchers put the finished components on GitHub, as a plain text file with one line per person. Panels 1 to 3 show the same 1,387 people; the labels in panel 3 sit at, or right beside, the average of every country with at least eight of them.", fig.align='center', out.width="100%", fig.width=9, fig.height=9}
+europe <- read.csv(file.path("data", "novembre-2008-pca.csv"))
+
+# the file holds the turned map; turning it back by 16 degrees gives what PCA returned
+turn <- 16.05 * pi / 180
+europe$pc1 <- cos(turn) * europe$gene_north - sin(turn) * europe$gene_east
+europe$pc2 <- -(sin(turn) * europe$gene_north + cos(turn) * europe$gene_east)
+
+rescale01 <- function(x) (x - min(x)) / (max(x) - min(x))
+europe$shade <- hcl(h = 20 + 270 * rescale01(pmin(europe$longitude, 30)),
+                    c = 75, l = 40 + 32 * rescale01(europe$latitude))
+
+centres <- aggregate(cbind(longitude, latitude, gene_east, gene_north) ~ country, europe, mean)
+centres$shade <- europe$shade[match(centres$country, europe$country)]
+big <- subset(centres, country %in% names(which(table(europe$country) >= 8)))
+
+map_window <- coord_equal(xlim = c(-0.08, 0.1), ylim = c(-0.08, 0.08))
+tip    <- grid::arrow(length = grid::unit(0.18, "cm"), type = "closed")
+map_tag <- function(...) geom_label(aes(label = country, fill = shade), ..., colour = "white", fontface = "bold",
+                                   size = 2.9, label.padding = grid::unit(0.14, "lines"))
+
+raw_map <- ggplot(europe, aes(-pc2, pc1)) +
+  geom_point(size = 0.9, alpha = 0.35, colour = "grey35") +
+  annotate("segment", x = 0, xend = 0, y = -0.075, yend = 0.075, colour = pca_orange, linewidth = 1, arrow = tip) +
+  annotate("text", x = 0.004, y = 0.077, label = "component 1", colour = "#b5611a", hjust = 0, size = 3.4) +
+  scale_x_continuous(labels = function(x) -x) + map_window +
+  labs(title = "1  What PCA returns", x = "component 2 (axis reversed)", y = "component 1")
+
+turned <- ggplot(europe, aes(gene_east, gene_north)) +
+  geom_point(size = 0.9, alpha = 0.35, colour = "grey35") +
+  annotate("segment", x = 0.075 * sin(turn), xend = -0.075 * sin(turn), y = -0.075 * cos(turn),
+           yend = 0.075 * cos(turn), colour = pca_orange, linewidth = 1, arrow = tip) +
+  annotate("segment", x = 0, xend = 0, y = -0.075, yend = 0.075, colour = pca_blue, linewidth = 1, arrow = tip) +
+  annotate("text", x = -0.025, y = 0.074, label = "component 1", colour = "#b5611a", hjust = 1, size = 3.4) +
+  annotate("text", x = 0.004, y = 0.077, label = "north", colour = pca_blue, hjust = 0, size = 3.4) +
+  annotate("text", x = -0.0085, y = 0.062, label = "16°", size = 3.4) + map_window +
+  labs(title = "2  Turned by 16 degrees", x = "east", y = "north")
+
+labelled <- ggplot(europe, aes(gene_east, gene_north)) +
+  geom_point(aes(colour = shade), size = 0.9, alpha = 0.55) +
+  geom_label_repel(data = big, aes(label = country, fill = shade), colour = "white", fontface = "bold",
+                   size = 2.9, label.padding = grid::unit(0.14, "lines"), box.padding = 0.05,
+                   point.size = NA, segment.colour = "grey40", min.segment.length = 0.3,
+                   max.overlaps = Inf, seed = 1) + map_window +
+  labs(title = "3  Colours and labels added", x = "east", y = "north")
+
+places <- ggplot(big, aes(longitude, latitude)) + map_tag() +
+  coord_quickmap(xlim = c(-10, 28), ylim = c(37, 63)) +
+  labs(title = "4  The real map", x = "longitude", y = "latitude")
+
+((raw_map + turned) / (labelled + places)) & scale_colour_identity() & scale_fill_identity()
+```
+
+**Panel 1** is what PCA returns: 1,387 identical dots, without names or colours. PCA was never told where anyone
+came from.
+
+Why these two components? PCA delivers its components in order of size, and the researchers took the two
+largest. Their eigenvalues, the measure of size explained in Section \@ref(pca-how-many), are 4.09 and 2.04; the
+third has only 1.54, and the rest fall off slowly. So the two were chosen by size, not by their resemblance to
+Europe.
+
+**Panel 2** turns the cloud, as you turn a paper map on a table until north is up. PCA has no compass: its first
+component ran roughly from south to north, but 16 degrees askew. The researchers chose the angle that fits latitude
+and longitude best. The distances between the dots stay the same.
+
+**Panel 3** adds what the researchers knew and PCA did not: the country each family came from. The colours are taken
+from the real map in **panel 4**. If genes had nothing to do with geography, they would be mixed at random.
+
+How good is the match? The squared correlations are 0.77 for north and 0.78 for east, so the correlations are about
+0.88. That is very high: in the social sciences 0.50 already counts as large,[^pca-cohen] or 0.25 when squared. And
+it is more than a game. Whoever looks for the genes behind a disease must know such patterns, or a mere difference
+between regions passes for a cause.
+
+Was a map to be expected? Most people used to have children with someone from nearby, so DNA differs more with
+distance. Theory then predicts two main directions at right angles on the map.[^pca-distance]
+
+Yet the two components carry only 0.45 per cent of all variation. What would be a lot? In our class below, two will
+carry 80 per cent, but of only four columns that repeat each other. Here the variation is spread over 1,386
+components. An average one carries 0.07 per cent, the first 0.30, four times as much. The map shows a tiny part of
+what makes people genetically different, but it is the strongest pattern in the table.
 ::::
 
-::: {.analysis-note}
-PCA is often confused with factor analysis. PCA **summarises**: a component is a mixture of the
-columns you have, and claims nothing about where they came from. A factor model **explains**: it
-proposes a hidden cause behind the columns. That second idea starts in Section
-\@ref(latent-variables).
-:::
+PCA is easily mistaken for factor analysis, not least because SPSS offers it in the factor analysis menu. The
+difference lies in the claim. PCA summarises: a component is a mixture of the columns you have, and says nothing
+about where they came from. A factor model explains: it proposes a hidden cause behind the columns. That second
+idea starts in Section \@ref(latent-variables).
+
+### The Data: Eleven Children, Four Tests {#pca-class}
 
 We learn the method on a class small enough to check by hand. First come **two variables**, where
 everything can be seen on paper. Then **four variables**, where the question arises how many of the
 new columns to keep. Finally we put real data to a real question.
 
-```{r pca-setup, echo=FALSE}
-library("patchwork")     # two panels side by side
-
-theme_set(theme_minimal(base_size = 11))
-
-pca_blue   <- "#2f6db5"
-pca_orange <- "#e08a3c"
-```
-
-### The Data: Eleven Children, Four Tests {#pca-class}
-
 Eleven children have taken four tests: German listening (GL), German reading (GR), English
 listening (EL) and English reading (ER). The class is invented, and built so that every number
 below can be checked with a pencil. The four results of one child together are a **profile**.
 
-Raw points cannot be compared across tests. Take Ben:
+Everything starts with the raw points:
+
+```{r pca-class-points, echo=TRUE}
+test_points <- read.table(header = TRUE, text = "
+         GL     GR     EL     ER
+Ada    30.32  33.66  23.66  30.44
+Bo     28.48  38.22  20.74  29.48
+Cem    23.36  37.92  17.36  27.64
+Dora   21.52  27.78  17.26  22.52
+Eli    20.56  19.02  18.78  20.68
+Feli   17.52  21.78  19.26  26.52
+Gio    17.72  29.46  20.18  33.28
+Hedi   24.48  32.22  22.74  33.48
+Ben    25.00  27.00  19.00  30.00
+Kim    23.00  30.00  20.00  28.00
+Noa    21.00  33.00  21.00  26.00")
+```
+
+The points have decimals because we chose them so that the correlations further down come out round. Kim's row
+is worth remembering: she scored the class average in every test, 23, 30, 20 and 28 points.
+
+Raw points cannot be compared across tests. Ben has 27 points in German reading and 25 in German listening. Is
+reading his stronger side? No: 27 is below the class average of 30, while 25 is above the average of 23. So we
+**standardise** each test: subtract the class mean, divide by the standard deviation (Section
+\@ref(standardisation)). In R, `scale()` does this for all four columns at once:
+
+```{r pca-class-data, echo=TRUE}
+pupils <- as.data.frame(round(scale(test_points), 2))
+pupils
+```
+
+A *z*-value of 0.50 says "half a standard deviation above the class average", whatever the test. Ben's row can be
+checked by hand:
 
 | Test | Points | Class mean | SD | *z*-value |
 |:--|--:|--:|--:|--:|
@@ -71,34 +182,11 @@ Raw points cannot be compared across tests. Take Ben:
 
 Table: (\#tab:pca-ben-table) From points to z-values for Ben. SD is the standard deviation of the class.
 
-Ben scored more points in German reading than in German listening, and yet reading is his weaker
-side: 27 is below the class average there, while 25 is above it here. So we **standardise** each
-test: subtract the class mean, divide by the standard deviation (Section \@ref(standardisation)). A
-*z*-value of 0.50 says "half a standard deviation above the class average", whatever the test.
-
 For PCA this step is more than a convenience. The method looks for the directions in which the
 children differ most, and it measures difference as variance. In points, German reading has a
 variance of $6^2 = 36$ and English listening one of $2^2 = 4$. Reading would outweigh English
 listening nine to one, not because it matters more, but because its points happen to vary more. After
 standardising, every test has variance 1 and an equal say.
-
-Here is the whole class, already standardised:
-
-```{r pca-class-data, echo=TRUE}
-pupils <- read.table(header = TRUE, text = "
-         GL     GR     EL     ER
-Ada    1.83   0.61   1.83   0.61
-Bo     1.37   1.37   0.37   0.37
-Cem    0.09   1.32  -1.32  -0.09
-Dora  -0.37  -0.37  -1.37  -1.37
-Eli   -0.61  -1.83  -0.61  -1.83
-Feli  -1.37  -1.37  -0.37  -0.37
-Gio   -1.32  -0.09   0.09   1.32
-Hedi   0.37   0.37   1.37   1.37
-Ben    0.50  -0.50  -0.50   0.50
-Kim    0.00   0.00   0.00   0.00
-Noa   -0.50   0.50   0.50  -0.50")
-```
 
 Ada is above average everywhere, Eli below average everywhere. Cem is better in German than in
 English, Gio the other way round. Kim is exactly average in all four tests.
@@ -1198,4 +1286,8 @@ Section \@ref(clusters) does the same for **rows** and asks which observations b
 
 [^pca-dhs]: Rutstein, S. O., & Johnson, K. (2004). *The DHS Wealth Index*. DHS Comparative Reports No. 6. Calverton, MD: ORC Macro.
 
-[^pca-novembre]: Novembre, J., Johnson, T., Bryc, K., Kutalik, Z., Boyko, A. R., Auton, A., Indap, A., King, K. S., Bergmann, S., Nelson, M. R., Stephens, M., & Bustamante, C. D. (2008). Genes mirror geography within Europe. *Nature*, 456(7218), 98–101. <https://doi.org/10.1038/nature07331>.
+[^pca-novembre]: Novembre, J., Johnson, T., Bryc, K., Kutalik, Z., Boyko, A. R., Auton, A., Indap, A., King, K. S., Bergmann, S., Nelson, M. R., Stephens, M., & Bustamante, C. D. (2008). Genes mirror geography within Europe. *Nature*, 456(7218), 98–101. <https://doi.org/10.1038/nature07331>. Free author manuscript: <https://pmc.ncbi.nlm.nih.gov/articles/PMC2735096/>. Plotting data: <https://github.com/NovembreLab/Novembre_etal_2008_misc>.
+
+[^pca-distance]: Novembre, J., & Stephens, M. (2008). Interpreting principal component analyses of spatial population genetic variation. *Nature Genetics*, 40(5), 646–649. <https://doi.org/10.1038/ng.139>.
+
+[^pca-cohen]: Cohen, J. (1988). *Statistical Power Analysis for the Behavioral Sciences* (2nd ed.). Hillsdale, NJ: Lawrence Erlbaum. His rough guide: 0.10 is small, 0.30 medium, 0.50 large.

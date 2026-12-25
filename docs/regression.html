@@ -5,25 +5,25 @@
   <meta charset="utf-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <title>6.1 Regression | Becoming Fluent in Data</title>
-  <meta name="description" content="A guide to becoming fluent in data." />
+  <meta name="description" content="Learn data analysis from the ground up, with R: from reading a table to regression, latent variables and causal inference. Every method starts with an everyday picture and a small example worked out by hand." />
   <meta name="generator" content="bookdown 0.47 and GitBook 2.6.7" />
 
   <meta property="og:title" content="6.1 Regression | Becoming Fluent in Data" />
   <meta property="og:type" content="book" />
   <meta property="og:image" content="https://becoming-fluent-in-data.com/images/Cover.png" />
-  <meta property="og:description" content="A guide to becoming fluent in data." />
+  <meta property="og:description" content="Learn data analysis from the ground up, with R: from reading a table to regression, latent variables and causal inference. Every method starts with an everyday picture and a small example worked out by hand." />
   <meta name="github-repo" content="MarcoKuehne/marcokuehne.github.io" />
 
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="6.1 Regression | Becoming Fluent in Data" />
   
-  <meta name="twitter:description" content="A guide to becoming fluent in data." />
+  <meta name="twitter:description" content="Learn data analysis from the ground up, with R: from reading a table to regression, latent variables and causal inference. Every method starts with an everyday picture and a small example worked out by hand." />
   <meta name="twitter:image" content="https://becoming-fluent-in-data.com/images/Cover.png" />
 
 <meta name="author" content="Marco Kühne" />
 
 
-<meta name="date" content="2026-12-24" />
+<meta name="date" content="2026-12-25" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -95,15 +95,6 @@
 </script>
 <script async defer src="https://hypothes.is/embed.js"></script>
 
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-P9BQG7T00K"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-P9BQG7T00K');
-</script>
 
 
 <style type="text/css">
@@ -800,8 +791,8 @@ Definition
 <!-- https://www.askart.com/Search_Artist_Auction_Records.aspx -->
 <!-- https://datatables.net/ -->
 <p>The table is created with the <code>DT</code> package in <em>datatable</em> format. This exploits the full potential of html documents, i.e. the data is searchable and sortable. The first rows are displayed, but in principle it can include the entire dataset.</p>
-<div class="datatables html-widget html-fill-item" id="htmlwidget-bcc7f22bf0f459a4eaf8" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-bcc7f22bf0f459a4eaf8">{"x":{"filter":"none","vertical":false,"caption":"<caption>The most expensive paintings ever sold, with each artist's age at painting and at death; sortable and searchable.<\/caption>","data":[["Pablo Picasso","Claude Monet","Paul Cézanne","Hans Holbein","Edvard Munch","Thomas Eakins"],["Garçon à la pipe","Meules","Rideau, Cruchon et Compotier","Darmstadt Madonna","The Scream","The Gross Clinic"],[141,110.7,92.90000000000001,85,133.6,83.8],[24,50,65,29,30,31],[91,86,67,45,80,71],[1881,1840,1839,1497,1863,1844]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>Artist<\/th>\n      <th>Painting<\/th>\n      <th>Price<\/th>\n      <th>Age.at.Painting<\/th>\n      <th>Age.at.Death<\/th>\n      <th>Birth.Year<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"columnDefs":[{"className":"dt-right","targets":[2,3,4,5]},{"name":"Artist","targets":0},{"name":"Painting","targets":1},{"name":"Price","targets":2},{"name":"Age.at.Painting","targets":3},{"name":"Age.at.Death","targets":4},{"name":"Birth.Year","targets":5}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-bbcf2ca8dc2737352892" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-bbcf2ca8dc2737352892">{"x":{"filter":"none","vertical":false,"caption":"<caption>The most expensive paintings ever sold, with each artist's age at painting and at death; sortable and searchable.<\/caption>","data":[["Pablo Picasso","Claude Monet","Paul Cézanne","Hans Holbein","Edvard Munch","Thomas Eakins"],["Garçon à la pipe","Meules","Rideau, Cruchon et Compotier","Darmstadt Madonna","The Scream","The Gross Clinic"],[141,110.7,92.90000000000001,85,133.6,83.8],[24,50,65,29,30,31],[91,86,67,45,80,71],[1881,1840,1839,1497,1863,1844]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>Artist<\/th>\n      <th>Painting<\/th>\n      <th>Price<\/th>\n      <th>Age.at.Painting<\/th>\n      <th>Age.at.Death<\/th>\n      <th>Birth.Year<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"columnDefs":[{"className":"dt-right","targets":[2,3,4,5]},{"name":"Artist","targets":0},{"name":"Painting","targets":1},{"name":"Price","targets":2},{"name":"Age.at.Painting","targets":3},{"name":"Age.at.Death","targets":4},{"name":"Birth.Year","targets":5}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
 <div class="defbox">
 <div class="titeldefbox">
 <h2>
@@ -814,10 +805,10 @@ Definition
 <div id="data-in-a-graph" class="section level4 hasAnchor" number="6.1.2.2">
 <h4><span class="header-section-number">6.1.2.2</span> Data in a graph<a href="regression.html#data-in-a-graph" class="anchor-section" aria-label="Anchor link to header"></a></h4>
 <p>Two continuous variables are plotted in a <strong>scatterplot</strong>. The <strong>x-axis</strong> is called <strong><u id='age'>abscissa </u></strong> and the <strong>y-axis</strong> is called <strong><u id='price'>ordinate</u></strong>.</p>
-<span class="tippy html-widget html-fill-item" height="480" id="htmlwidget-d7713167e2fa9aa90518" width="576"></span>
-<script type="application/json" data-for="htmlwidget-d7713167e2fa9aa90518">{"x":{"element":"price","opts":{"content":"here: price"}},"evals":[],"jsHooks":[]}</script>
-<span class="tippy html-widget html-fill-item" height="480" id="htmlwidget-56886b79e9be99b0a20b" width="576"></span>
-<script type="application/json" data-for="htmlwidget-56886b79e9be99b0a20b">{"x":{"element":"age","opts":{"content":"here: age"}},"evals":[],"jsHooks":[]}</script>
+<span class="tippy html-widget html-fill-item" height="480" id="htmlwidget-13aee63614fdcec716a0" width="576"></span>
+<script type="application/json" data-for="htmlwidget-13aee63614fdcec716a0">{"x":{"element":"price","opts":{"content":"here: price"}},"evals":[],"jsHooks":[]}</script>
+<span class="tippy html-widget html-fill-item" height="480" id="htmlwidget-dc9bd207462339f13966" width="576"></span>
+<script type="application/json" data-for="htmlwidget-dc9bd207462339f13966">{"x":{"element":"age","opts":{"content":"here: age"}},"evals":[],"jsHooks":[]}</script>
 <div class="figure" style="text-align: center"><span style="display:block;" id="fig:reg-data-graph-3"></span>
 <img src="Becoming-Fluent-In-Data_files/figure-html/reg-data-graph-3-1.png" alt="Auction price against the artist's age at death; each labelled point is one painting, and prices rise to the right." width="576" />
 <p class="caption">
@@ -850,7 +841,7 @@ Figure 6.2: The same paintings with the trend sketched by hand: an arrow running
 <h4><span class="header-section-number">6.1.2.4</span> The blackbox<a href="regression.html#the-blackbox" class="anchor-section" aria-label="Anchor link to header"></a></h4>
 <p>The mission is to find a mathematical function that describes the trend. In other words, we are looking for the black box that transforms the input into the output:</p>
 <center>
-<img src="images/function-fx-x2.svg" />
+<img src="images/function-fx-x2.svg" alt="The equation f(x) = x squared with its parts labelled: f is the function name, x the input, x squared what to output.">
 </center>
 <div class="defbox">
 <div class="titeldefbox">

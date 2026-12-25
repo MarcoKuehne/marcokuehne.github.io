@@ -1,0 +1,61 @@
+# Checks the book on a fresh machine. It never publishes anything:
+# the live site is still whatever sits in docs/.
+#
+#   build   after every push that changes the sources, or by hand
+#   links   on the first of every month, or by hand
+name: Check book
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**.Rmd"
+      - "_bookdown.yml"
+      - "DESCRIPTION"
+      - "references.bib"
+      - "data/**"
+      - "scripts/**"
+      - ".github/workflows/check-book.yml"
+  schedule:
+    - cron: "17 5 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-book-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          dependencies: '"hard"'     # Imports only, not Suggests
+      - name: Build into a temporary folder
+        run: Rscript -e 'bookdown::render_book("index.Rmd", output_dir = "_check", quiet = TRUE)'
+      - name: Look for broken cross-references
+        run: |
+          if grep -rl --include="*.html" "<strong>??</strong>" _check; then
+            echo "::error::Cross-references marked ?? in the pages above"
+            exit 1
+          fi
+
+  links:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: --no-progress --max-retries 2 --accept 200..=299,403,429 './*.Rmd' README.md
+          fail: true

@@ -64,15 +64,21 @@ This regular skeleton is the reason why table scraping is so comfortable. We do 
 
 #### Scraping {#web-paintings-scrape}
 
-Three steps, three functions from the `rvest` package. `read_html()` downloads the page, `html_element()` picks the node we want, and `html_table()` turns that node into a data frame. Wikipedia marks its tables with the CSS class `wikitable`, so the selector `"table.wikitable"` is all we need. `html_element()` in singular returns the *first* match.
+Three steps, three functions from the `rvest` package. `read_html()` reads the page, from the web or from a file, `html_element()` picks the node we want, and `html_table()` turns that node into a data frame. Wikipedia marks its tables with the CSS class `wikitable`, so the selector `"table.wikitable"` is all we need. `html_element()` in singular returns the *first* match. We ask Wikipedia only once and keep a copy of the page, so the code goes on working when the article changes. Delete the copy to fetch a fresh one.
 
 ```{r paintings-scrape, message=FALSE, warning=FALSE}
 library(rvest)
 
 paintings_url <- "https://en.wikipedia.org/wiki/List_of_most_expensive_paintings"
 
-paintings_raw <- paintings_url %>%
-  read_html() %>%              # 1. download the page
+paintings_file <- file.path("data", "Art", "wikipedia-most-expensive-paintings.html")
+
+if (!file.exists(paintings_file)) {
+  xml2::write_html(read_html(paintings_url), paintings_file)
+}
+
+paintings_raw <- paintings_file %>%
+  read_html() %>%              # 1. read the saved page
   html_element("table.wikitable") %>%   # 2. pick the first wikitable
   html_table()                 # 3. turn the node into a data frame
 
