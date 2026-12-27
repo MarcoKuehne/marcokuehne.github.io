@@ -4,254 +4,956 @@
 Exploratory factor analysis (EFA)
 :::
 
-Imagine a test with many reasoning tasks or a questionnaire with many personality statements. Some responses move together: people who perform well on one verbal task often perform well on other verbal tasks; respondents who describe themselves as talkative may also describe themselves as sociable and outgoing.
+```{r efa-setup, echo=FALSE}
+library("patchwork")     # panels side by side
 
-Exploratory factor analysis asks:
+theme_set(theme_minimal(base_size = 12) + theme(panel.grid.minor = element_blank()))
 
-> Can the relationships among many observed indicators be represented by a smaller number of common dimensions?
-
-The method is **exploratory** because the complete loading pattern is not fixed in advance. The data help reveal how many factors may be needed and which indicators are most strongly related to them. The result is not a theory-free discovery of hidden truth. Indicator selection, extraction, rotation, and interpretation all involve decisions.
-
-### The Common-Factor Idea {#efa-common-factor-idea}
-
-For person \(p\), a common-factor model can be written as
-
-\[
-\mathbf{x}_p
-=
-\boldsymbol{\nu}
-+
-\boldsymbol{\Lambda}\boldsymbol{\eta}_p
-+
-\boldsymbol{\varepsilon}_p.
-\]
-
-The observed response vector \(\mathbf{x}_p\) is represented by:
-
-- indicator baselines \(\boldsymbol{\nu}\);
-- one or more latent factor values \(\boldsymbol{\eta}_p\);
-- factor loadings in \(\boldsymbol{\Lambda}\);
-- residual or unique components \(\boldsymbol{\varepsilon}_p\).
-
-A **factor loading** describes how strongly an indicator is related to a factor within the model. Indicators with similar loading patterns contribute evidence about the same dimension.
-
-The covariance matrix is the empirical starting point. Factor analysis asks whether its pattern can be reproduced approximately by fewer common factors:
-
-\[
-\boldsymbol{\Sigma}
-=
-\boldsymbol{\Lambda}\boldsymbol{\Phi}\boldsymbol{\Lambda}^{\top}
-+
-\boldsymbol{\Theta}.
-\]
-
-Here, \(\boldsymbol{\Phi}\) contains factor variances and correlations, while \(\boldsymbol{\Theta}\) contains residual variances and any residual relations allowed by the model.
-
-::: {.analysis-warning}
-A factor represents shared variation in a statistical model. The covariance matrix alone does not prove that the factor is a causal entity or that it is identical to the complete substantive construct.
-:::
-
-### Common Variance Is Not Total Variance {#efa-common-vs-total}
-
-Factor analysis differs from principal component analysis in its target.
-
-- **PCA** constructs components that summarise total observed variance.
-- **Factor analysis** models the covariance attributed to common latent factors and separates it from indicator-specific residual variance.
-
-A component is a weighted combination of the variables. A factor is an unobserved model quantity proposed to account for their shared relationships.
-
-This distinction does not make factor analysis universally superior. PCA may be the better tool when the goal is compression or prediction. Factor analysis is more appropriate when the goal is an explicit measurement interpretation.
-
-### The Four Main EFA Decisions {#efa-four-decisions}
-
-An exploratory analysis requires at least four connected decisions:
-
-1. How many factors should be retained?
-2. How should the factors be extracted?
-3. How should the solution be rotated?
-4. How should the resulting factors be interpreted and evaluated?
-
-Treating any one of these decisions as automatic can produce a neat but misleading solution.
-
-### How Many Factors? {#efa-number-factors}
-
-Retaining too few factors forces distinct dimensions together. Retaining too many can turn sampling noise, wording effects, or small item clusters into apparently meaningful factors.
-
-Useful evidence includes:
-
-- **substantive theory:** which distinctions should the instrument represent?
-- **parallel analysis:** how many observed eigenvalues exceed those expected from comparable random data?
-- **scree plot:** where does the decline in eigenvalues begin to flatten?
-- **model adequacy:** do residual relationships remain after retaining the factors?
-- **interpretability and stability:** does the solution make sense and recur in new data?
-
-The familiar rule of retaining eigenvalues above one is easy to compute but should not be the sole criterion. Different criteria can disagree because factor retention is an inferential and substantive decision, not a mechanical fact hidden in one number.
-
-```{r efa-parallel-analysis, eval=FALSE, message=FALSE, warning=FALSE, echo=TRUE}
-library(psych)
-library(lavaan)
-
-dat <- lavaan::HolzingerSwineford1939
-items <- dat[paste0("x", 1:9)]
-
-fa.parallel(
-  items,
-  fa = "fa",
-  fm = "minres"
-)
+efa_blue   <- "#2f6db5"
+efa_orange <- "#e08a3c"
+efa_ink    <- "grey15"
 ```
 
-The built-in Holzinger--Swineford data contain nine cognitive test variables commonly used to illustrate verbal, visual, and speed-related dimensions. They are convenient for learning, although they are a historical teaching dataset rather than a modern assessment design.
+What does Latin have to do with music? In 1904 the English psychologist Charles Spearman looked at 33 boys of a preparatory school.[^efa-spearman] He had their places in classics, French, English, mathematics and music, and he had tested how finely each boy could hear the difference between two tones. The boys who did well in classics also tended to do well in music. In fact, every subject went together with every other. Not one of the fifteen correlations was negative, or even close to zero.
 
-### Extracting the Factors {#efa-extraction}
+Nobody learns to hear tones by translating Caesar. So Spearman suspected something behind all six columns, something that no column recorded. He called it **general intelligence**. To find out how much of it each subject contains, he needed a new kind of calculation. It grew into what we now call **factor analysis**.
 
-Extraction estimates the common-factor solution. Common choices include:
+Factor analysis works backwards, like a detective. Usually we know a cause and look for its effects. Here we have only the effects, a table of correlations, and ask what could have produced it. **How many hidden causes does it take? Which columns belong to which? And does finding a factor prove that the thing exists?**
 
-- **minimum residual or minimum-rank approaches**, which seek a solution with small residual correlations;
-- **principal-axis factoring**, which focuses on common variance;
-- **maximum likelihood**, which supports likelihood-based tests and intervals under stronger distributional assumptions;
-- **weighted least-squares approaches**, often used with ordinal or categorical indicators.
+We begin with three school subjects and a pencil. Then we give a boy a score for general intelligence. At the end we ask whether a whole school can have a score, too, and take apart a number that a German state really calculates for its schools.
 
-The best estimator depends on indicator type, distribution, sample size, missing-data treatment, and inferential goals. Extraction should not be confused with rotation: extraction estimates a factor space; rotation chooses an interpretable orientation within it.
+### One Factor by Hand {#efa-common-factor-idea}
 
-### Why Rotation Is Necessary {#efa-rotation}
+This is Spearman's table.
 
-Several loading matrices can reproduce the same covariance structure equally well. Without an additional orientation, the axes are not unique. Rotation chooses a representation intended to be easier to interpret.
+```{r efa-spearman-data, echo=TRUE}
+subjects <- c("Classics", "French", "English", "Maths", "Pitch", "Music")
+spearman <- matrix(c(
+  1.00, 0.83, 0.78, 0.70, 0.66, 0.63,
+  0.83, 1.00, 0.67, 0.67, 0.65, 0.57,
+  0.78, 0.67, 1.00, 0.64, 0.54, 0.51,
+  0.70, 0.67, 0.64, 1.00, 0.45, 0.51,
+  0.66, 0.65, 0.54, 0.45, 1.00, 0.40,
+  0.63, 0.57, 0.51, 0.51, 0.40, 1.00),
+  nrow = 6, dimnames = list(subjects, subjects))
+spearman
+```
 
-- **Orthogonal rotation** constrains factors to be uncorrelated.
-- **Oblique rotation** allows factors to correlate.
+Suppose one hidden cause, *g*, is at work in every subject, but not equally strongly. Give each subject a number between 0 and 1 that says how strongly it depends on *g*. This number is its **loading**, written $\lambda$ (lambda). It is the correlation between the subject and the hidden cause.
 
-For personality, attitudes, and cognitive abilities, correlated dimensions are often plausible. Oblique rotation is therefore a defensible default unless theory requires independence.
+Now comes the one rule that carries the whole chapter. If *g* is the only thing two subjects share, their correlation is the product of their loadings:
 
-Rotation does not alter which observations were collected, and it does not create better model fit in the ordinary sense. It redistributes loadings across equivalent orientations of the retained factor space.
+$$
+r_{\text{Classics, French}} = \lambda_{\text{Classics}} \cdot \lambda_{\text{French}}
+$$
 
-::: {.analysis-note}
-A visually simple loading table is not proof that the factors are real, distinct, or correctly named. Rotation supports interpretation; it does not replace theory.
+Why a product? Think of *g* as a message that reaches both subjects through noisy telephone lines. If one line passes on 90 per cent of the signal and the other 80 per cent, then the two ends agree to $0.90 \cdot 0.80 = 0.72$. The agreement is never better than the worse line.
+
+**Three subjects, three loadings.** Take classics, French and English. We know three correlations and look for three loadings:
+
+$$
+\lambda_C \cdot \lambda_F = 0.83 \qquad \lambda_C \cdot \lambda_E = 0.78 \qquad \lambda_F \cdot \lambda_E = 0.67
+$$
+
+Multiply the first two and divide by the third. French and English cancel, and classics is left, squared:
+
+$$
+\lambda_C^2 = \frac{0.83 \cdot 0.78}{0.67} = 0.966 \quad\Longrightarrow\quad \lambda_C = \sqrt{0.966} = 0.98
+$$
+
+The other two follow by division:
+
+$$
+\lambda_F = \frac{0.83}{0.983} = 0.84 \qquad\qquad \lambda_E = \frac{0.78}{0.983} = 0.79
+$$
+
+We have just measured how strongly three subjects depend on something nobody has ever seen. That should make you suspicious, and it is right to be. With three subjects the sum almost always works out, whatever the truth is. We used three numbers to find three numbers. (Section \@ref(efa-social-index) has a case where even that goes wrong.)
+
+**The fourth subject is the test.** Music correlates with classics at 0.63, so its loading must be $0.63 / 0.983 = 0.64$. Now the theory has to stick its neck out. If *g* is all these subjects share, we can predict two correlations that we have not used yet:
+
+| Pair | Predicted | Observed |
+|:--|:--|--:|
+| Music and French | $0.64 \cdot 0.84 = 0.54$ | 0.57 |
+| Music and English | $0.64 \cdot 0.79 = 0.51$ | 0.51 |
+
+Table: (\#tab:efa-prediction) Two correlations predicted by one hidden cause, for 33 boys.
+
+That is remarkably close. From here on it is no longer a trick with three equations, but a claim that can fail.
+
+**All six at once.** With six subjects there are 15 correlations for only six loadings. No six numbers fit all 15 perfectly, so the computer looks for the six that miss by the least. In R that is the function `fa()` from the package `psych`. It needs only the table and the number of boys:
+
+```{r efa-spearman-fit, echo=TRUE}
+one_factor <- psych::fa(spearman, nfactors = 1, n.obs = 33)
+round(one_factor$loadings[, 1], 2)
+```
+
+These six numbers rebuild the whole table. Read Figure \@ref(fig:efa-table-figure) like a multiplication table at primary school: row times column.
+
+```{r efa-table-figure, echo=FALSE, fig.align='center', fig.width=8.2, fig.height=7, out.width="92%", fig.cap="A factor is a hidden multiplication table. Each tile is as wide as the loading above it and as high as the loading beside it, so its area is their product: the correlation that one factor predicts (bold). Spearman's own number stands in brackets. The largest miss is 0.06.", fig.alt="Table of tiles for six subjects with loadings 0.96, 0.88, 0.80, 0.75, 0.67 and 0.65. Every tile shows the product of two loadings and the observed correlation, which are nearly equal."}
+l6    <- one_factor$loadings[, 1]
+left  <- c(0, cumsum(l6 + 0.06))[1:6]
+tiles <- expand.grid(i = 1:6, j = 1:6)
+tiles <- transform(tiles, x = left[i], y = -left[j], w = l6[i], h = l6[j],
+                   kind = ifelse(i == j, "own", "pair"),
+                   made = ifelse(i == j, "", sprintf("%.2f", l6[i] * l6[j])),
+                   seen = ifelse(i == j, "", sprintf("(%.2f)", spearman[cbind(i, j)])))
+
+ggplot(tiles) +
+  geom_rect(aes(xmin = x, xmax = x + w, ymin = y - h, ymax = y, fill = kind), show.legend = FALSE) +
+  scale_fill_manual(values = c(own = "grey88", pair = "#cfe0f3")) +
+  geom_text(aes(x + w / 2, y - h / 2 + 0.09, label = made), size = 4.3, fontface = "bold", colour = efa_ink) +
+  geom_text(aes(x + w / 2, y - h / 2 - 0.13, label = seen), size = 3.5, colour = "grey35") +
+  annotate("text", x = left + l6 / 2, y = 0.13, label = sprintf("%.2f", l6), fontface = "bold", size = 4.3) +
+  annotate("text", x = left + l6 / 2, y = 0.36, label = subjects, size = 4) +
+  annotate("text", x = -0.08, y = -left - l6 / 2, label = sprintf("%s  %.2f", subjects, l6), hjust = 1, size = 4) +
+  coord_equal(xlim = c(-1.25, 5.1), ylim = c(-5.05, 0.45), clip = "off") +
+  theme_void()
+```
+
+The grey tiles on the diagonal are squares: a loading times itself. For French that is $0.88 \cdot 0.88 = 0.78$. This is the share of the differences in French that goes back to *g*. The rest, 0.22, belongs to French alone: talent for this language, a good teacher, a bad day. Factor analysis is careful to keep the two apart.
+
+```{r efa-own-part-figure, echo=FALSE, fig.align='center', fig.width=8, fig.height=3.5, out.width="85%", fig.cap="What each subject shares and what it keeps to itself. The blue part is the squared loading. Classics is almost pure g; in music more than half has nothing to do with the other subjects.", fig.alt="Stacked bars for six subjects. Shared part: Classics 0.92, French 0.78, English 0.64, Maths 0.56, Pitch 0.45, Music 0.42."}
+parts <- data.frame(subject = factor(rep(subjects, 2), levels = rev(subjects)),
+                    part = factor(rep(c("shared", "own"), each = 6), levels = c("own", "shared")),
+                    size = c(l6^2, 1 - l6^2))
+ggplot(parts, aes(size, subject, fill = part)) +
+  geom_col(width = 0.68, colour = "white", linewidth = 0.8, show.legend = FALSE) +
+  geom_text(data = subset(parts, part == "shared"), aes(x = 0.02, label = sprintf("%.2f shared", size)),
+            hjust = 0, colour = "white", fontface = "bold", size = 3.9) +
+  geom_text(data = subset(parts, part == "own"), aes(x = 1.01, label = sprintf("%.2f own", size)),
+            hjust = 0, colour = efa_ink, size = 3.9) +
+  scale_fill_manual(values = c(shared = efa_blue, own = "#dfe3e8")) +
+  scale_x_continuous(limits = c(0, 1.15), breaks = c(0, 0.5, 1)) +
+  labs(x = "variance of the subject", y = NULL) + theme(panel.grid.major.y = element_blank())
+```
+
+:::: {.defbox #def-common-factor}
+::: {.titeldefbox}
+<h2>Definition</h2>
 :::
+A **common factor** is an unobserved variable $\eta$ (eta) that several observed columns depend on. For standardised columns the model is
 
-### Reading a Factor Solution {#efa-reading-solution}
+$$
+z_i = \lambda_i \, \eta + \epsilon_i
+$$
 
-A useful interpretation considers several pieces together.
+In words: a boy's result in subject $i$ is his general ability, passed on with strength $\lambda_i$, plus something that belongs only to this subject. The number $\lambda_i$ is the **factor loading**. Its square, $\lambda_i^2$, is the [**communality**]{#efa-communalities}, the shared part of the variance. The remainder, $1 - \lambda_i^2$, is the **uniqueness**, the own part.
+::::
 
-#### Primary loadings {#efa-primary-loadings}
-
-A primary loading is an indicator's largest substantive loading. A group of indicators with strong loadings on the same factor may define a common dimension.
-
-#### Cross-loadings {#efa-cross-loadings}
-
-A cross-loading occurs when an indicator is meaningfully related to more than one factor. This may reflect:
-
-- genuinely overlapping content;
-- ambiguous wording;
-- a broad item spanning several constructs;
-- an inadequate number of retained factors;
-- a method or response-format effect.
-
-Cross-loadings are not automatically errors. They are evidence that the simple idea of one item measuring one factor may be too restrictive.
-
-#### Communalities and residuals {#efa-communalities}
-
-An indicator's **communality** is the part of its variance represented by the retained common factors. Low communalities indicate that the factor solution explains little of that indicator. Residual correlations show which relationships remain unexplained.
-
-#### Factor correlations {#efa-factor-correlations}
-
-In an oblique solution, factor correlations are part of the substantive result. Very high correlations may indicate that the factors are difficult to distinguish, although the conclusion depends on the indicators and the model.
-
-#### Factor labels {#efa-factor-labels}
-
-A factor is named from the shared content of its strongest indicators, not from the numerical output alone. Labels should be treated as interpretations that require content knowledge.
+If this looks like a regression (Section \@ref(regression)), you are right. The loading is a slope, $\epsilon$ is a residual. There is only one difference, and it is a big one: the predictor is not in the data.
 
 :::: {.challenge}
 ::: {.titelchallenge}
 <h2>Your Turn</h2>
 :::
-1. In a one-factor solution an item has a standardised loading of 0.80. What is its communality? `r fitb(0.64, num = TRUE, tol = 0.005)`
-2. What share of its variance stays unexplained? `r fitb(0.36, num = TRUE, tol = 0.005)`
-3. You expect two abilities that are related. Which rotation fits? `r mcq(c("orthogonal", answer = "oblique"))`
-4. True or false: rotation improves the fit of the model. `r torf(FALSE)`
+1. One hidden cause stands behind three tests. The correlations are $r_{AB} = 0.72$, $r_{AC} = 0.63$ and $r_{BC} = 0.56$. What is the loading of A? `r fitb(0.9, num = TRUE, tol = 0.005)`
+2. And the loading of B? `r fitb(0.8, num = TRUE, tol = 0.005)`
+3. How much of the variance of B is its own? `r fitb(0.36, num = TRUE, tol = 0.005)`
+4. A fourth test D has the loading 0.5. Which correlation with A do you expect? `r fitb(0.45, num = TRUE, tol = 0.005)`
 
 `r hide("Solutions")`
 
-1. With one factor the communality is the squared loading: $0.80^2 = 0.64$.
-2. $1 - 0.64 = 0.36$.
-3. An oblique rotation allows the factors to correlate. If they do not, it will show that as well.
-4. False. Rotation looks at the same solution from another angle.
+1. $\sqrt{0.72 \cdot 0.63 / 0.56} = \sqrt{0.81} = 0.90$.
+2. $0.72 / 0.90 = 0.80$. Test C gets $0.63 / 0.90 = 0.70$, and as a check $0.80 \cdot 0.70 = 0.56$.
+3. The shared part is $0.80^2 = 0.64$, so $1 - 0.64 = 0.36$ is left.
+4. $0.90 \cdot 0.50 = 0.45$.
 
 `r unhide()`
 ::::
 
-### A Compact EFA Workflow in R {#efa-r-workflow}
+### A Score for a Boy {#efa-score}
 
-```{r efa-workflow, eval=FALSE, message=FALSE, warning=FALSE, echo=TRUE}
+The loadings describe the *subjects*. But the headmaster wants to know about a *boy*. How much general intelligence does he have?
 
-dat <- lavaan::HolzingerSwineford1939
-items <- dat[paste0("x", 1:9)]
+We cannot look it up, because it is not in the data. We can only estimate it from the six results, as a doctor estimates an illness from six symptoms. And symptoms are not equally telling. Classics depends almost entirely on *g*, so it is a reliable witness. Music has a lot of its own to say. A sensible score listens more to classics than to music.
 
-# 1. Inspect variables and correlations
-summary(items)
-cor(items, use = "pairwise.complete.obs")
+The rule for the weights fits into one line: **loading divided by own part**. A subject counts a lot if it depends strongly on *g* and carries little else.
 
-# 2. Examine the likely number of factors
-fa.parallel(items, fa = "fa", fm = "minres")
+Meet Arthur and Bertie. Spearman did not write about them, we made them up. Their results are *z*-values: 0 is the class average, 1 is one standard deviation above it.
 
-# 3. Estimate an oblique three-factor solution
-fit_efa <- fa(
-  items,
-  nfactors = 3,
-  fm = "minres",
-  rotate = "oblimin"
-)
+| | Classics | French | English | Maths | Pitch | Music |
+|:--|--:|--:|--:|--:|--:|--:|
+| Loading $\lambda$ | 0.96 | 0.88 | 0.80 | 0.75 | 0.67 | 0.65 |
+| Own part $1 - \lambda^2$ | 0.078 | 0.226 | 0.360 | 0.438 | 0.551 | 0.578 |
+| $\lambda$ / own part | 12.24 | 3.90 | 2.22 | 1.71 | 1.22 | 1.13 |
+| **Weight** | **0.59** | **0.19** | **0.11** | **0.08** | **0.06** | **0.05** |
+| Arthur | 1.0 | 1.5 | 0.5 | −0.5 | 0.0 | 2.0 |
+| Bertie | −0.5 | 0.5 | 1.0 | 1.5 | 1.0 | 1.0 |
 
-# 4. Inspect loadings, communalities, and factor correlations
-print(fit_efa$loadings, cutoff = 0.30)
-fit_efa$communality
-fit_efa$Phi
+Table: (\#tab:efa-weights) From loadings to weights. The third row is divided by 20.8 to give the fourth. That number is 1 plus the sum of loading times third row; the extra 1 pulls every score a little towards the average, because six results are never a perfect witness.
+
+Both boys have the same plain average, 0.75. Their factor scores are far apart:
+
+$$
+\begin{aligned}
+\text{Arthur} &= 0.59 \cdot 1.0 + 0.19 \cdot 1.5 + 0.11 \cdot 0.5 \\ &\quad - 0.08 \cdot 0.5 + 0.06 \cdot 0 + 0.05 \cdot 2.0 = 0.99 \\
+\text{Bertie} &= -0.59 \cdot 0.5 + 0.19 \cdot 0.5 + 0.11 \cdot 1.0 \\ &\quad + 0.08 \cdot 1.5 + 0.06 \cdot 1.0 + 0.05 \cdot 1.0 = 0.14
+\end{aligned}
+$$
+
+Today's IQ tests also turn many subtests into one number, on a scale with mean 100 and standard deviation 15. On that scale Arthur has $100 + 15 \cdot 0.99 = 115$ and Bertie $100 + 15 \cdot 0.14 = 102$, compared with the boys of this school and nobody else. Move the sliders and find out which subject makes a genius.
+
+```{=html}
+<!-- Give-a-boy-a-score widget. Weights: loading / own part, divided by 20.8 (table above). -->
+<style>
+.efa-widget { border: 1px solid rgba(127,127,127,.35); border-radius: 8px; padding: 14px 16px 10px;
+  margin: 1.2em 0 1.6em; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 15px; line-height: 1.4; text-align: left; }
+.efa-widget input[type=range] { accent-color: #2f6db5; width: 100%; min-width: 0; }
+.efa-widget button { font: inherit; font-size: 13px; padding: 3px 10px; border-radius: 14px; cursor: pointer;
+  border: 1px solid rgba(127,127,127,.5); background: transparent; color: inherit; }
+.efa-widget button:hover { border-color: #2f6db5; }
+.efa-widget .efa-presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 10px; align-items: center; }
+.efa-widget .efa-presets span, .efa-widget .efa-foot, .efa-widget .efa-cap { font-size: 13px; opacity: .8; }
+.efa-widget .efa-row { display: grid; grid-template-columns: 5.2em minmax(0,1fr) 3em 6.5em; gap: 10px; align-items: center; min-height: 32px; }
+.efa-widget .efa-num { font-variant-numeric: tabular-nums; text-align: right; font-weight: 600; }
+.efa-widget .efa-body { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-start; }
+.efa-widget .efa-body > div { flex: 1 1 280px; min-width: 0; }
+.efa-widget svg { width: 100%; display: block; overflow: visible; }
+.efa-widget svg text { fill: currentColor; font-size: 12px; }
+.efa-widget .efa-read { margin: 10px 0 4px; }
+</style>
+<div class="efa-widget" id="efaw-score" role="group" aria-label="Set six school results and compare the plain average with the factor score">
+<div class="efa-presets"><span>Load</span>
+  <button type="button" data-b="1,1.5,0.5,-0.5,0,2">Arthur</button>
+  <button type="button" data-b="-0.5,0.5,1,1.5,1,1">Bertie</button>
+  <button type="button" data-b="0,0,0,0,0,0">average boy</button>
+</div>
+<div id="efaw-rows"></div>
+<svg id="efaw-bars" viewBox="0 0 400 92" aria-hidden="true" style="max-width:520px"></svg>
+<div class="efa-read" id="efaw-read" aria-live="polite"></div>
+<div class="efa-foot">The number on the right of each slider is what this subject adds to the factor score: weight times result.</div>
+<script>
+(function () {
+  var NAME = ["Classics", "French", "English", "Maths", "Pitch", "Music"], L = [0.96, 0.88, 0.80, 0.75, 0.67, 0.65];
+  var D = 1, W = L.map(function (l) { D += l * l / (1 - l * l); return l / (1 - l * l); }).map(function (w) { return w; });
+  W = W.map(function (w) { return w / D; });
+  var NS = "http://www.w3.org/2000/svg", box = document.getElementById("efaw-rows"), S = [], V = [], A = [];
+  function num(x, d) { var t = Math.abs(x).toFixed(d); return (x < 0 && +t !== 0 ? "\u2212" : "") + t; }
+  NAME.forEach(function (n, i) {
+    var r = document.createElement("div"); r.className = "efa-row";
+    r.innerHTML = '<label for="efaw-s' + i + '">' + n + '</label><input type="range" id="efaw-s' + i + '" min="-2.5" max="2.5" step="0.1">' +
+      '<span class="efa-num"></span><span class="efa-cap" style="text-align:right"></span>';
+    box.appendChild(r); S.push(r.children[1]); V.push(r.children[2]); A.push(r.children[3]);
+    r.children[1].addEventListener("input", update);
+  });
+  var svg = document.getElementById("efaw-bars");
+  function el(tag, at) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); svg.appendChild(e); return e; }
+  function x(v) { return 240 + v * 62; }
+  [-2, -1, 0, 1, 2].forEach(function (g) {
+    el("line", { x1: x(g), x2: x(g), y1: 6, y2: 68, stroke: "rgba(127,127,127," + (g ? ".25" : ".8") + ")" });
+    el("text", { x: x(g), y: 84, "text-anchor": "middle" }).textContent = num(g, 0);
+  });
+  el("text", { x: 0, y: 26 }).textContent = "plain average"; el("text", { x: 0, y: 56 }).textContent = "factor score";
+  var b1 = el("rect", { y: 12, height: 20, rx: 3, fill: "#9aa3ad" }), b2 = el("rect", { y: 42, height: 20, rx: 3, fill: "#2f6db5" });
+  function bar(b, v) { b.setAttribute("x", Math.min(x(0), x(v))); b.setAttribute("width", Math.abs(x(v) - x(0))); }
+  function update() {
+    var m = 0, f = 0;
+    S.forEach(function (s, i) { var z = +s.value; m += z / 6; f += W[i] * z; V[i].textContent = num(z, 1); A[i].textContent = "adds " + num(W[i] * z, 2); });
+    bar(b1, m); bar(b2, f);
+    document.getElementById("efaw-read").innerHTML = "Plain average <b>" + num(m, 2) + "</b>. Factor score <b>" + num(f, 2) +
+      "</b>, on the IQ scale <b>" + Math.round(100 + 15 * f) + "</b>.";
+  }
+  document.querySelectorAll("#efaw-score button[data-b]").forEach(function (b) {
+    b.addEventListener("click", function () { b.getAttribute("data-b").split(",").forEach(function (v, i) { S[i].value = v; }); update(); });
+  });
+  [1, 1.5, 0.5, -0.5, 0, 2].forEach(function (v, i) { S[i].value = v; }); update();
+})();
+</script>
+</div>
 ```
 
-This workflow is deliberately compact. Before substantive use, the researcher must also inspect coding, missing values, reverse-worded items, indicator distributions, sampling design, and the stability of the solution.
+A boy who is brilliant in music and average elsewhere hardly moves. A boy who is brilliant in classics is declared a genius. Is that fair? The method would answer: at *this* school, among *these* 33 boys, classics tells us most about all the rest. It does not say that Latin makes clever, and at another school the weights would be different ones.
 
-### What Can Go Wrong? {#efa-problems}
-
-Common problems include:
-
-- **too few indicators:** a factor may be weakly defined and unstable;
-- **highly redundant indicators:** apparent strength may come from repeated wording rather than broad construct coverage;
-- **reverse-worded item factors:** wording direction may create a method dimension;
-- **local dependence:** items sharing a text, scenario, or stimulus may correlate beyond the intended construct;
-- **sample-specific structure:** a solution may not transport to another group, language, or period;
-- **exploration presented as confirmation:** a structure discovered and optimised in one sample can fit that same sample unusually well.
-
-A factor solution is therefore a proposal about dimensionality, not the final measurement argument.
-
-### From Exploration to Confirmation {#efa-to-cfa}
-
-EFA asks:
-
-> What measurement structure might be present?
-
-CFA asks:
-
-> Does an explicitly specified measurement structure provide a defensible account of the observed relationships?
-
-The strongest workflow separates discovery from evaluation. A researcher may explore in one sample and test the resulting structure in another, or use theory and prior evidence to specify the confirmatory model directly.
-
-The transition is not from an inferior method to a superior one. It is a transition from **searching for a plausible structure** to **making the structure explicit and testable**.
-
-::: {.analysis-takeaway}
-EFA helps discover a candidate measurement structure. It does not confirm that structure, establish causal factors, or prove construct validity.
+::: {.analysis-warning}
+A score is a guess about something hidden. Different methods of scoring give slightly different values for the same boy, and all of them come with an error. Section \@ref(lv-never-a-column) explains why the hidden variable itself never becomes a column.
 :::
 
-### Reporting an Exploratory Analysis {#efa-reporting}
+### Component or Factor? {#efa-common-vs-total}
 
-A transparent report should describe:
+This looks familiar. Section \@ref(components) also took several columns and made one out of them. So did a plain average. What is new?
 
-1. why the indicators were selected;
-2. their coding and response scales;
-3. the sample and missing-data treatment;
-4. the correlation matrix used, especially for ordinal items;
-5. the extraction method;
-6. the evidence used to select the number of factors;
-7. the rotation method and whether factors were allowed to correlate;
-8. loadings, communalities, cross-loadings, and factor correlations;
-9. indicators removed or revised and the substantive reason;
-10. whether the solution was evaluated in independent data.
+The difference is the direction of the arrows. A component is **made from** the columns: mix them in the right amounts, and there it is. A factor is **behind** the columns: it comes first and produces them, each with an extra portion of its own.
+
+```{r efa-arrows-figure, echo=FALSE, fig.align='center', fig.width=10, fig.height=3.7, out.width="100%", fig.cap="Three ways to make many into few. Rectangles are columns or people we have, circles are what the method adds. In the middle every test also has a small arrow of its own, which the component on the left does not know.", fig.alt="Three diagrams. Component: arrows run from four tests into a circle. Factor: arrows run from a circle into four tests, each with an additional small arrow. Clusters: people are sorted into two circles."}
+tip  <- grid::arrow(length = grid::unit(0.2, "cm"), type = "closed")
+bx   <- data.frame(x = 1:4, y = 1, lab = c("GL", "GR", "EL", "ER"))
+base <- function(title, sub) list(coord_equal(xlim = c(0.3, 4.7), ylim = c(-0.1, 3.7)), theme_void(base_size = 12),
+  labs(title = title, subtitle = sub), theme(plot.title = element_text(face = "bold", hjust = 0.5), plot.subtitle = element_text(hjust = 0.5, colour = "grey35")))
+rects <- list(geom_rect(data = bx, aes(xmin = x - 0.36, xmax = x + 0.36, ymin = y - 0.25, ymax = y + 0.25), fill = "grey93", colour = "grey30"),
+              geom_text(data = bx, aes(x, y, label = lab), size = 4))
+pull  <- function(k) bx$x + (2.5 - bx$x) * k
+comp <- ggplot() + rects +
+  geom_segment(data = bx, aes(x = pull(0.05), y = 1.32, xend = pull(0.72), yend = 2.5), arrow = tip, colour = efa_orange, linewidth = 0.9) +
+  annotate("point", x = 2.5, y = 2.95, size = 23, shape = 21, fill = "#fbe6d2", colour = efa_orange) +
+  annotate("text", x = 2.5, y = 2.95, label = "component", size = 3.6) + base("Component", "a mixture of the columns")
+fact <- ggplot() + rects +
+  geom_segment(data = bx, aes(x = pull(0.72), y = 2.5, xend = pull(0.05), yend = 1.32), arrow = tip, colour = efa_blue, linewidth = 0.9) +
+  geom_segment(data = bx, aes(x = x, xend = x, y = 0.18, yend = 0.68), arrow = tip, colour = "grey45") +
+  annotate("text", x = 1:4, y = 0.03, label = "own", size = 3.4, colour = "grey30") +
+  annotate("point", x = 2.5, y = 2.95, size = 23, shape = 21, fill = "#dbe8f7", colour = efa_blue) +
+  annotate("text", x = 2.5, y = 2.95, label = "factor", size = 3.6) + base("Factor", "a cause behind the columns")
+who <- data.frame(x = c(1, 1.55, 1.2, 3.5, 4.05, 3.7), y = c(2.2, 2.0, 1.55, 2.1, 1.8, 1.45), lab = c("Ada", "Bo", "Hedi", "Dora", "Eli", "Feli"))
+clus <- ggplot() + annotate("point", x = c(1.25, 3.75), y = 1.88, size = 45, shape = 21, fill = c("#eef1f4", "#eef1f4"), colour = "grey55") +
+  geom_text(data = who, aes(x, y, label = lab), size = 3.8) + base("Cluster", "people, not columns, are grouped")
+comp + fact + clus
+```
+
+The small arrows change the numbers, too. Remember the eleven children of Section \@ref(pca-class) with their four language tests? There the correlations were 0.60 (same language), 0.50 (same skill) and 0.30 (neither). We ask both methods for one number per child and compare how strongly each test is tied to it:
+
+```{r efa-class-compare, echo=TRUE}
+class_cor <- matrix(c(1.0, 0.6, 0.5, 0.3,
+                      0.6, 1.0, 0.3, 0.5,
+                      0.5, 0.3, 1.0, 0.6,
+                      0.3, 0.5, 0.6, 1.0), nrow = 4)
+
+e <- eigen(class_cor)
+round(abs(e$vectors[, 1]) * sqrt(e$values[1]), 2)                         # component
+round(psych::fa(class_cor, nfactors = 1, n.obs = 11)$loadings[, 1], 2)    # factor
+```
+
+The component is tied more closely to the tests: 0.77 against 0.68. No wonder. It is made of the tests, including everything that is special about each of them. The factor takes only what they share. In Figure \@ref(fig:efa-table-figure) you can see the difference on the diagonal: PCA also wants to rebuild the full 1 of every column, factor analysis is satisfied with the grey tile.
+
+There is a simple test with a pencil. **Loadings of a factor multiply to the correlations, loadings of a component do not.** Component: $0.77 \cdot 0.77 = 0.60$ for every pair, although the correlations are only 0.47 on average. Factor: $0.68 \cdot 0.68 = 0.47$, exactly the average. We will need this test again in Section \@ref(efa-social-index), for a surprise.
+
+But look closer. One factor predicts 0.47 for *every* pair, and the real values are 0.60, 0.50 and 0.30. So one hidden cause does not explain this class. Are there two, one for German and one for English? Four tests cannot tell. A model with two factors has more unknowns than the four tests supply correlations (Section \@ref(lv-minimal-model) counts them). PCA has no such problem and returns four components from four columns without complaint. It only sums up. An explanation needs more evidence, so from now on we need more tests.
+
+Here is the whole family side by side:
+
+| Method | Question | Groups | Needs an outcome? | Claims a hidden cause? |
+|:--|:--|:--|:-:|:-:|
+| Plain average | What is the overall level? | columns, equal weights | no | no |
+| Component (\@ref(components)) | Which mixture keeps most of the differences? | columns | no | no |
+| Cluster (\@ref(clusters)) | Who resembles whom? | rows | no | no |
+| **Factor** | **What could have produced these correlations?** | **columns** | **no** | **yes** |
+| Regression (\@ref(regression)) | How well do several columns predict another one? | nothing | yes | no |
+
+Table: (\#tab:efa-family) Five methods that work with many columns.
+
+Which one is right? It depends on the sentence you want to say afterwards. "This number sums up the four tests" needs a component. "These tests measure language ability" needs a factor.
+
+### How Many Factors? {#efa-number-factors}
+
+In 1939 Karl Holzinger and Frances Swineford published the results of 301 children, aged about 13, from two schools in the Chicago area.[^efa-holzinger] We use nine of their tests. Three work with pictures, three with language, three are a race against the clock.
+
+```{r efa-hs-data, echo=TRUE}
+children <- lavaan::HolzingerSwineford1939
+tests    <- children[, paste0("x", 1:9)]
+names(tests) <- c("Visual", "Cubes", "Lozenges",         # patterns and shapes
+                  "Paragraphs", "Sentences", "Words",    # reading and vocabulary
+                  "Adding", "Dots", "Letters")           # against the clock
+round(cor(tests), 1)
+```
+
+Would Spearman's *g* be enough here? Try it. Fit one factor, multiply the loadings, and subtract the products from the real correlations. What is left over has not been explained. Then try two factors, then three.
+
+```{r efa-leftover-figure, echo=FALSE, fig.align='center', fig.width=11, fig.height=4, out.width="100%", fig.cap="Explaining until nothing is left. The first panel shows the correlations of the nine tests; the others show what one, two and three factors cannot explain. Blue is positive, orange negative, and numbers below 0.1 are left out.", fig.alt="Four tile maps. The correlations show three blue blocks. After one factor 21 of 36 pairs are still off by more than 0.1, after two factors 7, after three factors none."}
+hs_cor   <- cor(tests)
+leftover <- do.call(rbind, lapply(0:3, function(k) {
+  rest <- if (k == 0) hs_cor else {
+    fit <- psych::fa(tests, nfactors = k, rotate = "none")
+    hs_cor - fit$loadings %*% t(fit$loadings)
+  }
+  diag(rest) <- NA
+  data.frame(i = rep(1:9, 9), j = rep(1:9, each = 9), r = c(rest),
+             panel = c("The correlations", "Left after 1 factor", "Left after 2 factors", "Left after 3 factors")[k + 1])
+}))
+leftover$panel <- factor(leftover$panel, levels = unique(leftover$panel))
+marked <- subset(leftover, abs(r) >= 0.1)
+
+ggplot(leftover, aes(factor(i, labels = names(tests)), factor(10 - j, labels = rev(names(tests))), fill = r)) +
+  geom_tile(colour = "white", linewidth = 1) +
+  geom_text(data = marked, aes(label = sub("0\\.", ".", sprintf("%.1f", r))), size = 3,
+            colour = ifelse(abs(marked$r) > 0.45, "white", efa_ink)) +
+  facet_wrap(~panel, nrow = 1) +
+  scale_fill_gradient2(low = efa_orange, mid = "grey96", high = efa_blue, limits = c(-0.75, 0.75), na.value = "white") +
+  coord_equal() + labs(x = NULL, y = NULL) +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5), panel.grid = element_blank(),
+        strip.text = element_text(face = "bold", size = 12), legend.position = "none")
+```
+
+One factor fails. Adding and Dots still have 0.40 in common, and more than half of all pairs are off by more than 0.1. Two factors do better, three leave nothing worth mentioning: the largest miss is 0.04.
+
+A fourth factor would shrink the crumbs further. There is always something left to explain, if only chance. So we need a rule for when to stop. The best known one is a game against chance, invented by John Horn in 1965.[^efa-horn] It is called **parallel analysis**.
+
+1. Take the table and shuffle every column separately. Each test keeps its values, but they now belong to random children. All real connections are destroyed.
+2. Calculate the eigenvalues, the price tags from Section \@ref(pca-how-many). Even shuffled data have some above 1, by pure luck.
+3. Repeat this many times. Keep only as many factors as beat the shuffled data.
+
+```{r efa-parallel, echo=TRUE}
+set.seed(1)
+real     <- eigen(cor(tests))$values
+shuffled <- replicate(500, eigen(cor(apply(tests, 2, sample)))$values)
+
+round(rbind(real     = real,
+            shuffled = rowMeans(shuffled)), 2)
+```
+
+```{r efa-parallel-figure, echo=FALSE, fig.align='center', fig.width=7, fig.height=3.9, out.width="78%", fig.cap="Parallel analysis for the nine tests. The grey band covers 90 per cent of 500 shuffled tables. Three eigenvalues of the real data lie above it, the fourth lies far below.", fig.alt="Line chart of nine eigenvalues. Real data: 3.22, 1.64, 1.37, then 0.70 and falling. Shuffled data fall slowly from 1.27 to 0.75."}
+game <- data.frame(k = 1:9, real = real, mean = rowMeans(shuffled),
+                   low = apply(shuffled, 1, quantile, 0.05), high = apply(shuffled, 1, quantile, 0.95))
+ggplot(game, aes(k)) +
+  geom_ribbon(aes(ymin = low, ymax = high), fill = "grey80") +
+  geom_line(aes(y = mean), colour = "grey45") +
+  geom_line(aes(y = real), colour = efa_blue, linewidth = 0.8) +
+  geom_point(aes(y = real), colour = ifelse(game$real > game$high, efa_blue, "grey55"), size = 3.2) +
+  annotate("text", x = 1.15, y = 3.2, label = "real children", hjust = 0, size = 4) +
+  annotate("text", x = 5.6, y = 1.22, label = "shuffled children", hjust = 0, size = 4, colour = "grey30") +
+  scale_x_continuous(breaks = 1:9) + labs(x = "factor", y = "eigenvalue")
+```
+
+Three. The leftovers say three, the game against chance says three, and three kinds of tests went in. It is not always so tidy. When the rules disagree, theory has a vote, and so do new data. (`psych::fa.parallel()` plays the game in one line.)
+
+:::: {.challenge}
+::: {.titelchallenge}
+<h2>Your Turn</h2>
+:::
+1. Real eigenvalues: 2.9, 1.3, 1.1, 0.7. Shuffled: 1.4, 1.2, 1.15, 1.0. How many factors does parallel analysis keep? `r fitb(2, num = TRUE)`
+2. How many would Kaiser's rule keep, "all above 1"? `r fitb(3, num = TRUE)`
+3. True or false: a table with nine tests that have nothing to do with each other has no eigenvalue above 1. `r torf(FALSE)`
+
+`r hide("Solutions")`
+
+1. Two: 2.9 beats 1.4 and 1.3 beats 1.2, but 1.1 loses against 1.15.
+2. Three, because 1.1 is above 1. Kaiser's rule does not know that chance alone can lift a value above 1.
+3. False. In our shuffled tables four of nine values were above 1 on average, although every connection had been destroyed.
+
+`r unhide()`
+::::
+
+### Turning the Axes {#efa-rotation}
+
+Three factors it is. But which three? Take only the first six tests for a moment, pictures and language, so that everything fits on a sheet of paper. We ask for two factors:
+
+```{r efa-two-factors, echo=TRUE}
+two_factors <- psych::fa(tests[, 1:6], nfactors = 2, rotate = "none")
+round(two_factors$loadings[], 2)
+```
+
+Hard to read. Every test loads on the first factor, and the second one sets pictures against language. The two groups are clearly there, but the axes run right past them.
+
+You have seen this before. The computer returned a map of Europe on which north was not up (Section \@ref(components)). We turned the map by 16 degrees, and suddenly it could be read. Here we do the same. Each test is a dot, its two loadings are its coordinates. Turn the axes until each one runs through a group.
+
+```{=html}
+<!-- Turn-the-axes widget. Data: unrotated loadings of the first six tests on two factors. -->
+<div class="efa-widget" id="efaw-turn" role="group" aria-label="Turn two axes through six tests and watch the loadings change">
+<div class="efa-presets" style="margin-bottom:4px"><label for="efaw-angle" style="font-weight:600">Turn the axes</label>
+  <input type="range" id="efaw-angle" min="0" max="90" step="1" value="0" style="flex:1 1 200px;width:auto">
+  <span class="efa-num" id="efaw-deg" style="opacity:1;font-size:15px;min-width:2.6em">0°</span></div>
+<div class="efa-presets"><span>Try</span>
+  <button type="button" data-a="0">0° (computer)</button><button type="button" data-a="23">23°</button><button type="button" data-a="68">68°</button></div>
+<div class="efa-body">
+  <div><svg id="efaw-plot" viewBox="0 0 360 330" aria-hidden="true"></svg></div>
+  <div><div class="efa-cap">Loadings on the <span style="color:#2f6db5;font-weight:600">blue axis</span> and the <span style="color:#c06a1c;font-weight:600">orange axis</span></div>
+    <svg id="efaw-load" viewBox="0 0 400 196" aria-hidden="true"></svg>
+    <div class="efa-cap">How tidy is the table? For every angle</div>
+    <svg id="efaw-tidy" viewBox="0 0 400 96" aria-hidden="true"></svg></div>
+</div>
+<div class="efa-read" id="efaw-say" aria-live="polite"></div>
+<script>
+(function () {
+  var N = ["Visual", "Cubes", "Lozenges", "Paragraphs", "Sentences", "Words"];
+  var P = [[0.522, 0.394], [0.294, 0.360], [0.352, 0.656], [0.826, -0.197], [0.816, -0.317], [0.819, -0.148]];
+  var B = "#2f6db5", O = "#e08a3c", NS = "http://www.w3.org/2000/svg", $ = function (i) { return document.getElementById(i); };
+  function el(tag, at, par) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); par.appendChild(e); return e; }
+  function txt(s, at, par) { var e = el("text", at, par); e.textContent = s; return e; }
+  function load(a) { var r = a * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);          // axes turned clockwise by a
+    return P.map(function (p) { return [p[0] * c - p[1] * s, p[0] * s + p[1] * c]; }); }
+  function tidy(a) { var L = load(a), t = 0; [0, 1].forEach(function (f) {                 // varimax: variance of the squared loadings
+    var q = L.map(function (l) { return l[f] * l[f]; }), m = q.reduce(function (x, y) { return x + y; }) / 6;
+    t += q.reduce(function (x, y) { return x + (y - m) * (y - m); }, 0) / 6; }); return t; }
+  var pl = $("efaw-plot"), X = function (v) { return 95 + v * 230; }, Y = function (v) { return 205 - v * 230; };
+  var ax1 = el("line", { stroke: B, "stroke-width": 2.5 }, pl), ax2 = el("line", { stroke: O, "stroke-width": 2.5 }, pl);
+  P.forEach(function (p, i) {
+    el("line", { x1: X(0), y1: Y(0), x2: X(p[0]), y2: Y(p[1]), stroke: "rgba(127,127,127,.35)" }, pl);
+    el("circle", { cx: X(p[0]), cy: Y(p[1]), r: 5, fill: "currentColor" }, pl);
+    txt(N[i], i < 3 ? { x: X(p[0]), y: Y(p[1]) - 10, "text-anchor": "middle" } : { x: X(p[0]) + 9, y: Y(p[1]) + [3, 9, 0][i - 3] }, pl);
+  });
+  var ld = $("efaw-load"), x0 = 240, U = 145, R = [];
+  el("line", { x1: x0, x2: x0, y1: 2, y2: 182, stroke: "rgba(127,127,127,.8)" }, ld);
+  N.forEach(function (n, i) { var y = 6 + i * 30; txt(n, { x: 0, y: y + 16 }, ld);
+    R.push([el("rect", { y: y, height: 10, rx: 2, fill: B }, ld), el("rect", { y: y + 12, height: 10, rx: 2, fill: O }, ld)]); });
+  var td = $("efaw-tidy"), tx = function (a) { return 10 + a * 4.2; }, ty = function (t) { return 72 - t * 380; }, d = "";
+  for (var a = 0; a <= 90; a++) d += (a ? "L" : "M") + tx(a).toFixed(1) + "," + ty(tidy(a)).toFixed(1);
+  el("path", { d: d, fill: "none", stroke: "currentColor", "stroke-width": 1.6 }, td);
+  [0, 23, 45, 68, 90].forEach(function (g) { txt(g + "°", { x: tx(g), y: 92, "text-anchor": g === 90 ? "end" : g ? "middle" : "start" }, td); });
+  var mk = el("circle", { r: 6, fill: B }, td), s = $("efaw-angle");
+  function axis(l, ux, uy) { l.setAttribute("x1", X(-0.3 * ux)); l.setAttribute("y1", Y(-0.3 * uy)); l.setAttribute("x2", X(0.82 * ux)); l.setAttribute("y2", Y(0.82 * uy)); }
+  function update() {
+    var a = +s.value, r = a * Math.PI / 180, L = load(a); $("efaw-deg").textContent = a + "°";
+    axis(ax1, Math.cos(r), -Math.sin(r)); axis(ax2, Math.sin(r), Math.cos(r));
+    L.forEach(function (l, i) { [0, 1].forEach(function (f) { var v = l[f]; R[i][f].setAttribute("x", v < 0 ? x0 + v * U : x0); R[i][f].setAttribute("width", Math.abs(v) * U); }); });
+    mk.setAttribute("cx", tx(a)); mk.setAttribute("cy", ty(tidy(a)));
+    var v = L[4], h = v[0] * v[0] + v[1] * v[1], f = function (x) { return (x < -0.004 ? "\u2212" : "") + Math.abs(x).toFixed(2); };
+    $("efaw-say").innerHTML = "Sentences: <b>" + f(v[0]) + "</b> on blue, <b>" + f(v[1]) + "</b> on orange. Squared and added: <b>" + h.toFixed(2) + "</b>, at every angle." +
+      (a === 23 ? "<br>The tidiest view: blue is language, orange is pictures." : a === 68 ? "<br>The untidiest view: every test loads on both axes." : "");
+  }
+  s.addEventListener("input", update);
+  document.querySelectorAll("#efaw-turn button[data-a]").forEach(function (b) { b.addEventListener("click", function () { s.value = b.getAttribute("data-a"); update(); }); });
+  update();
+})();
+</script>
+</div>
+```
+
+At 23 degrees the table becomes tidy. The language tests have long blue bars and hardly any orange, the picture tests the other way round. The dots have not moved. The shared part of every test stays the same, and so does the fit. **Rotation does not make a solution better, only easier to read.**
+
+Nobody has to turn by hand. "Tidy" can be calculated: a column of loadings is tidy when it contains large and tiny numbers and nothing in between. Henry Kaiser turned this into a formula in 1958 and called it **varimax**.[^efa-varimax] It looks for the angle at the top of the lower curve.
+
+#### Was the turned map of Europe a factor analysis? {#efa-dna-rotation -}
+
+A good question, since something was rotated there as well. The answer is no, and the reason is worth a moment. **Rotation is not what makes a factor analysis.** It is a step that can follow after both methods, like turning a photo after taking it. What makes a factor analysis is the own part of every column, which PCA does not have.
+
+Nor was the DNA map merely turned by eye. Both rotations use the same formula from school, with the angle $\alpha$:
+
+$$
+x_{\text{new}} = x \cos\alpha - y \sin\alpha \qquad\qquad y_{\text{new}} = x \sin\alpha + y \cos\alpha
+$$
+
+What differs is who chooses the angle, and what is being turned:
+
+| | Map of Europe | Factor analysis |
+|:--|:--|:--|
+| Model before turning | PCA: a summary of all differences | factors plus an own part per column |
+| The dots are | 1,387 people | the tests |
+| Angle chosen by | an outside map: latitude and longitude | the loadings themselves: the tidiest table |
+| Aim | north is up | every axis can be given a name |
+| Unchanged | all distances between the dots | shared parts and fit |
+
+Table: (\#tab:efa-dna) Two rotations, one formula.
+
+So you *may* turn components, too, and SPSS offers it. The result is a rotated PCA, not a factor analysis. It also loses something: after turning, the first axis is no longer the direction with the most variance, which was the whole point of a first component.
+
+#### Axes that lean {#efa-oblique -}
+
+Varimax keeps the right angle between the axes. That is a claim about the world: language and picture skills have nothing to do with each other. Do you believe that? Most children who read well are also better than average with shapes. So we let the axes lean. In R this is the option `rotate = "oblimin"`.
+
+```{r efa-oblique-figure, echo=FALSE, fig.align='center', fig.width=9.6, fig.height=4.9, out.width="100%", fig.cap="The same six tests with two pairs of axes. Left: varimax keeps the right angle, and the orange axis runs beside its group. Right: oblimin lets each axis go to the middle of its group. The angle of 72 degrees corresponds to a correlation of 0.31 between the two factors.", fig.alt="Two scatter plots with six tests as dots. On the left the axes stand at a right angle, on the right they enclose 72 degrees and pass through the middle of the two groups."}
+load0 <- two_factors$loadings[]
+lean  <- psych::fa(tests[, 1:6], nfactors = 2, rotate = "oblimin")
+dots  <- data.frame(x = load0[, 1], y = load0[, 2], name = names(tests)[1:6], kind = rep(c("pictures", "language"), each = 3),
+                    nx = c(0, -0.05, -0.06, 0.04, 0.04, 0.04), ny = c(0.07, 0.07, 0.07, -0.005, -0.04, 0.03), h = c(0.5, 0.5, 0.5, 0, 0, 0))
+way   <- solve(crossprod(load0), t(load0) %*% lean$Structure[])       # directions of the leaning axes
+way   <- sweep(way, 2, sqrt(colSums(way^2)) * sign(colSums(way * cbind(c(1, 0), c(0, 1)))), "/")
+turn  <- 23 * pi / 180
+view  <- function(ways, title, lab = c("language", "pictures")) {
+  ways <- sweep(ways, 2, c(1.12, 0.92), "*")
+  ggplot(dots, aes(x, y)) +
+    annotate("segment", x = -0.22 * ways[1, ], y = -0.22 * ways[2, ], xend = ways[1, ], yend = ways[2, ], linewidth = 0.9,
+             colour = c(efa_blue, efa_orange), arrow = grid::arrow(length = grid::unit(0.22, "cm"), type = "closed")) +
+    annotate("text", x = ways[1, ] + c(0, 0.02), y = ways[2, ] + c(-0.17, 0.07), label = lab, fontface = "bold", size = 4) +
+    geom_segment(aes(x = 0, y = 0, xend = x, yend = y), colour = "grey80") +
+    geom_point(aes(colour = kind), size = 3.4, show.legend = FALSE) +
+    geom_text(aes(x + nx, y + ny, label = name, hjust = h), size = 3.7) +
+    scale_colour_manual(values = c(pictures = efa_orange, language = efa_blue)) +
+    coord_equal(xlim = c(-0.3, 1.25), ylim = c(-0.62, 0.98)) + labs(title = title, x = NULL, y = NULL) +
+    theme(axis.text = element_blank(), panel.grid = element_blank())
+}
+view(cbind(c(cos(turn), -sin(turn)), c(sin(turn), cos(turn))), "Varimax: a right angle") + view(way, "Oblimin: the axes may lean")
+```
+
+Now each axis goes right through its group, and we learn something extra: the two abilities are correlated at 0.31. If they had nothing in common, the axes would have stayed at a right angle all by themselves. That is why leaning axes are the better default for abilities and attitudes. Rotation with a right angle is called **orthogonal**, with leaning axes **oblique**.
+
+### Clusters or Factors? {#efa-reading-solution}
+
+Time for the full solution: nine tests, three factors, leaning axes.
+
+```{r efa-three-factors, echo=TRUE}
+three_factors <- psych::fa(tests, nfactors = 3, rotate = "oblimin")
+loadings_3 <- three_factors$loadings[, c("MR1", "MR3", "MR2")]
+colnames(loadings_3) <- c("Language", "Pictures", "Speed")
+round(loadings_3, 2)
+```
+
+The computer called the factors MR1, MR3 and MR2. The names *Language*, *Pictures* and *Speed* are ours. You find them by reading down a column and asking what the tests with large loadings have in common. That is an interpretation and not a result, and somebody else may choose other words.
+
+Section \@ref(clusters) sorted people into groups. The same tree can sort *tests*, if "near" means "highly correlated". Does it find the same families?
+
+```{r efa-tree-figure, echo=FALSE, fig.align='center', fig.width=9.6, fig.height=4.4, out.width="100%", fig.cap="Two methods, the same nine tests. Left: a family tree as in the section on clusters, with 1 minus the correlation as distance. Right: the loadings on the three factors; values below 0.15 are left out. The last row shows the difference between the methods.", fig.alt="A dendrogram of nine tests with three branches next to a table of loadings. Letters belongs to the speed branch but loads 0.38 on pictures and 0.46 on speed."}
+tree <- hclust(as.dist(1 - hs_cor), "average")
+spot <- order(tree$order); joint <- matrix(NA, 8, 2); lines <- NULL
+place <- function(a) if (a < 0) c(spot[-a], 0) else joint[a, ]
+for (m in 1:8) {
+  a <- place(tree$merge[m, 1]); b <- place(tree$merge[m, 2]); h <- tree$height[m]
+  lines <- rbind(lines, data.frame(x = c(a[2], b[2], h), y = c(a[1], b[1], a[1]), xend = h, yend = c(a[1], b[1], b[1])))
+  joint[m, ] <- c((a[1] + b[1]) / 2, h)
+}
+grid9 <- data.frame(y = rep(spot, 3), x = rep(1:3, each = 9), v = c(loadings_3))
+left_tree <- ggplot(lines) + geom_segment(aes(x, y, xend = xend, yend = yend), linewidth = 0.8, colour = "grey30") +
+  scale_x_reverse() + scale_y_continuous(breaks = 1:9, labels = names(tests)[tree$order], position = "right", limits = c(0.5, 9.5), expand = c(0, 0)) +
+  labs(title = "Clusters: a family tree", x = "1 minus correlation", y = NULL) +
+  theme(panel.grid.major.y = element_blank(), axis.text.y = element_text(size = 12, colour = efa_ink))
+right_map <- ggplot(grid9, aes(x, y, fill = v)) + geom_tile(colour = "white", linewidth = 1.5) +
+  geom_text(aes(label = ifelse(abs(v) >= 0.15, sprintf("%.2f", v), "")), size = 4, colour = ifelse(grid9$v > 0.55, "white", efa_ink)) +
+  scale_fill_gradient2(low = efa_orange, mid = "grey96", high = efa_blue, limits = c(-1, 1), guide = "none") +
+  scale_x_continuous(breaks = 1:3, labels = colnames(loadings_3), position = "top") +
+  scale_y_continuous(breaks = NULL, limits = c(0.49, 9.51), expand = c(0, 0)) +
+  labs(title = "Factors: loadings", x = NULL, y = NULL) + theme(panel.grid = element_blank(), axis.text.x = element_text(size = 12, colour = efa_ink))
+left_tree + right_map + plot_layout(widths = c(1.2, 1))
+```
+
+It does. Both methods see the same three families, so the structure does not hang on one method. But they speak differently about them. A cluster is a drawer: every test lies in exactly one. A factor is an influence, and a test can feel several of them.
+
+[**Letters**]{#efa-cross-loadings} shows why that matters. The children had to tell capitals with straight lines from capitals with curves, as fast as possible. The tree puts the test into the speed drawer. The loadings say 0.46 speed *and* 0.38 pictures, and that makes sense: you must be quick, and you must see the shape. Such a double loading is called a **cross-loading**. It is not a mistake. It tells you what the test really demands.
+
+:::: {.challenge}
+::: {.titelchallenge}
+<h2>Your Turn</h2>
+:::
+A questionnaire has six statements. These are the loadings on two factors:
+
+| Statement | Factor 1 | Factor 2 |
+|:--|--:|--:|
+| I like meeting new people | 0.78 | 0.05 |
+| I talk a lot | 0.71 | −0.02 |
+| At parties I stay in the background | −0.66 | 0.10 |
+| I worry about many things | 0.03 | 0.74 |
+| I am easily upset | −0.04 | 0.69 |
+| I get nervous when I speak in public | −0.41 | 0.45 |
+
+1. Which name suits factor 1? `r mcq(c("anxiety", answer = "sociability", "intelligence"))`
+2. Why is the loading of the third statement negative? `r mcq(c("a calculation error", "the statement is unimportant", answer = "it is worded the other way round"))`
+3. Which statement has a cross-loading? `r mcq(c("I talk a lot", "I am easily upset", answer = "I get nervous when I speak in public"))`
+
+`r hide("Solutions")`
+
+1. The first three statements are all about being with other people.
+2. Whoever stays in the background has *less* of what factor 1 stands for. The size, 0.66, says that the statement belongs firmly to it.
+3. Speaking in public needs calm nerves and people who like an audience. Its loadings are nearly equal in size, 0.41 and 0.45.
+
+`r unhide()`
+::::
+
+### From *g* to the Big Five {#efa-history}
+
+Spearman worked without a computer and also without the word *factor analysis*. He first corrected his correlations for measurement error and then showed that they form an orderly staircase, as they must if one cause stands behind them. His route was longer than ours, his result similar: he, too, put classics on top, followed by French, English, mathematics and music. So the famous *g* really comes from this family of methods, but from its first member, which knew only a single factor.
+
+Several factors at once, and with them the question of how many there are and how to turn them, came in the 1930s with Louis Thurstone in Chicago. That is where the *exploratory* begins: we do not say in advance what we expect. Some of the best known ideas in psychology were found in this way.
+
+| Year | Who | What went in | What came out |
+|:-:|:--|:--|:--|
+| 1904 | Spearman | school subjects and tests of the senses | one general factor, *g* |
+| 1934 | Thurstone[^efa-thurstone34] | 60 adjectives, 1,300 raters who each described a person they knew | five factors of personality, long before the Big Five |
+| 1938 | Thurstone[^efa-thurstone38] | 56 tests, 240 students | several primary abilities, among them verbal, number and spatial |
+| 1939 | Holzinger and Swineford | 26 tests, 301 children | the data that statisticians still practise on |
+| 1957 | Osgood, Suci and Tannenbaum[^efa-osgood] | words rated between pairs such as good and bad | three dimensions of meaning: evaluation, potency, activity |
+| 1961 | Tupes and Christal[^efa-tupes] | ratings of 35 traits in eight samples, largely from the US Air Force | the same five factors again and again, today's **Big Five** |
+
+Table: (\#tab:efa-famous) Famous factors.
+
+Thurstone was surprised by his own five. He had not expected that sixty adjectives could be described by so few, and then did not follow it up. The discovery had to be made again, by two researchers of the US Air Force, in a technical report that few people read.[^efa-goldberg]
+
+What do these studies have in common? They all stand at the **beginning** of a line of research. Nobody knew how many dimensions intelligence, personality or meaning have. This is the place of the method:
+
+```{r efa-research-figure, echo=FALSE, fig.align='center', fig.width=10, fig.height=2.5, out.width="100%", fig.cap="From an idea to a measurement. Exploratory factor analysis is the step at which bad questions are thrown out and the number of dimensions is decided. The next step needs new people.", fig.alt="Five boxes connected by arrows: idea, many questions, explore, test, use. The third box, explore, is highlighted."}
+steps <- data.frame(x = 1:5, on = c(0, 0, 1, 0, 0) == 1,
+  head = c("Idea", "Many questions", "Explore: EFA", "Test: CFA", "Use"),
+  body = c("What do we want\nto measure?", "Collect more than\nyou will keep", "What belongs together?\nWhat must go?", "Does it hold\nin new data?", "Scores, comparisons,\nmodels"),
+  where = c("Hidden Causes", "", "this section", "Testing Factors", "Abilities, Paths"))
+ggplot(steps) +
+  geom_segment(data = steps[1:4, ], aes(x = x + 0.45, xend = x + 0.55, y = 0, yend = 0), arrow = grid::arrow(length = grid::unit(0.18, "cm"), type = "closed"), colour = "grey40") +
+  geom_rect(aes(xmin = x - 0.44, xmax = x + 0.43, ymin = -0.6, ymax = 0.6, fill = on), show.legend = FALSE) +
+  scale_fill_manual(values = c("grey93", "#cfe0f3")) +
+  geom_text(aes(x, 0.36, label = head), fontface = "bold", size = 4.3) + geom_text(aes(x, -0.03, label = body), size = 3.5, lineheight = 0.95) +
+  geom_text(aes(x, -0.44, label = where), size = 3.2, colour = "grey35") + theme_void() + coord_cartesian(xlim = c(0.55, 5.45))
+```
+
+### Can a School Have a Score? {#efa-school-score}
+
+We gave Arthur a score. Can we do the same for his school? Newspapers love the idea: add up the test results, rank the schools, print the list.
+
+First, can we even give each *child* one number? For Spearman's boys one factor was enough. For the 301 children it was not, so an honest report has three numbers. Two real children show what a single one would hide:
+
+```{r efa-two-children, echo=TRUE}
+scores <- as.data.frame(three_factors$scores[, c("MR1", "MR3", "MR2")])
+names(scores) <- c("Language", "Pictures", "Speed")
+average <- rowMeans(scale(tests))
+
+two <- cbind(average, scores)[children$id %in% c(7, 203), ]
+rownames(two) <- c("child 7", "child 203")
+round(two, 2)
+```
+
+Both are almost exactly average over the nine tests. One reads well and is weak with shapes. The other is good with shapes and slow against the clock.
+
+Now the schools. The children came from two of them, Pasteur (156 children) and Grant-White (145). A score for the school is easy to calculate: the mean of its children.
+
+```{r efa-school-means, echo=TRUE}
+general <- psych::fa(tests, nfactors = 1)$scores[, 1]
+by_school <- aggregate(data.frame(general, scores), list(school = children$school), mean)
+cbind(by_school[1], round(by_school[-1], 2))
+```
+
+```{r efa-school-figure, echo=FALSE, fig.align='center', fig.width=8.4, fig.height=3.4, out.width="88%", fig.cap="One score or three. Average scores of the children in two schools; 0 is the average of all 301. With one number Grant-White is ahead. With three numbers its lead comes from language alone.", fig.alt="Dot plot. General: Grant-White 0.16, Pasteur -0.15. Language: 0.26 and -0.24. Pictures: -0.04 and 0.04. Speed: -0.13 and 0.12."}
+gap <- data.frame(row = factor(c("One general score", "Language", "Pictures", "Speed"), levels = rev(c("One general score", "Language", "Pictures", "Speed"))),
+                  gw = unlist(by_school[1, -1]), pa = unlist(by_school[2, -1]))
+ggplot(gap, aes(y = row)) + geom_vline(xintercept = 0, colour = "grey70") +
+  geom_segment(aes(x = gw, xend = pa, yend = row), colour = "grey80", linewidth = 2) +
+  geom_point(aes(gw), colour = efa_blue, size = 5) + geom_point(aes(pa), colour = efa_orange, size = 5) +
+  annotate("text", x = c(gap$gw[1], gap$pa[1]), y = 4.36, label = c("Grant-White", "Pasteur"), size = 4) +
+  geom_hline(yintercept = 3.5, linetype = "dashed", colour = "grey70") + scale_x_continuous(limits = c(-0.4, 0.4)) +
+  labs(x = "average score of the children", y = NULL) + theme(panel.grid.major.y = element_blank(), axis.text.y = element_text(size = 12, colour = efa_ink))
+```
+
+So yes, a school can have a score. The arithmetic does not object. But does the score tell us how good the school is? No, for three reasons.
+
+**It hides the profile.** Grant-White wins on the single number. Behind it is one large lead in language. In speed Pasteur is ahead, and with pictures the two are practically equal.
+
+**The weights decide.** With the general factor the schools are a third of a standard deviation apart. Take the plain average of the nine tests, and only a ninth is left, no more than chance could produce. The children are the same. Language simply weighs more in the factor. Arthur and Bertie send their regards.
+
+**It measures who goes there.** This is the most important one. Children come to school with different languages, different homes and different help with their homework. A school in a rich suburb may have high scores without teaching well, and a school in a poor district may teach brilliantly and still be at the bottom. The mean result mixes the school with its pupils.
+
+If you want to compare schools fairly, you must know something about their pupils first. That needs a different score, not for the results of a school but for its starting conditions. Such a score exists.
+
+### Real Data: A Social Index for Schools {#efa-social-index}
+
+The German state of Brandenburg publishes a *Sozialindex* for its public schools: a number from 1 (few social burdens) to 5 (many).[^efa-brandenburg] It explicitly does not judge the work of a school. It describes who goes there, and money follows it. In a pilot project a school in the least burdened quarter received €3,000 of its own to spend, a school in the most burdened quarter €7,000.[^efa-budget] And 110 schools were chosen with the help of the index for a large federal programme. Section \@ref(discontinuities) shows what researchers can do with such an index in another state.
+
+How does a ministry turn a school into a number? Not with one method, but with a chain of them, and you know every link:
+
+```{r efa-index-steps-figure, echo=FALSE, fig.align='center', fig.width=10, fig.height=2.7, out.width="100%", fig.cap="How the index is made, according to the ministry. Each method hands its result to the next one. The regression only chooses the ingredients and does not appear in the finished number.", fig.alt="Four boxes connected by arrows: choose with regression, weigh with factor analysis, add up a weighted average, group with cluster analysis."}
+make <- data.frame(x = 1:4, head = c("1  Choose", "2  Weigh", "3  Add up", "4  Group"),
+  body = c("Which facts about the pupils\ngo with test results?", "How strongly does each fact\nhang together with the others?", "Weighted average of\nthree z-values per school", "Which schools have\nsimilar values?"),
+  tool = c("Regression", "\"Factor analysis\"", "Three weights", "Hierarchical clustering"))
+ggplot(make) +
+  geom_segment(data = make[1:3, ], aes(x = x + 0.455, xend = x + 0.545, y = 0, yend = 0), arrow = grid::arrow(length = grid::unit(0.18, "cm"), type = "closed"), colour = "grey40") +
+  geom_rect(aes(xmin = x - 0.45, xmax = x + 0.44, ymin = -0.6, ymax = 0.6), fill = c("grey93", "#cfe0f3", "grey93", "grey93")) +
+  geom_text(aes(x, 0.38, label = head), fontface = "bold", size = 4.6) + geom_text(aes(x, -0.02, label = body), size = 3.6, lineheight = 0.95) +
+  geom_text(aes(x, -0.44, label = tool), size = 3.6, colour = "#1f5596", fontface = "bold") + theme_void() + coord_cartesian(xlim = c(0.55, 4.45))
+```
+
+#### Step 1: choose {#efa-index-choose -}
+
+Many facts about pupils could go into an index. The ministry used regression (Section \@ref(regression)) to see which of them go with the results of state-wide tests, and kept three. All are percentages: how common **income support** is in the places where the pupils live, how many pupils mainly speak another **language** than German at home, and how many have recognised **special needs**. These numbers are public for every school. Here are the 226 secondary schools:
+
+```{r efa-index-data, echo=TRUE}
+schools <- read.csv(file.path("data", "brandenburg-social-index.csv"))
+facts   <- schools[, c("income_support", "language", "special_needs")]
+
+round(sapply(facts, function(x) c(mean = mean(x), sd = sd(x), max = max(x))), 1)
+round(cor(facts), 2)
+```
+
+The regression has now done its job. No test result enters the index itself.
+
+#### Step 2: weigh {#efa-index-weigh -}
+
+The ministry reports the loadings 0.756 (income support), 0.888 (language) and 0.638 (special needs), and calls the method factor analysis. Take the pencil and try it. Three columns, three correlations, the same formula as for classics, French and English:
+
+$$
+\lambda_{\text{language}}^2 = \frac{0.544 \cdot 0.421}{0.150} = 1.52 \quad\Longrightarrow\quad \lambda_{\text{language}} = 1.23
+$$
+
+That cannot be. A loading is a correlation, and no correlation is larger than 1. Language would have to share 152 per cent of its variance. The formula has not failed, it has told us something: **no single hidden cause can produce these three correlations.** Income support and special needs have little to do with each other (0.15), and yet both go with language.
+
+So where do the published numbers come from? Let the computer calculate a principal component and a common factor:
+
+```{r efa-index-fit, echo=TRUE}
+pc <- prcomp(facts, scale. = TRUE)
+pc_loadings <- abs(pc$rotation[, 1]) * pc$sdev[1]
+
+round(pc_loadings, 3)                                          # component
+round(psych::fa(facts, nfactors = 1)$loadings[, 1], 3)         # factor
+```
+
+```{r efa-index-loadings-figure, echo=FALSE, fig.align='center', fig.width=9.6, fig.height=3.4, out.width="100%", fig.cap="Three sets of loadings for 226 secondary schools. The published numbers are those of a principal component. The common factor breaks down: one loading lies beyond the dashed line at 1, where no correlation can be.", fig.alt="Bars. Published: 0.76, 0.89, 0.64. Component: 0.76, 0.89, 0.64. Factor: 0.52, 1.01, 0.39."}
+labels_3 <- c("Income support", "Other language", "Special needs")
+sets  <- c("Published by the ministry", "Our principal component", "Our common factor")
+bars  <- data.frame(fact = factor(rep(labels_3, 3), levels = rev(labels_3)), set = factor(rep(sets, each = 3), levels = sets),
+                    v = c(0.756, 0.888, 0.638, pc_loadings, psych::fa(facts, nfactors = 1)$loadings[, 1]))
+ggplot(bars, aes(v, fact)) + geom_vline(xintercept = 1, linetype = "dashed", colour = "grey45") +
+  geom_col(aes(fill = set), width = 0.55, show.legend = FALSE) +
+  geom_text(aes(label = sprintf("%.2f", v)), hjust = 1.15, size = 4.2, fontface = "bold", colour = "white") + facet_wrap(~set) +
+  scale_fill_manual(values = c("grey45", "#c06a1c", efa_blue)) + scale_x_continuous(limits = c(0, 1.08), breaks = c(0, 0.5, 1)) +
+  labs(x = "loading", y = NULL) + theme(panel.grid.major.y = element_blank(), strip.text = element_text(face = "bold", size = 12, hjust = 0), axis.text.y = element_text(size = 11, colour = efa_ink))
+```
+
+There is the surprise. The published "factor loadings" are those of a **principal component** from Section \@ref(components). The computer, too, gives up on the common factor: it stops just above 1 and adds a warning.
+
+The ministry does not say which variant it used, so this is our conclusion from the numbers. It would be nothing unusual. In SPSS, principal components sit in the menu *Factor analysis* and are the default there. In many reports "factor analysis" really means PCA.
+
+**Is the index therefore wrong?** No. Think of the arrows. Does a hidden "social burden" cause a family to speak Polish at home? Hardly. Poverty, language and special needs do not come *from* the burden, they *make up* the burden. The arrows point into the circle, and for that a component is the fitting tool. Only the name is misleading.
+
+#### Step 3: add up {#efa-index-add -}
+
+Divide each loading by the sum of the three, and you have the weights:
+
+$$
+\frac{0.756}{2.282} = 0.33 \qquad \frac{0.888}{2.282} = 0.39 \qquad \frac{0.638}{2.282} = 0.28
+$$
+
+Now every school gets its score, just as Arthur did. Take two of the 226:
+
+| | Income support | Other language | Special needs | Index |
+|:--|:-:|:-:|:-:|:-:|
+| School A | 8.6 % (*z* = 0.07) | 24.0 % (*z* = 1.72) | 4.2 % (*z* = −0.16) | **0.65** |
+| School B | 11.7 % (*z* = 0.73) | 6.4 % (*z* = −0.50) | 13.8 % (*z* = 2.19) | **0.66** |
+
+Table: (\#tab:efa-two-schools) Two schools, almost one index value.
+
+$$
+\begin{aligned}
+\text{School A} &= 0.33 \cdot 0.07 + 0.39 \cdot 1.72 - 0.28 \cdot 0.16 = 0.65 \\
+\text{School B} &= 0.33 \cdot 0.73 - 0.39 \cdot 0.50 + 0.28 \cdot 2.19 = 0.66
+\end{aligned}
+$$
+
+Almost the same number, and two quite different schools. In A every fourth pupil speaks another language at home. In B every seventh has special needs. One needs teachers of German, the other needs teachers trained in special education. The index knows that both need help. It does not know which kind. That is Ben, Kim and Noa on one spot of the map again (Section \@ref(pca-shadow)).
+
+#### Step 4: group {#efa-index-group -}
+
+The last link of the chain is the family tree from Section \@ref(clu-tree). It joins schools with similar scores until five groups are left. Does it lead to the published groups?
+
+```{r efa-index-groups, echo=TRUE}
+index  <- scale(facts) %*% pc_loadings / sum(pc_loadings)
+tree_5 <- cutree(hclust(dist(index), method = "ward.D"), k = 5)
+ours   <- rank(tapply(index, tree_5, mean))[as.character(tree_5)]    # 1 = lowest index
+
+table(ours, published = schools$group)
+```
+
+All 226 schools land where the ministry put them. We have rebuilt an official number from three public columns, and we now know what is inside: a regression, a principal component, a weighted average and a cluster analysis.
+
+```{r efa-index-groups-figure, echo=FALSE, fig.align='center', fig.width=9.6, fig.height=3.5, out.width="100%", fig.cap="Five drawers on a scale without gaps. Each dot is one of the 226 schools, the shade shows its group from 1 to 5. Schools A and B are marked. The colour changes, but no gap marks the borders.", fig.alt="Stacked dots along the index from -1.2 to 3. The dots are dense on the left and thin out to the right. Five shades of blue follow each other without gaps."}
+piles <- data.frame(x = round(drop(index) / 0.08) * 0.08, index = drop(index), g = schools$group)
+piles <- piles[order(piles$index), ]
+piles$y <- ave(piles$x, piles$x, FUN = seq_along)
+two_ab  <- which(schools$language == 24 & schools$special_needs == 4.22 | schools$language == 6.41 & schools$special_needs == 13.79)
+mark    <- piles[match(two_ab, order(drop(index))), ]
+mark    <- mark[order(-schools$language[two_ab]), ]
+mark$name <- c("A", "B")
+heads <- aggregate(index ~ g, piles, mean)
+ggplot(piles, aes(x, y)) +
+  geom_point(aes(colour = factor(g)), size = 3.6, show.legend = FALSE) +
+  geom_point(data = mark, shape = 21, size = 4.6, stroke = 1.2, colour = efa_orange) +
+  annotate("segment", x = mean(mark$x), xend = mean(mark$x), y = max(mark$y) + 3.2, yend = max(mark$y) + 0.9, colour = efa_orange, linewidth = 0.8) +
+  annotate("text", x = mean(mark$x), y = max(mark$y) + 4, label = "A and B", size = 4.2) +
+  geom_text(data = heads, aes(index, -1.1, label = paste("group", g)), size = 3.9, colour = efa_ink) +
+  scale_colour_manual(values = c("#b7d0ec", "#86b0dd", "#5590cb", "#2f6db5", "#173f70")) +
+  scale_y_continuous(breaks = NULL, limits = c(-1.6, NA)) + labs(x = "index (weighted average of three z-values)", y = NULL) +
+  theme(panel.grid = element_blank())
+```
+
+But look at the picture. The scale has no gaps, the drawers are ours. The borders depend on details that no headline mentions. If you build the tree with `"ward.D2"`, the closely related rule from Section \@ref(clu-tree), only 4 schools end up in group 5 instead of 29. A school just above a border is treated differently from its neighbour just below.
+
+:::: {.challenge}
+::: {.titelchallenge}
+<h2>Your Turn: how much hangs on a decimal?</h2>
+:::
+1. The published loadings for income support and language are 0.756 and 0.888. Which correlation would a common factor with these loadings predict? `r fitb(0.67, num = TRUE, tol = 0.006)`
+2. The real correlation is 0.54. True or false: this alone shows that the published loadings do not come from a common factor. `r torf(TRUE)`
+3. Repeat step 4 in R, but with the weights rounded to 0.33, 0.39 and 0.28, as they appear in the table of the ministry. How many of the 226 schools change their group? `r fitb(32, num = TRUE)`
+
+`r hide("Solutions")`
+
+```{r efa-index-solution, echo=TRUE}
+rounded   <- scale(facts) %*% c(0.33, 0.39, 0.28)
+tree_r    <- cutree(hclust(dist(rounded), method = "ward.D"), k = 5)
+groups_r  <- rank(tapply(rounded, tree_r, mean))[as.character(tree_r)]
+
+round(cor(index, rounded), 4)
+sum(groups_r != schools$group)
+```
+
+1. $0.756 \cdot 0.888 = 0.67$.
+2. True. Loadings of a common factor must multiply to the correlation, apart from small leftovers. With three columns and one factor the leftovers are zero, unless the model breaks down, as it does here.
+3. 32 schools, one in seven. The two versions of the index are practically identical, but the tree moves two borders. The score is robust, the drawers are not. If money depends on the drawer, that is worth knowing.
+
+`r unhide()`
+::::
+
+### What a Factor Does Not Prove {#efa-problems}
+
+Back to the last question of the introduction. Six loadings rebuild Spearman's table. Does that prove that general intelligence exists?
+
+Godfrey Thomson did not think so. In 1916 he published a paper with a wonderful title, *A Hierarchy Without a General Factor*.[^efa-thomson] He had made up imitation mental tests by throwing dice. He knew for certain that no general factor was in them, because he had left it out. The correlations nevertheless showed the orderly pattern that Spearman took as proof of *g*.
+
+His later version of the idea is easy to rebuild. Imagine that the mind consists of 400 tiny skills, all independent of each other. Every test uses a random selection of them, classics very many, music fewer. There is no *g* anywhere, only overlap.
+
+```{r efa-thomson, echo=TRUE}
+set.seed(1904)
+# 2,000 invented boys with 400 independent skills
+skills <- matrix(rnorm(2000 * 400), nrow = 2000)
+
+# the share of these skills that each subject uses
+share <- c(0.92, 0.77, 0.64, 0.56, 0.45, 0.42)
+used  <- sapply(share, function(p) 1:400 %in% sample(400, round(400 * p)))
+
+# a result is the sum of the skills used
+results <- skills %*% used
+colnames(results) <- subjects
+round(psych::fa(results, nfactors = 1)$loadings[, 1], 2)
+```
+
+```{r efa-thomson-figure, echo=FALSE, fig.align='center', fig.width=9.4, fig.height=3.6, out.width="100%", fig.cap="A world without g. Left: 60 of the 400 independent skills; a blue stripe means that the subject uses the skill. Right: the loadings on one common factor in this world and in Spearman's data.", fig.alt="Left: a stripe pattern, dense for Classics and sparse for Music. Right: pairs of dots for six subjects that lie almost on top of each other."}
+stripes <- data.frame(skill = rep(1:60, 6), subject = factor(rep(subjects, each = 60), levels = rev(subjects)), on = c(used[1:60, ]))
+pool <- ggplot(stripes, aes(skill, subject, fill = on)) + geom_tile(height = 0.72, show.legend = FALSE) +
+  scale_fill_manual(values = c("grey92", efa_blue)) + labs(title = "Which skills does a subject use?", x = "skill", y = NULL) +
+  theme(panel.grid = element_blank(), axis.text.y = element_text(size = 11, colour = efa_ink))
+both <- data.frame(subject = factor(subjects, levels = rev(subjects)), real = l6, dice = psych::fa(results, nfactors = 1)$loadings[, 1])
+pair <- ggplot(both, aes(y = subject)) + geom_point(aes(real), colour = efa_blue, size = 5) + geom_point(aes(dice), colour = efa_orange, size = 2.6) +
+  annotate("text", x = 0.60, y = 6, label = "large blue: Spearman's boys", hjust = 0, size = 3.7) + annotate("text", x = 0.60, y = 5.45, label = "small orange: no g at all", hjust = 0, size = 3.7) +
+  scale_x_continuous(limits = c(0.58, 1)) + labs(title = "Loading on one factor", x = "loading", y = NULL) + theme(axis.text.y = element_blank())
+pool + pair + plot_layout(widths = c(1.35, 1))
+```
+
+The loadings are the same as in Spearman's data. The table of correlations cannot tell the two worlds apart. In one of them there is one big cause, in the other there are hundreds of small ones. The debate between the two men lasted three decades, and in modern clothes it is still going on. A factor is a pattern that needs an explanation. It is not yet the explanation.
+
+Four more things to keep in mind:
+
+- **You find what you put in.** Nine tests without music will never show a musical factor. The choice of questions comes before all mathematics.
+- **Three similar questions make a factor.** "I am happy", "I feel happy" and "I am a happy person" correlate highly. That is one question asked three times.
+- **Names are seductive.** As soon as a column is called *intelligence*, people argue about intelligence and no longer about six school subjects at one school in 1904.
+- **It was explored, not tested.** We tried one, two and three factors on the same children and kept what fitted best. Whoever searches long enough will find something.
+
+`r hide("Technical: the model for several factors, and how it is estimated")`
+
+With several factors the rule "loading times loading" becomes a sum over all factors. For leaning axes the correlations between the factors enter as well. In matrix form:
+
+$$
+\mathbf{R} = \boldsymbol{\Lambda} \boldsymbol{\Phi} \boldsymbol{\Lambda}^{\top} + \boldsymbol{\Theta}
+$$
+
+$\mathbf{R}$ is the table of correlations, $\boldsymbol{\Lambda}$ the table of loadings, $\boldsymbol{\Phi}$ the correlations between the factors, and $\boldsymbol{\Theta}$ holds the own parts on its diagonal. For one factor this is exactly our multiplication table.
+
+There are several ways to find the loadings. **Minimum residual** (`fm = "minres"`, the default of `fa()`) makes the leftovers outside the diagonal as small as possible, as in the picture with the four panels. **Principal axis factoring** (`"pa"`) starts like a PCA, but puts the communalities on the diagonal instead of the ones and repeats this until nothing changes. **Maximum likelihood** (`"ml"`) assumes a normal distribution and in return allows tests and standard errors. For answers with only a few categories, such as *yes* and *no*, use polychoric correlations (`cor = "poly"`). With clear data all of them agree closely.
+
+`r unhide()`
+
+#### From exploring to testing {#efa-to-cfa -}
+
+A detective who has a suspect still needs evidence, and it must be new evidence. The next section turns the question round. We no longer ask what might be behind the data. We write down in advance which test belongs to which factor, take new data, and give the model the chance to be wrong.
+
+::: {.analysis-takeaway}
+A factor is a hidden multiplication table: if one cause stands behind several columns, their correlations are products of loadings. Keep as many factors as beat shuffled data, turn the axes until they can be read, and give them names with care. A component sums up, a cluster sorts, a factor claims a cause. Whether a boy or a school gets a score out of it, the weights are part of the answer. Section \@ref(confirmatory-factors) puts the claim to the test.
+:::
+
+### Readings {#efa-readings -}
+
+- Spearman, C. (1904). "General intelligence," objectively determined and measured. Free at <https://psychclassics.yorku.ca/Spearman/>. Long, stubborn and surprisingly readable.
+- Thurstone, L. L. (1934). The vectors of mind. Free at <https://psychclassics.yorku.ca/Thurstone/>. The lecture with the sixty adjectives.
+- Fabrigar, L. R., Wegener, D. T., MacCallum, R. C., & Strahan, E. J. (1999). Evaluating the use of exploratory factor analysis in psychological research. *Psychological Methods*, 4(3), 272–299. <https://doi.org/10.1037/1082-989X.4.3.272>. What goes wrong in practice, including PCA that is called factor analysis.
+- Bartholomew, D. J., Deary, I. J., & Lawn, M. (2009). A new lease of life for Thomson's bonds model of intelligence. *Psychological Review*, 116(3), 567–579. <https://doi.org/10.1037/a0016262>. The dice are still rolling.
+
+[^efa-spearman]: Spearman, C. (1904). "General intelligence," objectively determined and measured. *The American Journal of Psychology*, 15(2), 201–292. <https://doi.org/10.2307/1412107>. The table is on pages 274–275. The places in the school subjects were adjusted for the age of the boys. A later check found slips in the data of another of Spearman's schools: Fancher, R. E. (1985). Spearman's original computation of *g*: A model for Burt? *British Journal of Psychology*, 76(3), 341–352.
+
+[^efa-holzinger]: Holzinger, K. J., & Swineford, F. (1939). *A Study in Factor Analysis: The Stability of a Bi-Factor Solution*. Supplementary Educational Monographs, No. 48. University of Chicago. The nine tests are part of the R package `lavaan`.
+
+[^efa-horn]: Horn, J. L. (1965). A rationale and test for the number of factors in factor analysis. *Psychometrika*, 30(2), 179–185. <https://doi.org/10.1007/BF02289447>. Horn compared with random numbers; shuffling the columns is a common variant.
+
+[^efa-varimax]: Kaiser, H. F. (1958). The varimax criterion for analytic rotation in factor analysis. *Psychometrika*, 23(3), 187–200. <https://doi.org/10.1007/BF02289233>.
+
+[^efa-thurstone34]: Thurstone, L. L. (1934). The vectors of mind. *Psychological Review*, 41(1), 1–32. <https://doi.org/10.1037/h0075959>.
+
+[^efa-thurstone38]: Thurstone, L. L. (1938). *Primary Mental Abilities*. Psychometric Monographs, No. 1. University of Chicago Press.
+
+[^efa-osgood]: Osgood, C. E., Suci, G. J., & Tannenbaum, P. H. (1957). *The Measurement of Meaning*. University of Illinois Press.
+
+[^efa-tupes]: Tupes, E. C., & Christal, R. E. (1961). *Recurrent Personality Factors Based on Trait Ratings*. Technical Report ASD-TR-61-97. Lackland Air Force Base, TX. <https://apps.dtic.mil/sti/tr/pdf/AD0267778.pdf>.
+
+[^efa-goldberg]: Goldberg, L. R. (1993). The structure of phenotypic personality traits. *American Psychologist*, 48(1), 26–34. <https://doi.org/10.1037/0003-066X.48.1.26>.
+
+[^efa-brandenburg]: Ministerium für Bildung, Jugend und Sport des Landes Brandenburg, *Sozialindex für Schulen*: <https://mbjs-fachportal.brandenburg.de/bildung/infos-fuer-schulen/sozialindex-fuer-schulen.html>. The four steps are described there and in a presentation of January 2024: <https://mbjs.brandenburg.de/sixcms/media.php/140/anlage_7-24_sozialindex_fuer_schulen.pdf>. The three percentages and the group of every school are published as a [PDF](https://mbjs-fachportal.brandenburg.de/sixcms/media.php/102/sozialindex_und_indikatoren_jeder_brbg._schule_in_oeffentlicher_traegerschaft.pdf); they describe the school year 2023/24. Our file leaves out names and school numbers. One school was reorganised later, and we use its newer figures, which moves the third loading from 0.638 to 0.637. The 405 primary schools have an index of their own, with published loadings of 0.876, 0.867 and 0.489.
+
+[^efa-budget]: Ministerium für Bildung, Jugend und Sport des Landes Brandenburg (2024). *Modellvorhaben Schulbudget: Handreichung*. <https://schulaemter.brandenburg.de/sixcms/media.php/161/handreichung_schulbudget.pdf>. The budget uses quarters of the ranking and not the five groups.
+
+[^efa-thomson]: Thomson, G. H. (1916). A hierarchy without a general factor. *British Journal of Psychology*, 8(3), 271–281. <https://zenodo.org/record/1447717>.
