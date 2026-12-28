@@ -109,9 +109,7 @@ That is the query from the previous chunk, written by a machine — a little mor
 big_stones %>% collect()
 ```
 
-::: {.analysis-warning}
 **Watch out.** `collect()` is the moment where the data actually moves. Put it at the **end** of a pipeline, after filtering and summarising — never at the beginning. `tbl(con, "sales") %>% collect() %>% filter(...)` asks the database for all forty million rows and then throws most of them away, which is the single most common mistake with `dbplyr`.
-:::
 
 #### Joining across tables
 
@@ -259,7 +257,5 @@ The two even meet. Some open-data platforms accept SQL *through* the URL: the So
 
 And both share a discipline worth carrying into the next chapters: **ask for little, ask rarely, keep a copy of the answer.** Filter before you `collect()`. Save the result of an API call instead of repeating it at every render. Your future self, the server owner, and anyone rebuilding your analysis in three years will all be better off.
 
-::: {.analysis-takeaway}
 Leave large tables where they are and send a question instead, in SQL to a database or as a URL to an API. Filter first, collect last, and keep a copy of the answer. Section \@ref(files-and-formats) shows in which format to keep it.
-:::
 

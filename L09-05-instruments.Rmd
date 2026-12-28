@@ -19,9 +19,7 @@ Now change one thing. Suppose the agency, running a pilot, draws a random half o
 
 That is the entire idea of this section. There is a randomised thing (the letter) that is not the treatment (the course). It is only a nudge, it works on a minority, and it is worthless as a policy in its own right. What it is worth is an argument: whatever difference in earnings appears between the letter group and the no-letter group *must* have come through the courses, because nothing else about the two groups differs. Divide the earnings gap by the participation gap and the result is a causal effect — for the people the letter moved, and for nobody else.
 
-::: {.analysis-takeaway}
 An instrument is a variable that shoves the treatment around without touching the outcome by any other route. It buys identification the way randomisation does, except that the randomisation happened to something adjacent to the thing you care about.
-:::
 
 The pilot above is invented; the voucher is not. The design is not invented at all. It is the oldest identification strategy in econometrics, it is older than the phrase *causal inference*, and it was first written down by a man studying the price of butter.
 
@@ -121,6 +119,7 @@ And the sentence to carry through the section. An instrument that is exactly val
 `r unhide()`
 ::::
 
+Appendix B, the birthplace of all this, comes with a small detective story.
 
 :::: {.amazing}
 ::: {.titelamazing}
@@ -246,9 +245,7 @@ $$\hat{\beta}_{\text{IV}} = \frac{\bar{y}_{z=1} - \bar{y}_{z=0}}{\bar{d}_{z=1} -
 
 That is the Wald estimator. Everything else in this section is either a way of computing it with covariates in the way (Section \@ref(iv-two-stages)), a warning about what happens when the denominator is small (Section \@ref(iv-when-the-instrument-is-weak)), or a question about whose effect the answer is (Section \@ref(iv-who-is-the-answer-about)).
 
-::: {.analysis-warning}
 The denominator is the whole danger. If the letter moves participation by thirty percentage points, you are dividing by 0.3 and multiplying every error in the numerator — including every violation of the exclusion restriction — by 3.3. If it moves participation by one percentage point, you are multiplying them by 100. A weak instrument is not merely imprecise. It is *fragile*, in a way the printed standard error does not reveal.
-:::
 
 ### A Programme We Can Check {#iv-a-programme-we-can-check}
 
@@ -352,9 +349,7 @@ tibble(
     caption = "Four honest answers to the question 'what is the effect of the course', in a world where we are allowed to look. Nothing in the data will tell you which one an estimator has produced; only the design will.")
 ```
 
-::: {.analysis-note}
 The register splits into `r sprintf("%.1f%%", 100 * mean(pilot$type == "always-taker"))` always-takers, `r sprintf("%.1f%%", 100 * mean(pilot$type == "complier"))` compliers and `r sprintf("%.1f%%", 100 * mean(pilot$type == "never-taker"))` never-takers. You will never see this table in a real study. Which type a given person belongs to is unknowable — we observe what they did under the arm they were given, never under the other one — and Section \@ref(iv-who-is-the-answer-about) shows how much of it can be recovered anyway.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -410,9 +405,7 @@ tibble(Specification = names(control_sets),
 
 The controls help, a great deal in fact, because we handed the model the baseline wage, which absorbs most of what drive does to earnings. And the best-controlled specification is still nearly double the true return for the group we will actually be able to learn about, with a standard error that misses the truth by a factor of twenty.
 
-::: {.analysis-warning}
 This is the pattern from Section \@ref(matching-and-balancing) in a different costume: adding controls moves the estimate a long way and never tells you whether it has moved far enough. Between the second row and the third the estimate falls by ten log points. There is no diagnostic in the output that says "and it should fall by another seven".
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -457,9 +450,7 @@ c(itt = itt, first_stage = first_stage, wald = itt / first_stage)
 
 The letter raised participation by thirty percentage points and raised average log wages by not quite three. Neither number is the effect of a course. Their ratio is — for the people the letter moved.
 
-::: {.analysis-takeaway}
 The intention-to-treat effect is the effect of the *policy*. The Wald ratio is the effect of the *treatment*, for compliers. A minister deciding whether to send letters wants the first; a person deciding whether to enrol wants the second. Reporting only one of them is a decision about whose question you are answering.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -516,9 +507,7 @@ ivreg(wage ~ attends + age + female + schooling |
   summary() %>% coef() %>% head(2) %>% round(4)
 ```
 
-::: {.analysis-note}
 `summary(iv, diagnostics = TRUE)` prints three tests that no instrumental-variables table should be without. *Weak instruments* is the first-stage F on the excluded instruments — Section \@ref(iv-when-the-instrument-is-weak). *Wu-Hausman* asks whether the IV and OLS estimates differ by more than sampling noise, which is a test of whether the treatment was endogenous at all. *Sargan* is the overidentification test, blank here because with one instrument and one endogenous regressor there is nothing to overidentify — Section \@ref(iv-testing-what-can-be-tested).
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -773,9 +762,7 @@ tibble(
 
 The authors of the third paper went and looked. Across 1,311 single-instrument specifications in 61 *AER* papers, roughly a quarter of the results significant at the 5% level with an F above ten stop being significant once the correction is applied.
 
-::: {.analysis-warning}
 Card's college-proximity instrument in Section \@ref(iv-returns-to-schooling-with-real-data) has a first-stage F of about thirteen. That clears the folklore threshold, sits below the Stock-Yogo size threshold, and is an order of magnitude below what Lee and co-authors require. It is one of the most cited instruments in economics.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -863,9 +850,7 @@ tibble(b    = rep(b_grid, 2),
   theme_minimal(base_size = 10)
 ```
 
-::: {.analysis-takeaway}
 An unbounded confidence set is not a failure of the method. It is the method telling you the truth about how much the data know. A procedure that always returns a tidy interval is not being more informative; it is being less honest.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -922,9 +907,7 @@ summary(iv3, diagnostics = TRUE)$diagnostics %>% round(4)
 
 Sargan is comfortable. Here is what that comfort is worth. In this world the two instruments identify **different** local effects — the phone call reaches a group with lower returns, and the true LATEs are `r sprintf("%.4f", mean(pilot3$tau[pilot3$type == "complier"]))` and `r sprintf("%.4f", mean(pilot3$tau[pilot3$type %in% c("complier", "late complier")]))` respectively — and the test cannot see it, because sampling noise in the two ratios is larger than the gap between them.
 
-::: {.analysis-warning}
 An overidentification test asks whether your instruments agree with each other. It does not ask whether they are valid. Two instruments that violate the exclusion restriction in the *same* direction will pass it comfortably, and two perfectly valid instruments identifying two genuinely different local effects will fail it. A passed Sargan test is a weak piece of evidence dressed as a strong one.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -975,9 +958,7 @@ knitr::kable(violation_table, digits = 4, row.names = FALSE,
 
 The arithmetic is one line. A direct effect $\gamma$ of the instrument on the outcome adds $\gamma / \pi$ to the estimate, where $\pi$ is the first stage. With $\pi = 0.30$ the violation is multiplied by 3.3; with $\pi = 0.03$ it is multiplied by more than thirty. Note also the first row, where the letter is perfectly valid: the weak instrument is already half again too high before any violation at all, because a small denominator makes an estimator noisy as well as fragile.
 
-::: {.analysis-warning}
 This is why "my instrument is weak but at least it is valid" is not a defence. Weakness and invalidity multiply. An instrument that is exactly valid can afford to be weak; an instrument that is *almost* valid cannot.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -1138,9 +1119,7 @@ lapply(names(variants), function(nm) {
     caption = "The same instrument under three control sets. Adding the parental education that Card's own story says matters cuts the estimate almost in half, halves the first-stage F and drops eight hundred observations --- and every one of these specifications has appeared in print somewhere.")
 ```
 
-::: {.analysis-note}
 That last table is not an argument that Card was wrong. It is an argument about what a single instrumental-variables estimate can carry. The point estimate moves from 0.13 to 0.08 to 0.04 as controls are added, and none of the three intervals excludes any of the three point estimates. The data are consistent with a great many stories, and the instrument is not strong enough to choose between them.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -1229,9 +1208,7 @@ c(first_stage = unname(coef(thornton_fs)["incentive"]),
 
 Forty-five percentage points, and an F statistic of about 550. Set that beside Card's thirteen. Both are published, both are in the canon, and one of them is forty times the strength of the other.
 
-::: {.analysis-takeaway}
 The difference between the two is not statistical skill. It is that Thornton *built* her instrument and Card *found* his. A designed instrument can be made strong, can be documented, and can have its exclusion restriction argued from the protocol. A found instrument takes the strength the world happens to give it.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -1378,11 +1355,9 @@ The envelope table above is the general result. Instrumental variables throws aw
 
 Bias from a violated exclusion restriction does not shrink as $n$ grows; it is inconsistency, not imprecision. The estimate converges, beautifully and with ever-tighter intervals, on the wrong number. This is the failure mode no robustness table catches, and it is why the honest sequence is always the same: first ask where the variation came from, then choose the estimator.
 
-::: {.analysis-takeaway}
 This section closes the catalogue of designs that began in Section \@ref(experiments). Randomisation severs the link between treatment and confounders directly; matching rebuilds comparability out of covariates; timing and thresholds borrow it from institutions; an instrument borrows it from a variable with no business in the outcome equation.
 
 Four sections, four assumptions, and they are not interchangeable. Section \@ref(matching-and-balancing) asks you to have measured everything that drove selection. Section \@ref(difference-in-differences) asks you to believe two groups would have moved together. Section \@ref(discontinuities) asks you to believe that nothing else changes at one number. This section asks you to believe that one variable reaches the outcome by one route only — and unlike the other three, it also hands you an estimand you did not choose. Chapter \@ref(extract) turns from what the data can identify to what can be pulled out of them.
-:::
 
 ### Readings {#iv-readings -}
 

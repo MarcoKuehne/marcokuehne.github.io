@@ -94,7 +94,7 @@ Was a map to be expected? Most people used to have children with someone from ne
 Yet the two components carry only 0.45 per cent of all variation. What would be a lot? In our class below, two will carry 80 per cent, but of only four columns that repeat each other. Here the variation is spread over 1,386 components. An average one carries 0.07 per cent, the first 0.30, four times as much. The map shows a tiny part of what makes people genetically different, but it is the strongest pattern in the table.
 ::::
 
-PCA is easily mistaken for factor analysis, not least because SPSS offers it in the factor analysis menu. The difference lies in the claim. PCA summarises: a component is a mixture of the columns you have, and says nothing about where they came from. A factor model explains: it proposes a hidden cause behind the columns. That second idea starts in Section \@ref(latent-variables).
+PCA is easily mistaken for factor analysis, not least because SPSS offers it in the factor analysis menu. The difference lies in the claim. PCA summarises: a component is a mixture of the columns you have, and says nothing about where they came from. A factor model explains: it proposes a hidden cause behind the columns. Section \@ref(lv-arrows) draws the difference with arrows, and Section \@ref(efa-common-vs-total) calculates it for the class below.
 
 ### The Data: Eleven Children, Four Tests {#pca-class}
 
@@ -442,12 +442,10 @@ Two columns, two rulers. PCA always returns as many components as there are colu
 :::
 A **principal component** is a new variable built as a weighted sum of the standardised original variables. The weights are chosen so that the first component has the largest possible variance; each further component has the largest variance left over while being uncorrelated with all components before it.
 
-The weights are the component's recipe, or the direction of the ruler; R calls them the **rotation**, many books the **loadings**. The value of a component for one observation is its **score**: the place where that observation lands on the ruler. The variance of the scores is the **eigenvalue**.
+The weights are the component's recipe, or the direction of the ruler; R calls them the **rotation**, many books the **loadings**. (We save that word for Section \@ref(efa-common-factor-idea), where it means a correlation.) The value of a component for one observation is its **score**: the place where that observation lands on the ruler. The variance of the scores is the **eigenvalue**.
 ::::
 
-::: {.analysis-warning}
 The first component is **not** a regression line (Section \@ref(regression)). Both make distances small, but not the same distances. A regression that predicts reading from listening measures them *vertically*, in the direction of the outcome, and its slope here is $r = 0.60$. Predicting listening from reading gives a steeper line, with slope $1/0.60 = 1.67$. PCA has no outcome. It treats both tests alike, measures at a *right angle*, and lies between the two (Figure \@ref(fig:pca-lines-figure)).
-:::
 
 ```{r pca-lines-figure, echo=FALSE, fig.cap="Three lines through the same class. The two regression lines depend on which test is predicted; the first component, the diagonal, does not.", fig.align='center', out.width="62%", fig.width=5, fig.height=5}
 lines_df <- data.frame(
@@ -557,9 +555,7 @@ round(pca2$sdev^2, 2)           # the eigenvalues: variance along each ruler
 round(pca2$x["Ada", ], 2)       # where Ada lands
 ```
 
-::: {.analysis-note}
 R may print a whole column with the signs turned round, for instance $-1.73$ for Ada. Nothing is wrong. A ruler has two ends, and `prcomp()` picks one of them. If you flip all weights and all scores of a component together, it says the same thing; choose the direction that is easier to talk about.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -615,9 +611,7 @@ round(recipe, 2)
 round(pca4$sdev^2, 2)       # the eigenvalues
 ```
 
-::: {.analysis-warning}
 What would have happened with the raw points? The first recipe would read 0.42 for GL, **0.82 for GR**, 0.14 for EL and 0.37 for ER. The "overall level" would mostly be German reading, the test whose points vary most. Skip `scale. = TRUE` only when all columns share one meaningful unit, such as prices in euros, and their differences in spread are part of what you want to see.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -730,9 +724,7 @@ ggplot(data.frame(k = 1:4, eig = eig), aes(k, eig)) +
 
 The rules disagree, and that is normal. What decides is the **purpose**. For one overall number per child, keep one. For a map, keep two, because two is what a sheet of paper can show and because "German against English" means something. For a decision about a single child, keep all four results.
 
-::: {.analysis-warning}
 Keeping two *components* does not mean keeping two *tests*. Each component is mixed from all four, so all four must still be written and marked. PCA reduces the number of columns you look at, not the number of variables you have to collect.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -913,9 +905,7 @@ You can also read a recipe backwards: multiply each score by its recipe, add up,
 
 Ben stays flat until the fourth component. From the map alone he looks like Kim. Ada is different: her level is right from the first component on, but it takes the third to see that she listens better than she reads.
 
-::: {.analysis-warning}
 "Keeps 80 per cent of the spread" is a statement about the **class**, not about each child. PC4 carries only 5 per cent of the differences in the class, and yet it is everything that is special about Ben. Use the map for the overview; to say something about a single child, go back to the four results.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -1026,6 +1016,8 @@ round(pca_crime$rotation[, 1:2], 2)
 `r unhide()`
 ::::
 
+Now a whole analysis from start to finish, with a table that ships with R.
+
 :::: {.challenge}
 ::: {.titelchallenge}
 <h2>Your Turn: Switzerland in 1888</h2>
@@ -1052,9 +1044,7 @@ PC1 keeps 53 per cent, and two eigenvalues (3.20 and 1.19) exceed 1. Examination
 `r unhide()`
 ::::
 
-::: {.analysis-takeaway}
 PCA turns the cloud of standardised columns until the first axis catches the most spread, the second the most of what is left, and so on. The recipe says what an axis is made of, the score where each observation lands, the eigenvalue how many original columns the axis is worth. Keep as many components as your question needs, and remember that the map is a shadow: right for an overview of the group, not for a verdict on one member. So far we have combined **columns** that go together. Section \@ref(clusters) does the same for **rows** and asks which observations belong together.
-:::
 
 ### Readings {#pca-readings -}
 

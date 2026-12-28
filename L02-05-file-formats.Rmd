@@ -311,9 +311,7 @@ Eleven levels, two occupied. Eight are missing-value codes that the same script 
 
 The second admission is larger. The four income columns are not the incomes anybody reported. The script draws `rnormal(0, 1678)` and adds it, so that a teaching data set is not real microdata. No label says so, no codebook entry says so, and every income figure computed from this file in this book is therefore deliberately jittered — which is entirely fine, as long as you know, and there is exactly one document in which you can find out.
 
-::: {.analysis-takeaway}
 A label says what a value means. A codebook says what a variable is. Only a handbook says how the variable came to exist — what was asked, of whom, and what was recoded, generated or perturbed afterwards. Labels resolve codes, handbooks resolve variables, and metadata are data: they can be missing, they can travel with the file, and they can be wrong.
-:::
 
 Two answers exist for the formats that cannot carry a codebook themselves. A **Data Package** is a small `datapackage.json` lying beside the CSV that declares column types, missing-value markers and constraints; the data stay a plain CSV anyone can open, and the meaning sits in a text file next to them that a machine can read.[^fmt-frictionless] And **DDI** is the same idea at the scale of a discipline: an XML standard describing every variable, category and question wording of a study, which is how GESIS, ICPSR and the SOEP publish their codebooks.[^fmt-ddi] It is the punched-card codebook, finally machine-readable and finally shipped in the same box as the deck.
 
@@ -332,9 +330,7 @@ The **extension** (`.csv`, `.dta`) is a hint about which agreement applies. It i
 
 So a file can lie about itself. Rename `data.csv` to `data.xlsx` and not one byte inside it changes; only the label on the tin is now wrong, and the next program to open it will complain about something unrelated to the real problem.
 
-::: {.analysis-warning}
 **Windows hides the extension by default.** In Explorer, *Hide extensions for known file types* is on out of the box, so a file displayed as `survey.csv` may actually be called `survey.csv.txt`. Turn extensions on once (*View → Show → File name extensions*) and leave them on. You cannot reason about a file whose name you are not being shown.
-:::
 
 Size is the one property you get for free, and it is more informative than it looks. The same table — same rows, same columns, same numbers — written five ways:
 
@@ -391,9 +387,7 @@ tibble(
 
 Read the last column downwards and the history is one sentence repeated. Position was the first wall, and the comma got past it. **Meaning** was the second: a column of zeros and ones could be sex, employment or a coin flip, so statistical packages built formats that carry the dictionary along — SPSS from 1968, Stata from January 1985.[^fmt-stata] **Hierarchy** was the third: a household containing persons containing jobs is not a rectangle, so XML arrived in 1998 and, when it proved too heavy for the web, JSON in 2001.[^fmt-json] Excel's own wall was **openness** — the sealed binary `.xls` was replaced in 2006 by a ZIP archive full of XML.[^fmt-ooxml] And **size** was the fourth: when a table has a billion rows and you want three of fifty columns, a row-by-row format makes you read all fifty, which is what Parquet fixed in 2013.[^fmt-parquet]
 
-::: {.analysis-takeaway}
 Nobody replaced CSV, and nothing here is obsolete. Each format answers a question the earlier ones could not, and each is still the best answer to its own.
-:::
 
 ### Everything is a text file (until it is not) {#fmt-text-editor}
 
@@ -545,9 +539,7 @@ peek(file.path("data", "Geo", "MS_Gebiete.prj"), 200)
 
 A projection in Well-Known Text: an oblique Mercator on the Bessel ellipsoid of 1841. Without it the numbers in `.shp` are coordinates on an unnamed planet, which is why sending a colleague only the `.shp` sends them nothing usable. `sf::st_read()` reads the whole set when you name the `.shp`, and Section \@ref(geo-data) does the rest.
 
-::: {.analysis-note}
 Look closely at *Zürich* in that table. The `.dbf` format has no reliable way of stating its own encoding, so the umlaut arrives as an escape sequence — the problem from two sections ago, in a format from 1983 that is still shipping geodata today.
-:::
 
 ### When one machine is not enough {#fmt-columnar}
 
@@ -575,9 +567,7 @@ DBI::dbGetQuery(con, "
 ")
 ```
 
-::: {.analysis-note}
 **At this book's scale none of it matters.** 23,522 rows load in under a second whatever the format. These formats earn their place because public data are increasingly published as Parquet, and because they are the door to tables that do not fit in memory.
-:::
 
 ### Where this leaves us {#fmt-bridge}
 
@@ -619,9 +609,11 @@ Then the harder question. You receive a table with a column of postcodes and a c
 `.csv` with an agreed encoding is usually right — but only if you read it with explicit `col_types`, or the postcodes lose their leading zeros and the dates are parsed in whichever order the reader's locale prefers. A `datapackage.json` beside it removes even that. `.xlsx` is the dangerous one: the conversion happens before you ever see the file. `.dta` and `.parquet` keep the types, at the price of requiring particular software. `r unhide()`
 ::::
 
+Two short documents go further than this section.
+
 :::: {.reading}
 ::: {.titelreading}
-<h2>Read More</h2>
+<h2>Reading</h2>
 :::
 The `haven` vignette *Conversion semantics* explains exactly what `as_factor()` and `zap_labels()` do to a labelled column: <https://haven.tidyverse.org/articles/semantics.html>. The Frictionless specification is short enough to read in an afternoon: <https://datapackage.org/>. And for the columnar idea in its original form, the Dremel paper is unusually readable for a systems paper.[^fmt-dremel]
 ::::

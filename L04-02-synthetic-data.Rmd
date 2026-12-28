@@ -30,11 +30,9 @@ The first wave builds a population that *behaves*. The second builds a data set 
 
 They are frequently conflated, including by people selling things. A national statistical office releasing synthetic microdata and a market research firm selling AI respondents are not doing versions of the same activity. The first is a disclosure-control procedure with published error bounds; the second is a prediction about what humans would have said.
 
-::: {.analysis-note}
 **A false friend.** The **synthetic control method** shares the word and almost nothing else. It estimates what would have happened to one treated region by building a comparison out of *real* untreated units: its output is a vector of weights, not a generated data set, and every number in a synthetic California is a value actually measured in some real state.[^syn-scm] Synthetic data generation does the opposite — fit a model to the data, then sample from the model.
 
 The trap is concrete. The R package for synthetic control is `Synth`; the one for synthetic data is `synthpop`.
-:::
 
 :::: {.amazing}
 ::: {.titelamazing}
@@ -55,9 +53,7 @@ A survey samples, say, 20,000 households out of forty million. From the point of
 
 So impute them. Build a model on the sample, use it to generate the entire population, then draw a fresh public-use sample from *that*. Not one real respondent is released, yet the released file supports the same analyses.
 
-::: {.analysis-note}
 Rubin's proposal is not an analogy to multiple imputation. It is multiple imputation, applied to the people who were never sampled. The mathematics of Section \@ref(missing-data) is the mathematics of this chapter.
-:::
 
 Roderick Little, in the same journal issue, proposed the more conservative variant: keep the real records, replace only the values that are sensitive or that could identify someone.[^syn-little]
 
@@ -91,9 +87,7 @@ That upper bound is not a student. It is a typing error, and it is worth pausing
 
 Fitted to this file as it stands, the model would treat 278 as a legitimate observation, inflate the residual variance enormously, and scatter impossible ages through the synthetic file. Silently dropping it is not obviously better: the analyst downstream never learns that the original data contained an error.
 
-::: {.analysis-note}
 A synthesis model inherits the defects of the data it is fitted to, and hides them behind a plausible-looking file. Every data-quality decision made before synthesis becomes invisible afterwards — which makes the synthesis step a *reporting* obligation, not merely a technical one.
-:::
 
 ```{r syn-clean, echo=TRUE}
 course <- course[course$Age < 100,
@@ -186,11 +180,9 @@ And then the last two rows, which are the ones to remember.
 
 The real courses had three students over 35, the oldest 42. **The synthetic file has none, and its oldest student is 35.** The tail has not been blurred or approximated. It has been deleted. A normal residual around a linear prediction simply does not reach out that far, so the mature students — the ones who returned to university after working, the most interesting cases in a room full of twenty-two-year-olds — do not exist in the synthetic version at all.
 
-::: {.analysis-warning}
 Synthetic data cannot be analysed for something the synthesis model did not know about. An analyst who discovers an interaction, a threshold, or an outlier in a synthetic file has discovered a property of somebody else's model.
 
 The losses are not evenly distributed. They concentrate in the tails — which in social data means minorities, rare events, and the unusual biographies that research is often *about*.
-:::
 
 This is the same failure that appears at every scale of this field. Bisbee and colleagues found LLM-simulated survey respondents reproduced group means while compressing variance (Section \@ref(syn-breaks)). Shumailov and colleagues found that models trained recursively on generated data suffer irreversible degradation in which "tails of the original content distribution disappear."[^syn-collapse] Three unrelated literatures, three methods, one symptom.
 
@@ -251,8 +243,8 @@ That is an honest picture, and it is neither a triumph nor a scandal. Descriptiv
 
 Which is precisely why the validation server exists. In this wave, synthetic data is understood as a **draft medium**: you develop on it, then you verify against the confidential file before you publish.
 
-:::: {.reading}
-::: {.titelreading}
+:::: {.amazing}
+::: {.titelamazing}
 <h2>Germany was second</h2>
 :::
 The first synthetic-data deployment outside the United States was German. Jörg Drechsler and colleagues at the **IAB** synthesised the German establishment panel, comparing fully and partially synthetic designs.[^syn-iab]
@@ -279,9 +271,7 @@ An attacker who knows that a 29-year-old woman in the Master's programme attende
 
 The formal results are unforgiving. A large empirical study across several synthesis methods found that synthetic data either fails to prevent inference attacks or fails to retain utility, with privacy gains that are unpredictable case by case.[^syn-stadler] And the theoretical side is worse: producing differentially private synthetic data that preserves even all *two-way* marginals is computationally hard under standard cryptographic assumptions.[^syn-ullman]
 
-::: {.analysis-warning}
 The synthesis model is a function of the confidential data. Releasing draws from it releases information about the confidential data. Privacy is a property of the **fitting procedure**, not of the word "synthetic" — and it has to be bought with a formal guarantee, at a cost in utility.
-:::
 
 The US Census Bureau understood this early: OnTheMap, its first partially synthetic product, was also the first real-world deployment of a formal differential-privacy guarantee.[^syn-onthemap]
 
@@ -344,11 +334,9 @@ Anything not linear in the included columns is unavailable unless it was anticip
 
 Whoever releases the matrix decides in advance which questions may be asked.
 
-::: {.analysis-takeaway}
 **Synthetic data permits every analysis, none of them exactly. Moments permit few analyses, and those exactly.**
 
 Recall the SIPP Synthetic Beta: the same sign as the confidential data 79 % of the time, the same substantive conclusion 63 % of the time. From a covariance matrix the corresponding figure is 100 %, because nothing is being approximated. It is the same arithmetic.
-:::
 
 The same warning applies as everywhere in this chapter. A covariance matrix is a function of the confidential data, so "moments, therefore anonymous" is precisely the claim that "synthetic, therefore anonymous" turned out to be. A single matrix over many cases does not determine the data — many different data sets share it. But release enough accurate statistics and reconstruction becomes possible, which is the foundational result that motivated differential privacy in the first place.[^syn-dinur] The practical danger is **differencing**: publish one matrix per federal state, per year, per age band, and an attacker can subtract overlapping releases until very small cells remain. A covariance matrix computed over seven people is, for most purposes, those seven people.
 
@@ -396,9 +384,7 @@ The failures are as well documented as the successes, and they are more instruct
 
 That last pair of numbers deserves a moment. Nearly a third of real people had no opinion about a zoning policy. The model had an opinion every single time.
 
-::: {.analysis-note}
 A survey measures what people think, including that they mostly do not think about most things. A language model has been trained on text written by people who cared enough to write. Indifference, confusion, and refusal are systematically underrepresented in the training data — and they are real properties of populations.
-:::
 
 
 :::: {.dedicated}
@@ -451,13 +437,11 @@ That is the realistic shape of the thing. Not a replacement for the panel. A che
 
 Where simulation is genuinely strong is in **generating hypotheses to test**, not conclusions to report: piloting question wording before fieldwork, exploring which experiments are worth running, filling gaps in a design that will later be validated. A recent *Nature* paper found language models predicted the results of 70 preregistered survey experiments about as well as pooled human forecasters — while systematically overestimating effect sizes.[^syn-nature] A good forecaster of what an experiment will find is a useful thing. It is not the experiment.
 
-::: {.analysis-takeaway}
 **The three waves answer three different questions, and only the middle one has a settled answer.**
 
 Synthetic populations let you simulate a policy. Synthetic microdata let you publish confidential data as a draft medium, with published error rates and a validation server behind it. Silicon samples let you guess what people would say — usefully, cheaply, and with errors that are largest exactly where social science cares most.
 
 None of the three creates information. Each redistributes information that was already there.
-:::
 
 ### The Map Is Not the Territory {#syn-map}
 

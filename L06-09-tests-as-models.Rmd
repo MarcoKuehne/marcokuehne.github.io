@@ -42,9 +42,7 @@ Recall the notation. In R, `y ~ 1` means "predict `y` with an intercept and noth
 
 Read the fourth and fifth rows together. The two-sample t-test and the one-way ANOVA are *the same formula*; the only difference is how many levels the grouping variable happens to have. The wall between "t-test" and "ANOVA" that every introductory course erects is a wall between two and three, and there is nothing there.
 
-::: {.analysis-note}
 One caveat before the demonstrations. The equivalences below are **exact** for the parametric tests and **approximate** for the rank-based ones — good approximations, and better the larger the sample, but approximations. Where the match is exact, R will agree with itself to fifteen decimal places. Where it is approximate, the p-values will be close rather than identical, and we say so.
-:::
 
 ### One mean is an intercept {#tm-one-sample}
 
@@ -98,11 +96,14 @@ cor.test(coursedata$Age, male)$statistic       # its significance test
 
 $r = 0.152$, and $t = 2.329$ — the same $t$ as the two-sample test and the same $t$ as the regression slope. Three names, three formulas in three textbooks, one number. The point-biserial correlation is not a special coefficient for binary variables; it is Pearson's correlation, which never cared how many values your variable took.
 
-::: {.analysis-warning}
+:::: {.dedicated}
+::: {.titeldedicated}
+<h2>Truly Dedicated: unequal variances</h2>
+:::
 Note `var.equal = TRUE`. Ordinary least squares assumes one common error variance across the whole model, so it reproduces **Student's** t-test, not Welch's. If the groups genuinely differ in spread, the regression inherits the same problem the classical test had, and the fix is the same: model the variances (`nlme::gls` with `weights = varIdent(form = ~1|G)`), or use robust standard errors.
 
 This is worth noticing rather than glossing over. "Everything is a linear model" does not mean everything is *safe* — it means the assumptions you were taught to check per test are, underneath, the same three assumptions checked once.
-:::
+::::
 
 ### Correlation is a slope {#tm-correlation}
 
@@ -199,9 +200,12 @@ anova(lm(Rating ~ Skill, data = long))["Skill", "F value"]   # ignoring the stud
 
 $F = 73.1$ instead of $105.0$. Throwing away the student identifier throws away the fact that the same person produced three of the numbers, and the F-statistic drops by a third. This is the paired t-test's lesson generalised: **whenever the same unit appears more than once, its identity belongs in the model.** With two conditions we called it pairing; with three we call it repeated measures; with many periods and many units we call it panel data (section \@ref(panel-data)) and the term for `+ id` becomes *fixed effects*. Same move every time.
 
-::: {.analysis-note}
-One honest limitation. `lm(y ~ C + id)` reproduces the F-test for the condition, which is what people usually want. It does not reproduce everything a dedicated repeated-measures routine offers — sphericity corrections such as Greenhouse-Geisser, or unbalanced designs with missing cells, which are better served by a mixed model (`lme4::lmer(y ~ C + (1|id))`). The mixed model is the honest generalisation; treating the subject as a fixed factor is the version that shows you what is going on.
+:::: {.dedicated}
+::: {.titeldedicated}
+<h2>Truly Dedicated: what a repeated-measures routine adds</h2>
 :::
+One honest limitation. `lm(y ~ C + id)` reproduces the F-test for the condition, which is what people usually want. It does not reproduce everything a dedicated repeated-measures routine offers — sphericity corrections such as Greenhouse-Geisser, or unbalanced designs with missing cells, which are better served by a mixed model (`lme4::lmer(y ~ C + (1|id))`). The mixed model is the honest generalisation; treating the subject as a fixed factor is the version that shows you what is going on.
+::::
 
 ### Even the assumption checks are models {#tm-levene}
 
@@ -252,9 +256,12 @@ coef(summary(glm(master ~ Gender, family = binomial, data = coursedata)))[2, 4]
 
 $p = 0.2825$ against $p = 0.2830$ — the same conclusion by two routes that make slightly different large-sample approximations. And `glm(y ~ 1, family = binomial)` tests a single proportion against 0.5, which is the classical one-proportion test.
 
-::: {.analysis-warning}
-These glm equivalences are **approximate**, and the approximation has a known weak spot: Wald standard errors become unreliable when a proportion approaches 0 or 1. The sign test on our 161 non-tied students, 151 of whom rate statistics above R, is a case in point — `binom.test()` gives $p \approx 10^{-33}$ while the Wald test from `glm()` gives $p \approx 10^{-17}$. Both are overwhelming, so nothing is at stake here, but near the boundary the exact test is the one to trust.
+:::: {.dedicated}
+::: {.titeldedicated}
+<h2>Truly Dedicated: proportions close to 0 or 1</h2>
 :::
+These glm equivalences are **approximate**, and the approximation has a known weak spot: Wald standard errors become unreliable when a proportion approaches 0 or 1. The sign test on our 161 non-tied students, 151 of whom rate statistics above R, is a case in point — `binom.test()` gives $p \approx 10^{-33}$ while the Wald test from `glm()` gives $p \approx 10^{-17}$. Both are overwhelming, so nothing is at stake here, but near the boundary the exact test is the one to trust.
+::::
 
 ### Comparing two models is also a test {#tm-nested}
 
@@ -313,9 +320,12 @@ Here is the full correspondence, ours and Lindeløv's combined. $G$ and $S$ are 
 | Chow test / structural break | — | `anova(lm(y ~ x), lm(y ~ x * G))` | exact |
 | Nested model F-test | — | `anova(model1, model2)` | exact |
 
-::: {.analysis-takeaway}
-Count the right-hand column. Of twenty-eight named procedures, roughly two-thirds are **exactly** a linear model and the rest are close approximations or a single step into `glm()`. The decision tree you were asked to memorise describes one function.
+:::: {.amazing}
+::: {.titelamazing}
+<h2>Twenty-eight tests, one function</h2>
 :::
+Count the right-hand column. Of twenty-eight named procedures, roughly two-thirds are **exactly** a linear model and the rest are close approximations or a single step into `glm()`. The decision tree you were asked to memorise describes one function.
+::::
 
 ### Why this matters {#tm-why}
 
@@ -341,6 +351,8 @@ Honesty requires the boundaries. "Everything is a linear model" is a claim about
 
 The right summary is therefore narrower than the slogan and more useful: *the classical tests you were taught as a list are special cases of one model, and almost everything that is not a special case is a generalisation of the same idea.* Either way there is one framework, not a zoo.
 ::::
+
+Inside these boundaries the idea is yours to use.
 
 :::: {.challenge}
 ::: {.titelchallenge}

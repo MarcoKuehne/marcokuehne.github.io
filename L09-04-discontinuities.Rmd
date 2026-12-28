@@ -21,9 +21,7 @@ Consider two primary schools in the same city. One has an index score that puts 
 
 In 2030 somebody will have to say whether the money worked. Section \@ref(difference-in-differences) showed one way to answer that: compare the change over time in funded schools with the change over time in unfunded ones, and defend the parallel-trends assumption. This section shows the other way, and it is a way that needs no assumption about trends at all. It needs only the two schools above — and the observation that whatever separates them, it cannot be much.
 
-::: {.analysis-takeaway}
 When a programme is handed out by a rule, and the rule has a threshold, the threshold itself is the experiment. The people on either side of it are as good as randomised, and the rule tells you so.
-:::
 
 ### What Thistlethwaite and Campbell Were Trying to Fix {#rdd-what-thistlethwaite-and-campbell-were-trying-to-fix}
 
@@ -67,9 +65,7 @@ The most interesting part of Cook's history is that the design kept being invent
 
 Goldberger also computed the price. For a cut-off at the midpoint of a normally distributed score, he found the design roughly 2.75 times less efficient than an experiment with the same number of units.[^rdd-goldberger] Keep that number. It is the single most useful fact about regression discontinuity in practice, and it explains most of the disappointments.
 
-::: {.analysis-note}
 Two and three-quarter times less efficient means you need nearly three times the sample to reach the same precision. A threshold study with 500 units on each side — a thousand in all — has roughly the power of a randomised trial with 360 units in total. Regression discontinuity is not a cheap experiment; it is an expensive one that somebody else already paid for.
-:::
 
 Economics came back to the design in the late 1990s, and it came back fast: Wilbert van der Klaauw on financial aid offers (circulated from the mid-1990s, published in 2002), Joshua Angrist and Victor Lavy on Israeli class sizes, Sandra Black on school-attendance boundaries. The theoretical account arrived in 2001, when Jinyong Hahn, Petra Todd and van der Klaauw published nine pages in *Econometrica* that set out what the design actually assumes. Their three results organise everything that follows in this section: identification rests on *continuity*, not on unconfoundedness; the estimand is a local effect at the cut-off and nowhere else; and when the rule is obeyed only partly, the estimator is a ratio — an instrumental-variables estimator in disguise.
 
@@ -131,9 +127,7 @@ DT::datatable(
 
 Look at what these have in common. Not one of them is a variable a researcher chose. A county poverty rate taken from the 1960 census and used once, in 1965; a birthday; a gram on a hospital scale; a rabbinical ruling from the twelfth century about how many children one teacher may instruct. The design does not find natural experiments; it finds *bureaucracies*, and bureaucracies leave thresholds behind them the way glaciers leave moraines.
 
-::: {.analysis-note}
 Two of the entries deserve a second look because of what the naive comparison says. Sicker newborns get more intensive care, so the raw association between treatment intensity and infant mortality is *positive*: more care, more death. And in Israel, small classes are concentrated in schools that need them, so the raw association between class size and achievement is also positive: bigger classes, better results. In both cases the threshold reverses the sign.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -159,6 +153,7 @@ And one question the table can answer only if you read the third column properly
 `r unhide()`
 ::::
 
+If you ever plan a study with such a threshold, there is one guide to read first.
 
 :::: {.reading}
 ::: {.titelreading}
@@ -192,9 +187,7 @@ The Startchancen case is fuzzy, and for a mundane reason. In North Rhine-Westpha
 
 That is exactly the structure of an instrumental variable, and the fuzzy estimator is a Wald ratio. If this feels familiar, it should: it is the same algebra as Section \@ref(instruments), applied inside a narrow window around a number. The assumptions travel too. There must be no *defiers* — no school that would have joined had it not been invited and refused once it was — and under that monotonicity condition the ratio identifies the average effect for **compliers at the cut-off**: schools that took part because they were invited, and that sit right on the line. Continuity identifies the sharp estimand; continuity *plus* monotonicity identifies the fuzzy one.
 
-::: {.analysis-warning}
 Not "the effect of the programme". Not even "the effect of the programme at the cut-off". The effect *for the schools that respond to the invitation*, *at the cut-off*. We will measure the distance between those three quantities later in this section, once we have a world where all three are known.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -475,9 +468,7 @@ knitr::kable(drift, digits = 3,
 
 Even in the first row, where capacity does not touch the outcome at all, the regression sits at $-3.08$ rather than $-3.49$. That last gap is not confounding: with heterogeneous effects, a regression on everybody is aiming at a different average than the compliers at the threshold. It never was going to land on $-3.49$.
 
-::: {.analysis-takeaway}
 The controlled regression is not wrong by a lot. It is wrong by an amount that depends on something you cannot see, and its standard error does not know that. The discontinuity estimate is noisier and honest about it: it drifts by a sixth of a point across the four rows and carries a small smoothing bias of its own, but nothing like the regression's march.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -530,9 +521,7 @@ The difference of means inside the window is $+3.55$: still the wrong sign, even
 
 That coefficient estimates the intention-to-treat effect: the consequence of being *invited*, not of taking part. It is a sharp regression discontinuity on eligibility, and it is the numerator of everything that follows.
 
-::: {.analysis-note}
 Why a straight line rather than a curve? Because at a cut-off you are always extrapolating to a boundary, and boundary estimates from a local *constant* fit carry a bias of order $h$, while a local *linear* fit reduces it to order $h^2$. Fitting the mean of a window is the one thing you should never do — as the $+3.55$ above demonstrates.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -586,9 +575,12 @@ The **bandwidth**, `h`, was chosen to minimise mean squared error, following Imb
 
 The **three estimates**, printed because we asked for `all = TRUE`; the default output shows only the last of them. `Conventional` is the local linear fit — the same estimator we computed by hand, at the bandwidth the package chose. `Bias-Corrected` subtracts an estimate of the smoothing bias, using a second, wider bandwidth `b` and a quadratic fit. `Robust` reports the bias-corrected point estimate with a standard error that accounts for the fact that the bias correction was itself estimated. This last point is the contribution of Calonico, Cattaneo and Titiunik (2014), and it is why the robust interval is wider than the conventional one rather than narrower.
 
-::: {.analysis-warning}
-The robust confidence interval is centred on the bias-corrected estimate, not on the conventional one. In awkward samples it can therefore fail to contain the conventional point estimate. That is not a bug; it means the two are answering slightly different questions. Report the conventional estimate with the robust interval, and say that you are doing so. That is the convention the `rdrobust` output itself invites: the point estimate stays on the MSE-optimal bandwidth, and the interval carries the bias correction.
+:::: {.dedicated}
+::: {.titeldedicated}
+<h2>Truly Dedicated: which interval belongs to which estimate?</h2>
 :::
+The robust confidence interval is centred on the bias-corrected estimate, not on the conventional one. In awkward samples it can therefore fail to contain the conventional point estimate. That is not a bug; it means the two are answering slightly different questions. Report the conventional estimate with the robust interval, and say that you are doing so. That is the convention the `rdrobust` output itself invites: the point estimate stays on the MSE-optimal bandwidth, and the interval carries the bias correction.
+::::
 
 ### How Wide Should the Window Be? {#rdd-how-wide-should-the-window-be}
 
@@ -743,9 +735,7 @@ The global linear model has the smallest standard deviation of any estimator in 
 
 This is the argument Andrew Gelman and Guido Imbens made in *Why High-Order Polynomials Should Not Be Used in Regression Discontinuity Designs* (*JBES*, 2019): a global polynomial gives large and arbitrary weights to observations far from the cut-off, and the resulting estimate is noisy in a way that its own standard error understates.[^rdd-albada]
 
-::: {.analysis-takeaway}
 Fit locally, and let the bandwidth do the work of the polynomial order. If you must show a global fit, show it as a picture, not as a coefficient.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -835,9 +825,7 @@ tibble(
     caption = "The fuzzy estimate against the truth. Three different routes to the same number, and one confident alternative that is off by four tenths of a point in a direction no output could have revealed.")
 ```
 
-::: {.analysis-note}
 The fuzzy estimator inherits every warning from the instruments section. A weak first stage makes the ratio explode; the monotonicity assumption is untestable; and the estimand is defined by who complies, so two studies of the same programme with different take-up patterns are estimating different things even if both are correct.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -920,9 +908,7 @@ bind_rows(check_jumps(sc, "as recorded"), check_jumps(scm, "with renegotiation")
 
 Notice which line matters most. In the manipulated world, the share of pupils in benefit households — the covariate an analyst would naturally check — passes the test. The pre-programme outcome fails it. And the variable that actually drives the manipulation is the one we included in this table only because we built the world and can therefore look at it.
 
-::: {.analysis-warning}
 Balance tests can only fail informatively. Passing them is not evidence that the design is sound; it is evidence that the particular sorting you tested for is not the sorting that happened.
-:::
 
 The standard repair is the **donut**: drop observations in a small band on both sides of the cut-off, on the theory that manipulation is local, and re-estimate from what is left. It was popularised by Barreca, Guldi, Lindo and Waddell (2011), whose comment on Almond and co-authors showed that recorded birth weights heap at round numbers throughout — and that the babies recorded at exactly 1,500 grams have markedly higher mortality than those on either side, unlike the heaps at 1,400 and 1,600.
 
@@ -942,11 +928,9 @@ purrr::map_dfr(0:2, function(d) {
 
 The manipulation is gone. So is the precision, and the point estimate has overshot. Nothing here says the repaired number is the right one; it says the unrepaired number was the wrong one.
 
-::: {.analysis-takeaway}
 The donut is a diagnostic dressed as an estimator. If the answer moves a lot as the hole widens, the design has a problem; if it does not, you have learned something. Either way, report the whole sequence, not the row you liked.
 
 Every design in this chapter has one of these — a way of turning an untestable assumption into a quantity a reader can dispute. Matching has the E-value and Rosenbaum bounds (Section \@ref(mat-truth)); difference-in-differences has the Rambachan-Roth bound on how large a violation could be (Section \@ref(did-pretesting)); instrumental variables has the identification-robust interval (Section \@ref(iv-inference-that-survives)). None of them is a test. All of them replace a yes-or-no claim with a magnitude, which is the only honest move available.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -1054,6 +1038,8 @@ c(left = window_lr$w_left, right = window_lr$w_right)
 That answer is not a failure of the package; it is the package being right. Our outcome climbs by nearly a point per index point, so a window of even one point already contains a real trend, and "as if randomised" is simply false there. The local randomisation framework earns its keep where the score has few distinct values and the continuity framework has no window to shrink into — which is precisely the nine-step case above. The two frameworks are not rivals; they answer different failures of the same design.
 ::::
 
+Back to the nine steps and the four answers they gave.
+
 :::: {.challenge}
 ::: {.titelchallenge}
 <h2>Your Turn</h2>
@@ -1080,9 +1066,7 @@ Moving the cut-off to 50 changes the *estimand*, not the estimator. The true eff
 `r unhide()`
 ::::
 
-::: {.analysis-takeaway}
 A published threshold is not enough. You need the score the threshold was applied to. If a ministry publishes the step and keeps the number, the discontinuity design goes with the number.
-:::
 
 ### The Design in the Wild {#rdd-the-design-in-the-wild}
 
@@ -1175,6 +1159,8 @@ Two replies followed. Eggers and co-authors (2015) looked at more than forty tho
 What matters here is not who was right. It is that the argument was *possible*. The design publishes a running variable, and a published running variable can be audited by anyone with the data. No matching study has ever been contested at that level of detail, because there is nothing comparable to point at.
 ::::
 
+Now compare the numbers of the last pages.
+
 :::: {.challenge}
 ::: {.titelchallenge}
 <h2>Your Turn</h2>
@@ -1196,6 +1182,8 @@ And a question about the argument in the box above. Caughey and Sekhon found imb
 
 `r unhide()`
 ::::
+
+Reading estimates is one thing, producing them another.
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -1291,11 +1279,9 @@ Three extensions, each a full literature.
 **Multiple cut-offs.** Angrist and Lavy's Maimonides rule bites at 40, 80 and 120 pupils; the German states each set their own threshold on their own index. Pooling several cut-offs buys precision, but the pooled estimate is a weighted average of several local effects at several different points of the score distribution, and the weights are rarely the ones you would have chosen.
 ::::
 
-::: {.analysis-takeaway}
 A threshold is the cheapest experiment a society ever runs, and it runs one every time it writes a rule with a number in it. The price is that the answer belongs to the people standing on the line, and to nobody else.
 
 That is why this section sits where it does. Section \@ref(difference-in-differences) buys a wider population with an assumption about time; Section \@ref(instruments) buys it with an assumption about exclusion; the threshold buys the narrowest population of all and asks for the least in return. The fuzzy estimator of Section \@ref(rdd-the-first-stage-and-the-fuzzy-estimate) is already an instrumental-variables estimator in disguise, which is where the next section starts.
-:::
 
 ### Readings {#rdd-readings -}
 

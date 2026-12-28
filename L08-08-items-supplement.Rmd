@@ -124,9 +124,7 @@ knitr::kable(
 
 The last row is the practical one. Because the partial credit model compares *adjacent* categories, it can report that a middle category is never the most likely answer for anybody — a message about the response format that a graded response model, whose thresholds are ordered by construction, cannot send.
 
-::: {.analysis-note}
 A useful way to read the catalogue: everything in the *Rasch* family keeps the raw score (or the weighted raw score) sufficient and therefore keeps specific objectivity. Everything in the *Birnbaum* family trades that away for a better description of the data.
-:::
 
 #### Inside the Rasch family {#rasch-family -}
 
@@ -305,9 +303,7 @@ The consequence is that the width of a population in logits is an empirical find
 
 **Which scale, then?** An interval scale. Distances mean something — "two logits apart" is always odds of $e^2 \approx 7.4$ to 1, anywhere on the scale. Positions do not, until somebody fixes a zero — the average of the tasks, or the average child of a reference population.
 
-::: {.analysis-takeaway}
 One logit is the distance that multiplies the odds of success by $e$. Its size in competence is set by the items, because the Rasch model fixes their steepness to 1. In a German school year group it comes out at roughly one standard deviation — about 90 Bildungsstandards points in mathematics — which is why a whole cohort fits into some four logits and why half a logit is already a large difference.
-:::
 
 :::: {.dedicated}
 ::: {.titeldedicated}
@@ -404,9 +400,7 @@ Everything from here on could be left to R, and most of this section will be. Bu
 
 You need exactly two keys besides the four basic operations: $\ln$ and $e^x$ (often the second function of $\ln$; the key labelled `log` is usually base 10 and is the wrong one). And you need one trick, which makes the whole page possible.
 
-::: {.analysis-note}
 **The trick: work in multiples of $\ln 2 = 0.693$.** Because $e^{\ln 2} = 2$, every difference $\theta - b$ that is a multiple of $\ln 2$ turns the odds into a power of two, and every probability into a fraction you can write down. The numbers on this page are chosen that way on purpose, so that nothing has to be taken on trust.
-:::
 
 ```{r irt-napkin-keys, echo=FALSE}
 knitr::kable(
@@ -743,9 +737,7 @@ $$
 
 both in Kompetenzstufe III (515 to 594 points).
 
-::: {.analysis-warning}
 **The 0.51 trap.** To *describe* an item, the IQB places it where a child solves it with probability $.625$ rather than $.50$, which means adding $\ln(0.625/0.375) = 0.511$ logits to the item before converting: an item at $b = 0.3$ is reported at $525 + 100(0.3 + 0.511)/1.105 = 598.4$, not at $552.1$. That shift belongs to **items only**. Add it to a child by mistake and every child moves up by $100 \times 0.511 / 1.105 = 46$ points: the WLE above would become $623$ and the child would jump from Kompetenzstufe III to IV with not one answer changed. Because the formula looks almost the same for items and persons, this is an easy error to make and a hard one to notice.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -835,9 +827,7 @@ The whole chain once more, without looking back. Use $\ln$ and $e^x$ only.
 A trap hides in the last line. The *item* would be reported at $b + 0.511 = -0.288$ too — exactly the child's WLE, because here $P_{\text{WLE}} = 2.5/4 = 0.625$ by coincidence. That equality is an accident of three equally hard items and two correct answers. It is not a reason to add $0.511$ to anybody. `r unhide()`
 ::::
 
-::: {.analysis-takeaway}
 A Rasch analysis is three ideas and one equation. The probability depends only on $\theta - b$; the estimate is where the expected score equals the observed score; and the scale has no zero until somebody chooses one. Calibration, scoring, linking and the VERA metric are those three ideas applied in turn, and the rest of this section uses R only to do with two hundred items and three thousand children what this page did with three.
-:::
 
 ### Why Begin with Rasch? {#why-rasch}
 
@@ -860,9 +850,7 @@ For a complete response vector to the same set of binary Rasch items, **the numb
 
 This is Fisher's sufficiency, and it is the reason Rasch's model has the shape it has. It also stops holding the moment children receive different item sets, items are allowed different discriminations, responses go missing in a way that depends on ability, or the model gains a second dimension.
 
-::: {.analysis-note}
 Sufficiency is not a slogan; it is a cancellation you have already done by hand. In [Step 6 of the napkin](items-supplement.html#irt-napkin-cml) the competence $\theta$ dropped out of the ratio of the patterns $(1,0)$ and $(0,1)$, leaving only $b_B - b_A$. That cancellation is **conditional maximum likelihood**, the estimator `RM()` uses, and it exists only inside the Rasch family: in no other item response model does the person parameter divide out like that.
-:::
 
 #### Item and person comparisons can be separated {-}
 
@@ -874,9 +862,7 @@ Rasch measurement treats equal discrimination and invariance as substantive requ
 
 This is also the limitation, and it should be said plainly. The Rasch model may simply be too restrictive for the data at hand. If some items separate weak from strong children far more sharply than others, a two-parameter model describes what happened better — and pretending otherwise does not make the measurement more objective.
 
-::: {.analysis-warning}
 "Rasch fits better" and "Rasch is the right model" are different claims. A 2PL model has more parameters and will essentially always fit at least as well. The Rasch argument is that a set of items which *needs* free discriminations has not yet been shown to measure one thing on one scale.
-:::
 
 :::: {.dedicated}
 ::: {.titeldedicated}
@@ -941,9 +927,7 @@ knitr::kable(
 )
 ```
 
-::: {.analysis-warning}
 "PISA uses plausible values" and "PISA uses a 2PL model" are statements about two different stages. A plausible value can be drawn from any calibrated IRT model, and a Rasch model can be scored with any of the five rules.
-:::
 
 ### Does the Model Fit? {#irt-checks}
 
@@ -1004,9 +988,7 @@ LRtest(exam_fit, splitcr = as.numeric(MathExam14W$group[scorable]))
 They were not: $LR = 265$ on 12 degrees of freedom. Split the same students by gender instead and the model is content ($LR = 18.1$, $p = .11$). The Rasch model was never told that two versions existed. It found them, because a difficulty that depends on which group you are in is exactly what specific objectivity forbids.
 
 
-::: {.analysis-note}
 This is what a *testable* model buys you, and it is the concrete answer to the "Rasch versus 2PL" argument of Section \@ref(why-rasch). A 2PL model would have absorbed part of that group difference into item discriminations and reported a better fit. The Rasch model refused, and the refusal was the finding.
-:::
 
 ```{r irt-mathexam-itemfit, echo=TRUE}
 exam_person <- person.parameter(exam_fit)
@@ -1042,9 +1024,7 @@ An item with an outfit mean-square of 0.79 is `r mcq(c("misfitting because it is
 
 **Reporting.** A competence *level* cut from an uncertain estimate adds classification error, most of all for children near a cut score.
 
-::: {.analysis-warning}
 Every one of these checks needs more data than a single class can provide. That is not an argument against a teacher looking at her own item statistics — it is an argument against drawing conclusions about individual children from them.
-:::
 
 [^irt-thurstone]: Thurstone, L. L. (1925). A method of scaling psychological and educational tests. *Journal of Educational Psychology*, 16(7), 433–451. https://doi.org/10.1037/h0073357
 [^irt-lord]: Lawley, D. N. (1943). On problems connected with item selection and test construction. *Proceedings of the Royal Society of Edinburgh, Section A*, 61(3), 273–287. https://doi.org/10.1017/S0080454100006282 · Lord, F. M. (1952). *A theory of test scores*. Psychometric Monograph No. 7. Richmond: Psychometric Society.

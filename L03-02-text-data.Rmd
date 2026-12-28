@@ -28,13 +28,11 @@ The rest of this chapter is a ladder with four rungs. At each one, something bec
 
 Our corpus is real, and it is small enough to see all the way through.
 
-::: {.analysis-note}
 **Where this corpus comes from.** On 2 June 2022 a seminar travelled to the Humboldt Forum in Berlin to see the exhibition *Berlin Global* — an interdisciplinary excursion, economics students together with history students.[^txt-excursion] Afterwards each economics student wrote a review and posted it publicly on TripAdvisor, addressing two questions: how globality is represented, and how the colonial past is depicted.
 
 At the time the exhibition had almost no other reviews. The 46 reviews analysed here are therefore, in effect, one seminar's collective response — written for a public audience rather than for a grade sheet.
 
 Every one of those facts is part of the data. Who wrote the texts, why, for whom, and under what prompt determines what the word counts below can and cannot mean.
-:::
 
 ### Rung 0: Text in a Cell {#txt-cell}
 
@@ -124,11 +122,9 @@ Now recall the first page of this chapter. Mosteller and Wallace identified the 
 
 Both things are true, because they are answers to different questions.
 
-::: {.analysis-note}
 Stopwords are not information-free. They are **topic**-free.
 
 That is precisely what makes them useless for finding out what a text is about, and precisely what makes them ideal for finding out who wrote it. Function-word rates stay stable when the subject changes; content-word rates do not.
-:::
 
 This generalises into the most under-appreciated fact about text analysis: **preprocessing is not cleaning, it is modelling.** Denny and Spirling identify seven common binary preprocessing steps — punctuation, numbers, lowercasing, stemming, stopwords, infrequent terms, n-grams — which combine into 64 or 128 distinct specifications, and show that the choice materially changes the results of real analyses on real data.[^txt-denny] For topic models specifically, removing stopwords *after* fitting works about as well as removing them before, and is more transparent.[^txt-schofield]
 
@@ -210,11 +206,9 @@ c(dense  = object.size(as.matrix(dtm)),
 
 Storing the zeros costs four times the memory of not storing them, and this is a toy corpus. At realistic scale — tens of thousands of documents, a vocabulary in the hundreds of thousands — a dense matrix is simply impossible. This is the moment where text stops fitting in a data frame and requires a **sparse matrix**, which records only the non-zero entries and their coordinates.
 
-::: {.analysis-note}
 This is the same kind of moment as in Section \@ref(geo-data), where coordinates, projections and shapefiles arrived because points on a curved earth do not fit in two ordinary numeric columns.
 
 A new data structure is not a complication for its own sake. It is what happens when the question outgrows the table.
-:::
 
 What the DTM buys is comparison. With documents as vectors, the angle between them measures similarity:
 
@@ -249,13 +243,16 @@ Every term is its own column, and columns are independent. In that geometry *mus
 
 An **embedding** replaces the vocabulary-length sparse vector with a short dense one — typically a few hundred numbers — positioned so that words used in similar contexts land near one another. *Museum* and *exhibition* end up close; *bicycle* does not.
 
-::: {.analysis-note}
+:::: {.amazing}
+::: {.titelamazing}
+<h2>Dimension 47 has no name</h2>
+:::
 Notice where this leaves us. An embedding matrix is documents × dimensions: rectangular, dense, and perfectly ordinary to work with.
 
 But its columns have no names and no interpretation. Dimension 47 does not mean anything.
 
 That should sound familiar. It is Section \@ref(latent-variables) again — observed indicators explained by a smaller set of unobserved dimensions — with one difference that matters: in factor analysis the researcher names the factors from the content of their strongest indicators. In an embedding, nobody does. The dimensions are estimated, useful, and mute.
-:::
+::::
 
 Because embeddings are learned from how people actually write, they absorb what people actually assume. Caliskan and colleagues showed this with unusual precision: the gender association a standard embedding assigns to an occupation term predicts the **actual percentage of women in that occupation at r = 0.90**, across 50 occupations, against official labour statistics.[^txt-caliskan]
 
@@ -317,11 +314,9 @@ The gap is not marginal. Dictionaries do not perform slightly worse than humans;
 
 Two specific failure modes explain much of this. **Negation**: handling it properly is worth roughly 15 F1 points on the sentences where it occurs, and a plain word count handles it not at all.[^txt-councill] **Irony**: after a shared task with 43 competing systems, on tweets deliberately collected to be ironic, the best system reached F1 = 0.71 — while a positive-word counter gets every ironic sentence exactly backwards.[^txt-irony]
 
-::: {.analysis-warning}
 Dictionary sentiment is not a measurement of what people feel. It is a count of words from a list somebody else wrote, for a domain that may not be yours.
 
 It can be adequate for aggregate trends over many documents, where errors partly cancel — correlations with human coding rise substantially when scores are averaged to the weekly level. It is not adequate for the sentiment of any individual document.
-:::
 
 ### What About Language Models? {#txt-llm}
 
@@ -333,9 +328,7 @@ It fails: analysing 2,407 interviews with Rohingya refugees and Bangladeshi host
 
 And there is a statistical result that should govern all such work. If you feed model-produced labels into a downstream regression, then even at **90 % annotation accuracy** you can expect roughly 18 % standardised bias and about **58 % coverage from a nominal 95 % confidence interval**. Raising accuracy to 95 % makes it *worse*, because higher accuracy invites larger samples without removing the non-random component of the error. The fix is not a better model; it is a human-coded probability sample — in one application, expert-coding about 8 % of the documents restored valid inference.[^txt-egami]
 
-::: {.analysis-takeaway}
 An annotation that is 90 % accurate is not "good enough." Without a human-coded validation sample, the confidence intervals around anything computed from those labels are simply wrong — and no increase in accuracy repairs them.
-:::
 
 A third option sidesteps some of this: use a language model to *generate training text*, then train an ordinary transparent classifier on it. A multilingual populism classifier trained entirely on synthetic text reached 0.87 accuracy against hand-annotated manifesto statements.[^txt-halterman] The model is used as a source of *data*, not as a source of *judgements* — which is the same distinction Section \@ref(synthetic-data) drew between synthesis and simulation.
 
@@ -350,13 +343,11 @@ Grimmer and Stewart set out four principles for text as data. More than a decade
 
 The fourth is repeated three times for a reason, and the evidence in this chapter is what it looks like when it is ignored: dictionaries at $\alpha$ = 0.34 reported as measurements, language-model labels fed into regressions without a coded sample, preprocessing choices made by default and never reported.
 
-::: {.analysis-takeaway}
 **Text is not one data structure but a ladder of them, and each rung is a trade.**
 
 A cell holds the text and supports searching. One token per row buys word-level analysis and keeps the tidy table. A document-term matrix buys comparison between documents and costs word order and dense storage. An embedding buys meaning and costs interpretability.
 
 Choose the lowest rung that answers your question. And whatever you compute, validate it against people reading the text — because every method in this chapter is an approximation of something a human does effortlessly and a computer does not do at all.
-:::
 
 ### What the Numbers Do Not Say {#txt-limits}
 

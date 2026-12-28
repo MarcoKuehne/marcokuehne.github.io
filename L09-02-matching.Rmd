@@ -35,9 +35,7 @@ Conditional independence and overlap together are called **strong ignorability**
 
 The three fail in different ways and are worth keeping apart. Overlap is a property of the data and you can look at it — later in this section we will. SUTVA is a claim about the world that is usually argued rather than tested: a training programme large enough to move local wages violates it, and so does anything that spreads between classmates or colleagues. Conditional independence is also a property of the world, and you cannot look at it at all. There is no test, no diagnostic and no sample size that speaks to it. It is defended by knowing how the treatment was assigned, which means knowing the institution, and that is fieldwork rather than statistics.
 
-::: {.analysis-warning}
 A balance table is not a test of conditional independence. It shows that the groups now agree on the variables you matched on. Conditional independence is a claim about the variables you did *not* match on, including the ones nobody wrote down. The one thing a balance table cannot do is speak about them.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -265,9 +263,7 @@ c(sound          = trap(update(X, college ~ .))$estimate,
 
 The pure decoy `commute` moves the estimate by about ten cents, which is the matches being reshuffled rather than anything systematic — it predicts neither treatment nor outcome, so it barely enters the score. The instrument `siblings` is a different matter: it predicts enrolment strongly and the wage not at all, and adding it widens the standard error from €0.35 to €0.36 while buying nothing. In this data set that is the whole cost, because there is no unmeasured confounding left for it to interact with. Section \@ref(mat-truth) runs the same comparison in a world where there is, and the cost is no longer a rounding error.
 
-::: {.analysis-warning}
 The mediator is the more damaging of the two, and it does its damage in the outcome model rather than in the score. `training` happens after the degree and partly because of it, so conditioning on it removes the part of the wage effect that runs through further training. In the matched sample, adding it as a control moves the estimate from €7.94 to €7.58 — and the true answer, which we will open in a moment, is €8.12. Nothing in the printout objects. Section \@ref(logistic-models) is about reading logit coefficients; this is the one place in the book where you should not.
-:::
 
 ### Matching on the Score {#mat-matching}
 
@@ -308,9 +304,7 @@ c(controls_available = sum(wages$college == 0),
 
 Of 2,898 non-graduates, only **670** were ever chosen, and one of them stands in for **15** different graduates. That is not a defect — it is what "closest" means when the comparison pool is thin in the region where the treated live. But it is the reason the effective sample is much smaller than the nominal one, and the reason the standard errors deserve a section of their own.
 
-::: {.analysis-note}
 The matches themselves are excellent. The median absolute difference in propensity score between a graduate and her partner is **zero to six decimal places**, and 94% of pairs agree to within 0.001. On the score, this is close to an exact match. Whether that means the two people are alike in the ways that matter is a different question, and it is the question of this whole section.
-:::
 
 ### Common Support {#mat-common-support}
 
@@ -348,9 +342,7 @@ Overlap here is unusually good, which is what happens when the treatment is assi
 
 The standard remedy is a **caliper**: refuse any match worse than some distance, conventionally 0.2 standard deviations of the *logit* of the propensity score.[^mat-austin] In this data set the caliper changes nothing, because every match is already far closer than that. When it does bite, though, it does something that is easy to miss.
 
-::: {.analysis-warning}
 A caliper drops treated units that find no acceptable partner — and the moment it does, the estimate stops being the ATT. It becomes the average effect for the treated units that happened to have company, usually called the **ATO**, the average treatment effect in the overlap. That may be the more honest number, since it refuses to extrapolate. It is not the number you set out to estimate, and the change of estimand happens silently: `matchit()` reports it as a count of unmatched units and nothing else complains.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -429,9 +421,7 @@ The fourth column is worth a glance too. The **eCDF** statistics compare whole d
 
 Now the orange series in the figure. It comes from a propensity score built on age and sex alone, and it balances age and sex *exactly*: standardised differences of 0.000, prettier than anything the full model produced. On the father's education it is worse than no matching at all — $-0.65$ against $-0.52$ before. Matching does not balance what it was not given, and it can actively make an unused covariate worse while perfecting the ones it was handed. The estimate that comes out of it is €7.77, and it comes with a diagnostic table that looks better than the real one.
 
-::: {.analysis-takeaway}
 Balance is a necessary condition, not a sufficient one, and it is checkable only on the variables you have. A perfect balance table proves that you matched on what you matched on. This is the same sentence as *conditional independence is untestable*, written in a form you can see.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -458,9 +448,7 @@ Now the fourth column. eCDF statistics compare whole distributions rather than m
 ::::
 
 
-::: {.analysis-note}
 The rules of thumb are worth quoting with their real provenance, because they get passed around detached from it. The familiar pair — absolute standardised difference below 0.25, variance ratios between 0.5 and 2 — is Elizabeth Stuart's 2010 review, which attributes it to Rubin.[^mat-stuart] Rubin's own 2001 wording is not quite that rule, and it goes in both directions at once. On the means he is *looser*: they should be "less than half a standard deviation apart", which is twice Stuart's 0.25. On the variances he is much stricter, asking for a ratio close to one and calling 1/2 or 2 "far too extreme".[^mat-rubin] The 0.1 line used in most software, including the figure above, is tighter than either, and it is a convention rather than a derivation — a defensible one.
-:::
 
 ### Whose Effect Is It? {#mat-estimands}
 
@@ -502,9 +490,7 @@ c(men = catt(0), women = catt(1)) %>% round(2)
 
 €9.82 for men, €5.43 for women. Section \@ref(interactions) makes the same move inside a regression; here it is made by estimating the whole thing twice, which is more flexible — every covariate is allowed to matter differently by sex — and more expensive in sample.
 
-::: {.analysis-warning}
 A conditional effect estimated this way is a subgroup analysis, with all the usual hazards. The split has to be decided before the data are opened, on a pre-treatment variable, and it has to be one split rather than the best of twenty. Sex qualifies. "Respondents in the Eastern states aged over 45 whose fathers were skilled workers" does not.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -577,9 +563,7 @@ c(controls_nominal = sum(wages$college == 0),
 
 Under ATT weights, 2,898 non-graduates carry the information of about 1,098. That is more than the 670 matching used, and it is the honest accounting: weighting does not conjure precision, it spreads the same scarcity more smoothly.
 
-::: {.analysis-warning}
 Watch the extremes. The largest ATE weight in this data set is 45 — one person counting for forty-five. As a score approaches zero or one the weight explodes, and a single observation can move the estimate. The usual responses are to **trim** at the 1st and 99th percentiles, to **stabilise** the weights by multiplying by the marginal treatment probability, or to switch to **overlap weights**, $e(X)(1-e(X))$, which are bounded by construction and estimate the effect in the region where the groups actually meet. Whichever you choose, report the weight distribution. An estimate resting on one person with a weight of forty-five is a fact about that person.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -632,9 +616,12 @@ avg_comparisons(dr_fit, variables = "college",
 
 **€7.95.** The same idea works on a matched sample rather than a weighted one — fit the outcome model inside the matched data with the matching weights — and that combination is the practical recommendation of the modern literature: match or weight to get the groups comparable, then regress to mop up whatever imbalance is left.[^mat-ho]
 
-::: {.analysis-warning}
-Double robustness is often oversold as "two models, so relax". Kang and Schafer showed the opposite failure mode: when *both* models are slightly wrong — which is the realistic case — several doubly robust estimators did worse than plain regression, especially with propensity scores near zero.[^mat-kang] Two wrong models are not better than one. What double robustness buys is insurance against one specific mistake, not against being wrong in general.
+:::: {.amazing}
+::: {.titelamazing}
+<h2>Two wrong models are not better than one</h2>
 :::
+Double robustness is often oversold as "two models, so relax". Kang and Schafer showed the opposite failure mode: when *both* models are slightly wrong — which is the realistic case — several doubly robust estimators did worse than plain regression, especially with propensity scores near zero.[^mat-kang] Two wrong models are not better than one. What double robustness buys is insurance against one specific mistake, not against being wrong in general.
+::::
 
 ### Standard Errors After Matching {#mat-standard-errors}
 
@@ -656,6 +643,8 @@ Nearest-neighbour matching is the standard counterexample, and it is in every se
 
 What to do instead: the analytic variance estimator of Abadie and Imbens, implemented in Stata's `teffects` and in R's `Matching` package; subsampling; or the $m$-out-of-$n$ bootstrap. Or, for propensity-score weighting rather than matching, ordinary robust standard errors, which is one more argument for weighting.
 ::::
+
+Two results on this page go against intuition. Check that both have arrived.
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -838,9 +827,7 @@ round(error_study(hidden = 1), 3)
 
 A bias of about **+€2.5**, with a spread much like before. It is not noise. It is the design.
 
-::: {.analysis-warning}
 Read those two code blocks together. They differ by one argument. Everything a referee can inspect — the overlap figure, the balance table, the standard errors, the agreement across algorithms — is indistinguishable between them. One answer is right and the other is wrong by 28%, and no diagnostic in this section can tell them apart. That is what "the assumption is untestable" means in practice, and it is why Section \@ref(experiments) put this design last in credibility and first in the chapter.
-:::
 
 And this is where the instrument from Section \@ref(mat-propensity-score) stops being a rounding error.
 
@@ -914,6 +901,8 @@ purrr::map_dfr(c(0, 0.25, 0.5, 0.75, 1, 1.5), sweep_one)
 `r unhide()`
 ::::
 
+One item on that list deserves a closer look: how strong is strong enough to overturn the result?
+
 :::: {.dedicated #def-hidden-confounder}
 ::: {.titeldedicated}
 <h2>Truly Dedicated: how strong would the confounder have to be?</h2>
@@ -949,11 +938,9 @@ Two further critiques belong here.
 
 **Weighting without a score at all.** If the goal is balance, one can optimise for it directly: **entropy balancing** chooses weights that reproduce the treated group's covariate means exactly, subject to staying as close to uniform as possible.[^mat-ebal] When it converges, there is no balance table to inspect, because the means agree by construction. Whether that is a virtue or a lost diagnostic is a matter of taste, and it does nothing whatever about `drive`.
 
-::: {.analysis-takeaway}
 Matching is a transparency technology, not an identification strategy. It does not make a causal claim credible; it makes the comparison behind an existing claim visible — which units were compared, which had no counterpart, which covariates were balanced and which were merely hoped about. That is genuinely valuable, and it is a smaller claim than the literature's enthusiasm sometimes suggests.
 
 Regression does the same arithmetic with different weights and hides all of it.[^mat-mhe] Given a choice, prefer the method that shows you the comparison.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -985,18 +972,16 @@ True or false: bootstrapping is a safe way to get standard errors for nearest-ne
 `r unhide()`
 ::::
 
+Selection on observables buys comparability with the covariates you have, and it is the only design in this chapter whose central assumption cannot be inspected at all. This section could show the assumption failing only because the data were invented; in a real study the two worlds are indistinguishable from the output.
+
+Do it anyway when nothing better is available — but report the overlap, report the balance, report several algorithms, say which estimand you chose, and say how large the unmeasured confounder would have to be. Then look for a design that does not need the assumption at all. Section \@ref(difference-in-differences) is the first of those: it builds comparability out of timing rather than covariates, which lets the unobservables stay unobserved as long as they are constant.
+
 :::: {.reading}
 ::: {.titelreading}
 <h2>Reading</h2>
 :::
 Two practical papers. Marco Caliendo and Sabine Kopeinig's implementation guide walks through every decision in this section in the order you meet it, with the economics literature attached; the journal version is paywalled but it circulates freely as IZA Discussion Paper 1588.[^mat-caliendo] Elizabeth Stuart's review is open access and does the same from the statistics side, and it is the clearest source on balance diagnostics.[^mat-stuart] For the code, the `MatchIt` vignettes by Noah Greifer are the current reference; *Matching and Subclassification*, chapter 5 of the printed *Mixtape*, covers the same ground with the LaLonde data of Section \@ref(experiments) [@cunningham2021causal].
 ::::
-
-::: {.analysis-takeaway}
-Selection on observables buys comparability with the covariates you have, and it is the only design in this chapter whose central assumption cannot be inspected at all. This section could show the assumption failing only because the data were invented; in a real study the two worlds are indistinguishable from the output.
-
-Do it anyway when nothing better is available — but report the overlap, report the balance, report several algorithms, say which estimand you chose, and say how large the unmeasured confounder would have to be. Then look for a design that does not need the assumption at all. Section \@ref(difference-in-differences) is the first of those: it builds comparability out of timing rather than covariates, which lets the unobservables stay unobserved as long as they are constant.
-:::
 
 ### Readings {#mat-readings -}
 

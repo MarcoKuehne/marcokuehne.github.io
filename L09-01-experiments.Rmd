@@ -33,11 +33,9 @@ Paul Holland named this in 1986: the **fundamental problem of causal inference**
 
 So we substitute. We find *other* people — who did not enrol — and let their earnings stand in for the world she did not live. That single move is the whole of causal inference, and everything that follows in this chapter is an argument about when the substitution is defensible.
 
-::: {.analysis-takeaway}
 Every method in this chapter answers one question, and it is worth memorising in this form: **why should I believe that the untreated group shows me what would have happened to the treated group?**
 
 If you can state the answer in two sentences that a sceptical colleague would accept, you have a research design. If you cannot, you have a table of correlations with causal words attached.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -96,6 +94,8 @@ The phrase itself is remarkably recent. Historians of medicine trace its first a
 Forty years later the phrase is repeated in every methods course as though it settled something. It settles exactly one thing — that the comparison is fair — and leaves open everything else: whether the right question was asked, whether the right people were in the room, and whether the answer travels.
 ::::
 
+Before praising or blaming the gold standard, one should be able to recognise it.
+
 :::: {.challenge}
 ::: {.titelchallenge}
 <h2>Your Turn</h2>
@@ -136,9 +136,7 @@ When the coin is not yours to flip, there are not very many alternatives. Almost
 
 The order is not arbitrary. The designs are ranked by how much they ask you to believe about things you cannot see. Randomisation asks for nothing. Selection on observables asks for the most — that every driver of selection is sitting in your data set, an assumption that is untestable in principle and, as Section \@ref(exp-lalonde) will show on real data, sometimes spectacularly false. The designs in between buy their credibility by narrowing the comparison: to a period, to a neighbourhood of a threshold, to the people a lever happens to move.
 
-::: {.analysis-note}
 A common misreading is that these are six ways of estimating the same number. They are not. A discontinuity design identifies an effect *at the cut-off*; an instrument identifies the effect *for the people the instrument moves*; difference-in-differences identifies it *for the treated group in the treated period*. Whose effect you end up with is a feature of the design, decided before the data are opened, and the honest write-up says so in the abstract.
-:::
 
 ### Paying People to Learn Their HIV Status {#exp-thornton}
 
@@ -226,13 +224,11 @@ lm(learned ~ incentive + age + distance, data = hiv) %>%
 
 The coefficient moves from 0.451 to 0.449. In an experiment, control variables buy precision, not identification — and here they barely buy even that. Hold that number next to what control variables do in Section \@ref(exp-lalonde), where the design is not there to carry them.
 
-::: {.analysis-note}
 One thing the balance table quietly understates. `distance` is not merely a background variable that happened to come out even: Thornton randomised the *location* of the results centres as well as the voucher, so distance is a second randomised arm. The design is richer than a single coin flip, and that is why the two columns agree on it to two decimal places.
 
 The file also stores a small number of unusable HIV results as `-1`, which is exactly the pattern Section \@ref(missing-data) warned about: a negative number that is not a quantity but a code, and that a mean will happily swallow. The `ifelse()` above is the two-second fix.
 
 A second caveat on precision: vouchers were drawn within `r n_distinct(hiv$village, na.rm = TRUE)` villages, and people in the same village talk to one another. Allowing for that widens the standard error from about 0.019 to 0.023 and leaves the estimate untouched. Clustered standard errors return in Section \@ref(longitudinal-data).
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -291,6 +287,8 @@ The **local average treatment effect**, LATE, is the effect for whoever a partic
 Which of the three a study delivers is decided by its design, before any estimation. Randomising the whole eligible population gives the ATE. A voluntary programme evaluated against a comparison group gives the ATT. A discontinuity gives an effect at the cut-off and nowhere else.
 ::::
 
+In a newspaper all three would simply be called "the effect". See whether you can keep them apart.
+
 :::: {.challenge}
 ::: {.titelchallenge}
 <h2>Your Turn</h2>
@@ -338,9 +336,7 @@ But there is a deeper reason, and it is close to the identity of the discipline.
 The three words are worth keeping apart. The first is a mechanism, the second is one form of it, and the third is the damage.
 ::::
 
-::: {.analysis-warning}
 This is why "we controlled for the observable differences" is a weaker sentence than it sounds. If people choose treatment on the basis of an expected gain that they can see and you cannot, then the variable driving selection is by definition absent from your data set. No amount of controlling closes a gap you cannot measure.
-:::
 
 So the answer to selection is not a better estimator. It is a better *source of variation*: some part of the treatment that moved for reasons having nothing to do with the people it moved. Finding one is what the next four sections are about, and what the rest of this section names.
 
@@ -425,9 +421,7 @@ data.frame(
         caption = "Pre-treatment characteristics. The first two columns were made comparable by a lottery; the third was not, and no column of numbers will make it so.")
 ```
 
-::: {.analysis-warning}
 The wrong estimate is not the imprecise one. It has 16,177 observations, a standard error of \$712 and a t-statistic of nearly $-12$. It is wrong by more than \$10,000 and it is wrong with great confidence. **Precision is not credibility.** A large sample buys the first and none of the second — and the modern era of administrative data, with millions of rows, has made this failure mode cheaper than ever to produce.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -530,9 +524,16 @@ Four situations turn up constantly and are not on the catalogue's list. Naming t
 
 **The question that was never causal.** Some of the most useful numbers in the social sciences are accounting, not causation. How much of the gender wage gap corresponds to measured differences in occupation, hours and experience is an **Oaxaca-Blinder decomposition** — the subject of Section \@ref(decomposing-differences) — and it is an entirely respectable exercise as long as nobody calls the unexplained remainder "discrimination". A decomposition apportions a difference. It does not say what would happen if you changed something.
 
-::: {.analysis-takeaway}
-Two words worth separating for good. **Internal validity** asks whether the estimate is right for the people and the setting it was measured in. **External validity** asks whether it tells you anything about anywhere else. Designs buy internal validity by narrowing the comparison — to a threshold, a period, the people a lever moves — and every narrowing costs external validity. The trade is unavoidable; pretending it is not is the most common overreach in applied work, and it is the reason the gold standard of Section \@ref(exp-gold-standard) is a narrower claim than the phrase suggests.
+Two words are worth separating for good.
+
+:::: {.defbox #def-internal-validity}
+::: {.titeldefbox}
+<h2>Definition</h2>
 :::
+**Internal validity** asks whether the estimate is right for the people and the setting it was measured in. **External validity** asks whether it tells you anything about anywhere else.
+::::
+
+Designs buy internal validity by narrowing the comparison — to a threshold, a period, the people a lever moves — and every narrowing costs external validity. The trade is unavoidable; pretending it is not is the most common overreach in applied work, and it is the reason the gold standard of Section \@ref(exp-gold-standard) is a narrower claim than the phrase suggests.
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -593,11 +594,9 @@ London, 1854. Two companies piped water into the same streets, sometimes into ne
 Snow counted deaths per 10,000 houses and found the rate roughly eight times higher among the customers of the polluted supply. He had no microscope evidence, no accepted theory of germs, and no statistics beyond a ratio. What he had was an assignment mechanism he could argue was unrelated to everything else about a household — three decades before the cholera bacterium was accepted. The design carried the claim, not the arithmetic.
 ::::
 
-::: {.analysis-warning}
 The word *natural* flatters these designs. Nothing about the variation is automatic, and the credibility never comes from the data — it comes from an argument about institutional detail that the reader has to be able to check. Draft lottery numbers were genuinely drawn from a drum. Quarter of birth is not: season of birth correlates with family background, and that objection has been argued over for thirty years.
 
 A working test: if you cannot explain in two sentences why the assignment is unrelated to the outcome, you do not have a natural experiment. You have a control variable with a good story attached.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -650,11 +649,9 @@ There are only a handful of places to look. Here they are, with one famous *Amer
 
 **Nature.** Weather is the workhorse: rainfall, temperature, storms, frost dates. It is genuinely outside anyone's control, it varies year to year around a stable local average, and it is measured everywhere and archived for a century. That is why you keep hearing about it in the social sciences.
 
-::: {.analysis-warning}
 Weather is also the most over-used instrument in economics, and for a precise reason. An instrument must move the treatment *and nothing else that touches the outcome*. Weather moves almost everything — harvests, moods, traffic, electricity prices, whether people leave the house, whether the interviewer got to the door. The moment your outcome plausibly responds to rain through a second channel, the exclusion restriction is gone, and no statistical test will tell you.
 
 Worth knowing too: the weather paper in the table above drew a published Comment showing that coding and data errors reversed key results, followed by a Reply.[^exp-weather-comment] That is not a reason to distrust the design. It is what a field looks like when identification claims are actually checked.
-:::
 
 **Federalism.** A country that lets its regions legislate separately is running experiments it never intended: sixteen Bundesländer, fifty American states, twenty-six Swiss cantons. One state introduces free childcare, tuition fees, a smoking ban, a school reform; its neighbours do not, and the difference is dated to the month. Bruno Frey and Alois Stutzer built much of the early happiness literature on exactly this, using the differing degrees of direct democracy across Swiss cantons.[^exp-cantons] This is the design most likely to be within reach of a student thesis in Germany — but see the parallel-trends warning that Section \@ref(difference-in-differences) is built around, because a state that reforms is not a random state.
 
@@ -664,9 +661,7 @@ Worth knowing too: the weather paper in the table above drew a published Comment
 
 **Biology and family.** Twins, siblings, the sex composition of a couple's first two children, the exact date of birth relative to a school-entry cut-off. Here the "randomisation" is nature's, and the assumption is usually the most demanding of the lot: that within a twin pair the difference in schooling is unrelated to ability.
 
-::: {.analysis-note}
 Notice what half these papers have in common: a published Comment attacking the identifying assumption, and a Reply. Deschênes and Greenstone drew one, Acemoglu, Johnson and Robinson drew one. This is the healthy version of the field. An identification strategy is a claim that can be argued with, which is exactly what distinguishes it from a specification that can only be preferred or not preferred.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -729,6 +724,8 @@ And there is the parameter itself. An instrument generally identifies a **local 
 
 None of this argues for going back to controlling for things and hoping. It argues that "what is your identification strategy?" and "whose effect is it, and does anyone want to know it?" are two separate questions, and that a good paper answers both.
 ::::
+
+The best way to form an opinion is to repeat the study that started the argument.
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -795,6 +792,8 @@ That is LaLonde's challenge in one table, and it is why Section \@ref(matching-a
 `r unhide()`
 ::::
 
+After one design in depth, all of them at a glance.
+
 :::: {.challenge}
 ::: {.titelchallenge}
 <h2>Your Turn</h2>
@@ -825,18 +824,16 @@ And one question with no formula behind it. A colleague has panel data on 40,000
 `r unhide()`
 ::::
 
+An estimate is only as good as the comparison behind it, and the comparison is decided by the design, not by the software. Randomisation is the benchmark because it makes the selection-bias term zero by construction; every other design in this chapter is an argument for why that term can be ignored in some deliberately narrowed comparison. Most social scientists rarely get to randomise, so they hunt for variation that somebody else randomised by accident — and then choose their data accordingly.
+
+The four sections that follow are the catalogue in detail: comparability built from covariates in Section \@ref(matching-and-balancing), from timing in Section \@ref(difference-in-differences), from a threshold in Section \@ref(discontinuities), and from a lever in Section \@ref(instruments).
+
 :::: {.reading}
 ::: {.titelreading}
 <h2>Reading</h2>
 :::
 If you read one thing after this section, make it the first chapter of Angrist and Pischke's *Mastering 'Metrics*, which sets up the whole apparatus with an example about health insurance and no matrix algebra. If you want the same material with R and Stata code beside it, Scott Cunningham's *Causal Inference: The Mixtape* is the book the data in this section came from [@cunningham2021causal].
 ::::
-
-::: {.analysis-takeaway}
-An estimate is only as good as the comparison behind it, and the comparison is decided by the design, not by the software. Randomisation is the benchmark because it makes the selection-bias term zero by construction; every other design in this chapter is an argument for why that term can be ignored in some deliberately narrowed comparison. Most social scientists rarely get to randomise, so they hunt for variation that somebody else randomised by accident — and then choose their data accordingly.
-
-The four sections that follow are the catalogue in detail: comparability built from covariates in Section \@ref(matching-and-balancing), from timing in Section \@ref(difference-in-differences), from a threshold in Section \@ref(discontinuities), and from a lever in Section \@ref(instruments).
-:::
 
 ### Readings {#exp-readings -}
 

@@ -31,9 +31,7 @@ $$\widehat{\text{DiD}} = \underbrace{\left(\bar{Y}_{T,1} - \bar{Y}_{T,0}\right)}
 
 The first difference removes everything that is fixed about a unit — a school's catchment area, its building, its decades-old reputation. The second removes everything that is common to a period — a curriculum reform, a pandemic, a change in how the test is scored. What survives is the change in the treated group that is not shared by anyone else.
 
-::: {.analysis-takeaway}
 This is why level differences are not a problem. Startchancen schools score lower than other schools and always did; the design does not care. What it cannot survive is a difference in *trajectories*. Section \@ref(matching-and-balancing) needed the two groups to be comparable; this design needs only their trends to be.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -84,9 +82,7 @@ Two further assumptions travel with it and are usually left implicit. **No antic
 
 Read the left-hand side again. It contains $Y_{i1}(0)$ for the treated group: what the treated units *would have done* without the programme. That quantity is never observed, in any data set, ever. Parallel trends is therefore not a statement about your data. It is a statement about a counterfactual, and it can be argued for, made plausible, probed — but not confirmed.
 
-::: {.analysis-warning}
 Parallel trends is not scale-free. If two groups have parallel trends in levels they generally do *not* have parallel trends in logs, and vice versa. Taking a log of the outcome is not a neutral presentational choice here; it changes the assumption you are making. Susan Athey and Guido Imbens made this the motivation for an entire alternative model, *changes-in-changes*, which asks for something invariant to monotone transformations instead.[^did-athey]
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -259,9 +255,7 @@ fit_2x2
 
 Read the three coefficients as the table. `funded_school` is $-2.57$: the permanent gap, and not an effect of anything. `after` is $-0.30$: the national decline. `funded_school:after` is $+1.80$ with a standard error of 0.39 — the estimate.
 
-::: {.analysis-note}
 The comparison group earns its keep in the middle coefficient. Look at the funded schools alone and you see a gain of 1.50 points; a before-and-after study would report that. The comparison group says the year was worth $-0.30$ to everybody, so the programme is credited with 1.80 rather than 1.50. Here the correction is small and upward. In a year with a curriculum reform or a pandemic it can be larger than the effect itself, and of either sign.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -275,7 +269,7 @@ The $-2.57$ on `funded_school` is `r mcq(c("the effect of the programme before i
 
 A colleague reports the $-0.30$ on `after` as "the effect of the year on the comparison group". Is that right? `r mcq(c(answer = "yes - it is what happened to everyone, and it is the whole reason the design works", "no, it is the effect on the treated group", "no, it is a nuisance parameter with no interpretation"))`
 
-And a small arithmetic check on the note above. The funded schools gained 1.50 and were credited with 1.80. If the year had been worth $+0.60$ to everybody instead of $-0.30$, the programme would have been credited with `r fitb(0.9, tol = 0.05)`.
+And a small arithmetic check on the paragraph above. The funded schools gained 1.50 and were credited with 1.80. If the year had been worth $+0.60$ to everybody instead of $-0.30$, the programme would have been credited with `r fitb(0.9, tol = 0.05)`.
 
 `r hide("Solutions")`
 
@@ -350,9 +344,7 @@ bind_rows(
 
 An event study does three jobs at once, and they are worth separating. It shows whether the effect grows, plateaus or fades. It shows whether anything happened *before* the treatment, which would suggest anticipation or a pre-existing divergence. And it shows the reader the whole shape rather than one summary number, which makes the paper harder to fool anybody with.
 
-::: {.analysis-warning}
 A flat pre-period is evidence, not proof, and it is evidence about the pre-period only. Parallel trends is a claim about what the treated group would have done *after* the treatment. Nothing in the data speaks to that directly. Two groups can move together for five years and part company in the sixth for reasons that have nothing to do with the programme — and then the design attributes the parting to the programme.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -440,9 +432,7 @@ In the world where parallel trends holds, the test rejects about 5% of the time.
 
 In the world where parallel trends fails, the test rejects roughly a third of the time. Two studies in three are told that their trends look parallel when they are not. And here is the part that turns a nuisance into a bias: among the studies that *passed* the test, the average estimate is about **3.6** against a true effect of **5.5**. Passing the pre-trend test does not mark out the studies that got the right answer. If anything it selects the samples in which the pre-period noise happened to hide the drift — which are disproportionately the samples in which the post-period estimate is off.
 
-::: {.analysis-takeaway}
 This is Jonathan Roth's result, and it is the most useful thing to have learned about DiD in the last decade.[^did-roth] A pre-trend test is underpowered against exactly the violations that matter, and conditioning the analysis on having passed one distorts the estimate that follows. "We checked for parallel trends and found none" is a much weaker sentence than it sounds, and the honest version of it reports the power of the check, not just its p-value.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -482,9 +472,7 @@ Marianne Bertrand, Esther Duflo and Sendhil Mullainathan took real data, invente
 
 Clustering on the unit of treatment fixes it, provided there are enough clusters. With few — a treatment assigned at the level of sixteen Länder, say — cluster-robust errors are themselves unreliable, and the standard remedy is the wild cluster bootstrap.[^did-cgm]
 
-::: {.analysis-warning}
 Cluster at the level at which the treatment varies, not at the level at which the data were collected. If a policy switches on for a whole Bundesland, the effective number of independent observations is the number of Länder, however many pupils are in the file. This is the mistake that most often turns a null result into a published one.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -577,9 +565,7 @@ The same programme, the same two years. Compared against schools that were never
 
 Nothing is wrong with the arithmetic. The effect of the money on wave 3 grew by 0.24 points between year 6 and year 10. The effect on wave 1 grew by 4.4 over the same stretch. Subtract, and a programme that helped both groups reports a large negative number. The already-treated control is not a control at all: it is a treated unit whose treatment is still doing work, and that work gets subtracted from the effect you are trying to measure.
 
-::: {.analysis-note}
 A common misreading is that the Goodman-Bacon weights are negative. They are not — they are products of variances and sample shares, and they are non-negative. What is negative is the *estimand* of the forbidden 2×2 itself, because it differences out a growing treatment effect. Negative weights on the underlying treatment effects are a related but distinct result, due to Clément de Chaisemartin and Xavier D'Haultfœuille, and they can make TWFE report a negative number when every single unit-level effect is positive.[^did-chaisemartin]
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -662,11 +648,14 @@ feols(score ~ sunab(cohort_sa, year) | school + year,
   summary(agg = "att")
 ```
 
-::: {.analysis-warning}
+:::: {.dedicated}
+::: {.titeldedicated}
+<h2>Truly Dedicated: who counts as never treated?</h2>
+:::
 Two packages, two conventions, and the trap is not the one you would guess. `did::att_gt()` requires never-treated units to carry a group value of **0**. `fixest::sunab()` asks instead for a cohort value that lies **outside the range of the periods** — its own examples use 1000 — and it identifies the never-treated as *any cohort that does not appear among the period values*.
 
 Read that rule twice, because it cuts both ways. In this data set the periods run from 1 to 12, so a value of 0 is outside the range too, and coding the never-treated as 0 happens to give exactly the same 6,300 observations and the same estimate. What the rule cannot survive is a cohort that is genuinely **always** treated — a school funded before the panel begins, coded 1990 in a panel that starts in 1995. That cohort also fails to appear among the periods, so `sunab()` files it under *never treated* and uses it as a control. The package's own documentation says so, and nothing in the output warns you. Check `nobs()` whenever you change the coding, and check the cohort values against the period range whenever you do not.
-:::
+::::
 
 ### Opening the Envelope {#did-truth}
 
@@ -784,11 +773,9 @@ The five rows come out at $-1.46$, $-0.55$, $-0.01$, $+1.28$, $+1.81$ against a 
 `r unhide()`
 ::::
 
-::: {.analysis-takeaway}
 The lesson is not that two-way fixed effects is broken. It is that it answers a question nobody asked: a variance-weighted blend of every available comparison, including comparisons that should never have been made. The modern estimators are not more sophisticated. They are more *literal* — they compute the thing you meant, one wave and one year at a time, and let you choose the average afterwards.
 
 If you read one empirical paper published before about 2019 that uses staggered adoption, this is the first thing to check.
-:::
 
 ### What Difference-in-Differences Cannot Do {#did-limits}
 
@@ -816,6 +803,8 @@ In `did`, it is an argument: `att_gt(..., xformla = ~ prior_score + size)`, with
 
 The catch is the same as always. Conditioning on covariates buys conditional parallel trends, and conditional parallel trends is still untestable. It replaces one assumption with a slightly weaker one; it does not replace assumptions with evidence.
 ::::
+
+The last questions go through the whole section once more.
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -847,20 +836,18 @@ And the coding trap, which is subtler than it looks. `fixest::sunab()` treats an
 `r unhide()`
 ::::
 
+Difference-in-differences buys comparability out of timing. It tolerates any amount of pre-existing difference in levels and asks only that the two groups would have moved together — an assumption about a counterfactual, which the pre-period can make plausible but cannot establish, and which a pre-trend test checks with much less power than its p-value suggests.
+
+Where treatment arrives in waves, the estimator matters as much as the design: the standard two-way fixed effects regression silently uses already-treated units as controls, and this section's simulated programme shows it converting a three-point gain into a precisely estimated zero. Estimate wave by wave and year by year, then choose the average yourself.
+
+Section \@ref(discontinuities) narrows the comparison differently again: instead of a date, a threshold — and the same Startchancen programme supplies one, because the schools were selected by a published social index with a line drawn through it.
+
 :::: {.reading}
 ::: {.titelreading}
 <h2>Reading</h2>
 :::
 One paper covers this whole section and is written for users rather than econometricians: Jonathan Roth, Pedro Sant'Anna, Alyssa Bilinski and John Poe's synthesis of the recent literature, which ends with a practical checklist.[^did-synthesis] For the design at its most persuasive, read Card and Krueger's original minimum-wage study and then Dustmann and co-authors on the German minimum wage, which reaches a different conclusion about employment and a more interesting one about where workers ended up [@cunningham2021causal].[^did-dustmann]
 ::::
-
-::: {.analysis-takeaway}
-Difference-in-differences buys comparability out of timing. It tolerates any amount of pre-existing difference in levels and asks only that the two groups would have moved together — an assumption about a counterfactual, which the pre-period can make plausible but cannot establish, and which a pre-trend test checks with much less power than its p-value suggests.
-
-Where treatment arrives in waves, the estimator matters as much as the design: the standard two-way fixed effects regression silently uses already-treated units as controls, and this section's simulated programme shows it converting a three-point gain into a precisely estimated zero. Estimate wave by wave and year by year, then choose the average yourself.
-
-Section \@ref(discontinuities) narrows the comparison differently again: instead of a date, a threshold — and the same Startchancen programme supplies one, because the schools were selected by a published social index with a line drawn through it.
-:::
 
 ### Readings {#did-readings -}
 

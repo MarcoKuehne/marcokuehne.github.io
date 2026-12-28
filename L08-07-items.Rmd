@@ -402,9 +402,7 @@ names(item_difficulty) <- sub("beta ", "", names(coef(rasch_fit)))
 item_difficulty <- item_difficulty - mean(item_difficulty)
 ```
 
-::: {.analysis-warning}
 The sign trap. `eRm` returns **easiness** parameters, `TAM` and `mirt` return **difficulty**. A whole analysis can silently come out upside down if the conversion is skipped. The check takes two seconds: the item everybody solved must end up with the *lowest* number.
-:::
 
 #### Step 2: read the item table {#irt-step-items -}
 
@@ -555,9 +553,7 @@ data.frame(
 
 The pull towards the population mean is called **shrinkage**, and it is not a flaw. With fourteen items the likelihood is broad, so the population distribution still carries real information about where this child probably is — in this case it carries the child *closer* to the truth, not further from it. With eighty items the likelihood would be narrow and the prior would barely move it.
 
-::: {.analysis-warning}
 Shrinkage is fair on average and unfair in individual cases. The strongest child in a class is systematically pulled down and the weakest is systematically pulled up, which is exactly what you do not want if the number is going on a report card next to that child's name. This is the main argument for using WLE rather than EAP for individual feedback.
-:::
 
 #### Five summaries of the curve {#irt-score-rules -}
 
@@ -595,9 +591,7 @@ knitr::kable(
 
 **EAP** is the posterior mean and **MAP** its highest point: both are stable for short tests and extreme patterns, and both are pulled towards the population. **WLE**, Warm's bias-corrected likelihood estimate,[^irt-warm] uses no population, stays finite for a perfect or an empty score, and is usually the number handed to a teacher. **Plausible values** are random draws from the posterior, possibly with background variables in it; analysed once per draw and pooled with the multiple-imputation rules of Section \@ref(missing-data), they are the right tool for population means and group gaps, and the wrong one for a named child.
 
-::: {.analysis-note}
 EAP, MAP and WLE answer: *which single value should stand for this child's uncertain competence?* Plausible values answer a different question: *how can a later analysis of the whole population keep that uncertainty instead of pretending the latent variable was observed?*
-:::
 
 #### How far apart they end up {#irt-step-score -}
 
@@ -750,9 +744,7 @@ With **one** child, all fourteen items are constant. Of course they are: that ch
 
 With two children the model still cannot run; with three it runs on nine of the fourteen items with standard errors of 1.3 logits, which is another way of saying it has learned nothing. Only at twenty children does every item survive.
 
-::: {.analysis-takeaway}
 One pupil can never calibrate an item. One pupil *can* be measured — provided somebody else already calibrated the items. That is not a technicality; it is the entire business model of educational assessment: calibrate once on thousands of children, then score everybody afterwards against the fixed table of difficulties.
-:::
 
 #### Are five items enough? {#irt-five-items -}
 
@@ -894,9 +886,7 @@ Down `item_se`: 0.59, **0.19**, 0.58, **0.19**. Only the number of children move
 
 Down `child_se`: 0.74, 0.71, **0.51**, **0.50**. Only the number of items moves it.
 
-::: {.analysis-takeaway}
 More children calibrate items. More items measure children. A teacher who wants to know more about *her class* needs a longer test; a ministry that wants to build an item bank needs more schools. Testing more children with the same short test improves the item parameters beautifully and tells you almost nothing new about any individual child.
-:::
 
 :::: {.challenge}
 ::: {.titelchallenge}
@@ -918,9 +908,7 @@ Her colleague suggests testing all eight Year 3 classes with the same fourteen t
 
 A raw score confounds the child with the sheet of paper. The Rasch model separates them with one subtraction, $\theta_p - b_i$, read on a logit scale on which one unit multiplies the odds of success by $e$. Run forwards, the model turned fourteen difficulties into a class; run backwards, it recovered the difficulties from 336 zeros and ones, put children and tasks on one axis, and summarised each child's uncertain competence in five ways that agree in the middle of the class and part company at its edges.
 
-::: {.analysis-takeaway}
 More children buy better items; more items buy better children; neither can stand in for the other. One class can be described but not calibrated, and one child can be measured only against items somebody else calibrated. So far each hidden variable was measured on its own; Section \@ref(structural-equations) connects them.
-:::
 
 ### Readings {#irt-readings -}
 

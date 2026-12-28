@@ -134,9 +134,9 @@ Long before `NA` existed, survey data stored missingness inside the variable its
 
 These are silent killers. Nothing about the number `99` announces itself as missing. It participates in every calculation as an ordinary value, and an average age of 43 quietly becomes 51.
 
-:::: {.reading}
-::: {.titelreading}
-<h2>SOEP missing conventions</h2>
+:::: {.amazing}
+::: {.titelamazing}
+<h2>A survey that records why</h2>
 :::
 The German Socio-Economic Panel does something more interesting than marking values as merely absent. It records **why** they are absent, using negative codes.[^md-soep]
 
@@ -173,9 +173,7 @@ data.frame(erwerb, employment, reason)
 
 The second column is what the analysis uses. The third is what tells you whether the first column can be trusted — and whether a case is missing at all. A person coded $-2$ should usually leave the analysis by a **filter**, not by an imputation.
 
-::: {.analysis-note}
 Recoding to `NA` is not a neutral cleaning step. It compresses several different reasons for absence into one symbol. Do it, but keep the reasons somewhere.
-:::
 
 The SOEP practice data used elsewhere in this book has already been through this step, which is why it contains no negative codes at all — only `NA`, and rather a lot of it: 1,611 missing years of education, 9,936 missing industry codes. The seven reasons have been compressed into one symbol before the file ever reached you, and the value labels for `-1`, `-2` and `-7` are still sitting in it, describing codes that no longer occur (Section \@ref(fmt-codebook)). Real SOEP data does not look like that.
 
@@ -284,9 +282,7 @@ lm(Ozone ~ Temp + Wind, data = airquality, na.action = na.fail)
 
 That error message is arguably what should happen by default.
 
-::: {.analysis-note}
 Complete-case analysis is the most widely used missing-data method in the social sciences, and it is used mostly because it is a **software default rather than a decision**. A default is not a justification.
-:::
 
 None of this means complete-case analysis is wrong. It is unbiased when data are missing completely at random, and it is often defensible when few cases are lost. But it is a method with assumptions, and it deserves to be named and defended like any other.
 
@@ -333,11 +329,9 @@ Textbooks present these as three properties of a data set. They are not. MAR in 
 
 The same gaps in the same file can be MNAR in one analysis and MAR in another. If income is missing because of income, but you also observe occupation, education, region and last year's income — variables which together predict income well — then conditioning on them can make the remaining dependence on income itself negligible. Nothing about the data changed. Your model changed.
 
-::: {.analysis-note}
 "Is this MAR?" is not a well-posed question. The answerable version is **"MAR given what?"**
 
 This has a direct practical consequence: including additional variables that predict either the missingness or the missing value itself makes the MAR assumption more defensible. Such **auxiliary variables** need not appear in your substantive model at all.
-:::
 
 Readers of Section \@ref(latent-variables) will recognise the shape of this argument. There, being latent was a modelling role rather than a property of a concept. Here, being missing at random is a property of a mechanism *in relation to a model*, not a label attached to a column.
 
@@ -482,9 +476,7 @@ Look at what happened. The mean is **identical** — filling gaps with the mean 
 
 Mean imputation lies twice. It invents `r sum(!observed)` observations that sit exactly on the average, which mechanically shrinks the variance — and every variance, correlation and regression coefficient computed afterwards inherits that distortion. Then it reports a standard error as though those invented values were real measurements.
 
-::: {.analysis-warning}
 Mean imputation adds no information and destroys real information. It produces a narrower distribution and a more confident-looking result than complete-case analysis, while being no more accurate. It should not be used.
-:::
 
 #### Rung 3: regression imputation {#md-remedy-reg}
 
@@ -592,9 +584,7 @@ The linear model predicts about 51 for the missing June days. The observed June 
 
 The consequence flows straight through to the estimate: multiple imputation under the linear model returns roughly 42.7, slightly *further* from the truth than doing nothing. Under the factor model it returns 41.4.
 
-::: {.analysis-warning}
 Multiple imputation propagates uncertainty about the **missing values**. It does not propagate uncertainty about the **imputation model**. A misspecified imputation model produces confident, well-calibrated-looking answers that are wrong, and the pooled standard error gives no hint of it.
-:::
 
 This is why the diagnostic work in Section \@ref(md-pattern) is not a preliminary. It is what tells you which variables must enter the imputation model and in what form.
 
@@ -701,9 +691,7 @@ Under MCAR both methods are fine. Under MAR, complete-case analysis is badly bia
 
 Under MNAR, multiple imputation improves matters somewhat and remains substantially wrong. It could not do better: the variable driving the missingness is income itself, which is precisely what is not there.
 
-::: {.analysis-warning}
 Multiple imputation is not a repair for data that are missing for unobserved reasons. It converts an assumption you cannot check into an estimate — correctly, and only as far as the assumption holds.
-:::
 
 ### Which Models Need Complete Data? {#md-models}
 
@@ -755,11 +743,9 @@ This is why `complete.cases()` is not a technical convenience. It is a decision,
 
 The same quotation appears in Section \@ref(the-reality-behind-the-data), where this book began thinking about what stands behind a number. It applies with more force here. Missing data is the point at which individuals leave the analysis silently, and it deserves to be a decision made in the open.
 
-::: {.analysis-takeaway}
 **Missing data are not a nuisance to be cleared away before the analysis begins. They are part of the evidence.**
 
 The pattern of what is absent tells you something about the process that produced your data, and every method of handling it — including doing nothing — encodes an assumption about that process. The assumption cannot be tested. It can be stated, defended, and varied.
-:::
 
 [^md-wald]: Wald, A., *A Method of Estimating Plane Vulnerability Based on Damage of Survivors*, Statistical Research Group, Columbia University, 1943; reprinted by the Center for Naval Analyses in 1980, <https://www.cna.org/analyses/1980/a-method-of-estimating-plane-vulnerability>. The widely circulated diagram of a bomber covered in red dots is a modern illustration, not part of Wald's memoranda. See also <a href="https://en.wikipedia.org/wiki/Survivorship_bias" class="fancy-link"> <img src="images/external/wikipedia-logo.png" alt="Wikipedia icon" class="wikipedia-icon"> Survivorship bias</a>.
 
