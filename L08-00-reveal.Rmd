@@ -8,7 +8,7 @@ A table with four columns can be read by eye. A table with forty cannot, and yet
 
 This chapter reveals structure that sits in a table without sitting in any single column. There is more than one way to look for it. Here is one small table, six children and four language tests, and four different questions to the same numbers.
 
-```{r rev-map-figure, echo=FALSE, fig.align='center', fig.width=10, fig.height=8.6, out.width="100%", fig.cap="One table, four questions. The columns are German listening and reading (GL, GR) and English listening and reading (EL, ER), as z-values: 0 is the class average. The children are six of the eleven whom we meet in the first section.", fig.alt="The same table of six children and four tests, four times. Component: an arrow leads to a new column, the mixture. Cluster: the rows fall into two groups. Factor: a circle with a question mark above the table sends arrows to the columns. Regression: three columns point to the fourth, the outcome."}
+```{r rev-map-figure, echo=FALSE, fig.align='center', fig.width=8.6, fig.height=7.6, out.width="100%", fig.cap="One table, four questions. The columns are German listening and reading (GL, GR) and English listening and reading (EL, ER), as z-values: 0 is the class average. The children are six of the eleven whom we meet in the first section.", fig.alt="The same table of six children and four tests, four times. Component: an arrow leads to a new column, the mixture. Cluster: the rows fall into two groups. Factor: a circle with a question mark above the table sends arrows to the columns. Regression: three columns point to the fourth, the outcome."}
 library("patchwork")
 
 rev_z <- matrix(c( 1.83,  0.61,  1.83,  0.61,
@@ -27,40 +27,112 @@ rev_table <- function(fill, title, question, top = 0.3) {
   cells$v <- rev_num(rev_z[cbind(cells$r, cells$c)])
   cells$f <- fill(cells)
   ggplot(cells) + geom_tile(aes(c, -r, fill = f), colour = "white", linewidth = 1.3) +
-    geom_text(aes(c, -r, label = v), size = 3.3, colour = "grey15") + scale_fill_identity() +
-    annotate("text", x = 1:4, y = -0.25, label = colnames(rev_z), size = 3.5, fontface = "bold", colour = "grey15") +
-    annotate("text", x = 0.4, y = -(1:6), label = rownames(rev_z), hjust = 1, size = 3.5, colour = "grey15") +
+    geom_text(aes(c, -r, label = v), size = 3.5, colour = "grey15") + scale_fill_identity() +
+    annotate("text", x = 1:4, y = -0.25, label = colnames(rev_z), size = 3.8, fontface = "bold", colour = "grey15") +
+    annotate("text", x = 0.4, y = -(1:6), label = rownames(rev_z), hjust = 1, size = 3.8, colour = "grey15") +
     coord_cartesian(xlim = c(-0.75, 6.4), ylim = c(-6.7, top), clip = "off") + theme_void(base_size = 12) +
     labs(title = title, subtitle = question) +
-    theme(plot.title = element_text(face = "bold", size = 14), plot.margin = margin(8, 10, 8, 10),
-          plot.subtitle = element_text(size = 11.5, colour = "grey30", margin = margin(t = 3, b = 4)))
+    theme(plot.title = element_text(face = "bold", size = 15), plot.margin = margin(6, 10, 6, 10),
+          plot.subtitle = element_text(size = 12.5, colour = "grey30", margin = margin(t = 3, b = 2)))
 }
 rev_a <- rev_table(function(d) "#fbe6d2", "Component", "Which mixture sums up the columns?") +
   annotate("segment", x = 4.6, xend = 5.15, y = -3.5, yend = -3.5, arrow = rev_tip, colour = "#c06a1c", linewidth = 1) +
   annotate("tile", x = 5.75, y = -(1:6), width = 0.95, height = 1, fill = "#c06a1c", colour = "white", linewidth = 1.3) +
-  annotate("text", x = 5.75, y = -(1:6), label = rev_num(rev_mix), size = 3.4, colour = "white", fontface = "bold") +
-  annotate("text", x = 5.75, y = -0.25, label = "mixture", size = 3.5, fontface = "bold")
+  annotate("text", x = 5.75, y = -(1:6), label = rev_num(rev_mix), size = 3.6, colour = "white", fontface = "bold") +
+  annotate("text", x = 5.75, y = -0.25, label = "mixture", size = 3.8, fontface = "bold")
 rev_b <- rev_table(function(d) ifelse(d$r <= 3, "#d5eadf", "#a9d3bf"), "Cluster", "Which rows resemble each other?") +
   annotate("segment", x = 4.72, xend = 4.72, y = c(-0.6, -3.6), yend = c(-3.4, -6.4), colour = "#3b8f6b", linewidth = 1.4) +
-  annotate("text", x = 4.92, y = c(-2, -5), label = c("group 1", "group 2"), hjust = 0, size = 3.9, fontface = "bold", colour = "grey15")
+  annotate("text", x = 4.92, y = c(-2, -5), label = c("group 1", "group 2"), hjust = 0, size = 4, fontface = "bold", colour = "grey15")
 rev_c <- rev_table(function(d) "#dbe8f7", "Factor", "What could be behind the columns?", 2.6) +
   annotate("segment", x = 2.5 + (1:4 - 2.5) * 0.25, xend = 2.5 + (1:4 - 2.5) * 0.93, y = 1.25, yend = 0.1, arrow = rev_tip, colour = "#2f6db5", linewidth = 0.9) +
-  annotate("point", x = 2.5, y = 1.75, size = 15, shape = 21, fill = "white", colour = "#2f6db5", stroke = 1.2) +
-  annotate("text", x = 2.5, y = 1.75, label = "?", size = 6, fontface = "bold", colour = "#2f6db5") +
-  annotate("text", x = 3.25, y = 1.85, label = "not in the table", hjust = 0, size = 3.6, colour = "grey30")
+  annotate("point", x = 2.5, y = 1.75, size = 17, shape = 21, fill = "white", colour = "#2f6db5", stroke = 0.9) +
+  annotate("text", x = 2.5, y = 1.75, label = "?", size = 4.6, fontface = "italic", colour = "grey10") +
+  annotate("text", x = 3.3, y = 1.85, label = "not in the table", hjust = 0, size = 3.8, colour = "grey30")
 rev_d <- rev_table(function(d) ifelse(d$c == 4, "#cfcfd6", "#eef0f2"), "Regression", "How well do some columns predict another?", 2.6) +
   annotate("curve", x = c(1, 2, 3), xend = c(3.9, 3.95, 4), y = 0.1, yend = 0.15, curvature = -0.45, arrow = rev_tip, colour = "grey35", linewidth = 0.7) +
-  annotate("text", x = 4.7, y = -3.5, label = "outcome", hjust = 0, size = 3.9, fontface = "bold", colour = "grey15")
+  annotate("text", x = 4.7, y = -3.5, label = "outcome", hjust = 0, size = 4, fontface = "bold", colour = "grey15")
 (rev_a + rev_b) / (rev_c + rev_d) + plot_layout(heights = c(7, 9.3))
 ```
 
 You know the fourth question from Chapter \@ref(model): regression singles out one column, the outcome, and lets the others predict it. The first three have no outcome. All columns are equal, and the structure has to come from the table itself.
 
-- **Which mixture sums up the columns?** Section \@ref(components) replaces many columns by a few and turns the DNA of 1,387 Europeans into a map.
-- **Which rows resemble each other?** Section \@ref(clusters) sorts people into T-shirt sizes and penguins into species.
-- **What could be behind the columns?** This is the boldest question, because the answer is not in the table. Section \@ref(latent-variables) explains when we need such a hidden cause and when we do not. It is the hinge of the chapter.
+The first question belongs to Section \@ref(components), where many columns become a few and the DNA of 1,387 Europeans becomes a map. The second belongs to Section \@ref(clusters), which sorts people into T-shirt sizes and penguins into species. The third is the boldest, because its answer is not in the table. Section \@ref(latent-variables) explains when we need such a hidden cause and when we do not. It is the hinge of the chapter.
 
-The remaining sections follow the third question. Section \@ref(exploratory-factors) looks for hidden causes, from the invention of general intelligence in 1904 to an index for schools. Section \@ref(confirmatory-factors) puts the suspects on trial with new data. Section \@ref(items) deals with tasks that are either solved or not. Section \@ref(structural-equations) finally draws arrows from one hidden variable to the next.
+Once we assume something that nobody can see, the questions do not stop. Where could it be? Is it really there? Can we measure it with single tasks? And does one hidden thing drive another? The rest of the chapter answers them in this order, always with the same picture language: a circle for what is hidden, a box for a column of the table.
+
+```{r rev-latent-figure, echo=FALSE, fig.align='center', fig.width=8.6, fig.height=6.4, out.width="100%", fig.cap="Four methods for hidden causes, drawn with the same language tests. Circles are not in the table, light boxes are. Blue arrows run from what is hidden to what we measure. The grey arrow in the last picture is a regression, as in the first figure, but between two circles.", fig.alt="Four path diagrams. Exploratory factor analysis: two circles with question marks send arrows to all four tests, two of each strong. Confirmatory factor analysis: circles German and English, each with arrows to its own two tests, dotted lines to the others, a double arrow between the circles. Item response theory: one circle English with arrows to six tasks answered 1, 1, 0, 1, 0, 0. Structural equation modelling: the arrows from circles to tests on a shaded band labelled measurement, and one grey arrow from German to English, labelled structure."}
+rev_blue <- "#2f6db5"
+rev_arr <- function(len = 0.16) grid::arrow(length = grid::unit(len, "cm"), type = "closed")
+
+# building blocks in plain ggplot: circle = hidden, box = column of the table
+rev_circle <- function(x, y, label, fill = "white", col = rev_blue)
+  list(annotate("point", x = x, y = y, size = 22, shape = 21, fill = fill, colour = col, stroke = 0.9),
+       annotate("text", x = x, y = y, label = label, size = 4, fontface = "italic", colour = "grey10"))
+rev_box <- function(x, y, label, w = 0.4, h = 0.29, fill = "#dbe8f7")
+  list(annotate("rect", xmin = x - w, xmax = x + w, ymin = y - h, ymax = y + h, fill = fill, colour = NA),
+       annotate("text", x = x, y = y, label = label, size = 3.8, colour = "grey15"))
+rev_link <- function(x0, y0, x1, y1, col = rev_blue, lw = 0.9, lt = "solid", r0 = 0.45, r1 = 0.36) {
+  d <- sqrt((x1 - x0)^2 + (y1 - y0)^2); ux <- (x1 - x0) / d; uy <- (y1 - y0) / d
+  if (lt != "solid")   # a forbidden arrow: dotted, without a head
+    return(annotate("segment", x = x0 + ux * r0, y = y0 + uy * r0, xend = x1 - ux * r1, yend = y1 - uy * r1,
+                    colour = col, linewidth = lw, linetype = lt))
+  annotate("segment", x = x0 + ux * r0, y = y0 + uy * r0, xend = x1 - ux * r1, yend = y1 - uy * r1,
+           colour = col, linewidth = lw, arrow = rev_arr())
+}
+rev_panel <- function(title, question) list(
+  labs(title = title, subtitle = question),
+  coord_fixed(xlim = c(0, 6), ylim = c(-0.3, 3.45), clip = "off"), theme_void(base_size = 12),
+  theme(plot.title = element_text(face = "bold", size = 15), plot.margin = margin(6, 10, 6, 10),
+        plot.subtitle = element_text(size = 12.5, colour = "grey30", margin = margin(t = 3, b = 2))))
+
+tx <- c(GL = 0.9, GR = 2.2, EL = 3.8, ER = 5.1); fx <- c(German = 1.55, English = 4.45)
+yb <- 0.55; yf <- 2.6
+
+# 1 Find: every arrow allowed, the data decide which are strong
+rev_find <- ggplot() + rev_panel("Exploratory factors (EFA)", "Every arrow is allowed. Which are strong?")
+for (f in 1:2) for (t in 1:4) {
+  strong <- (f == 1 & t <= 2) | (f == 2 & t >= 3)
+  rev_find <- rev_find + rev_link(fx[f], yf, tx[t], yb, col = if (strong) rev_blue else "grey72", lw = if (strong) 1 else 0.45)
+}
+rev_find <- rev_find + rev_circle(fx[1], yf, "?") + rev_circle(fx[2], yf, "?")
+for (t in 1:4) rev_find <- rev_find + rev_box(tx[t], yb, names(tx)[t])
+
+# 2 Test: arrows fixed in advance, forbidden ones dotted
+rev_test <- ggplot() + rev_panel("Confirmatory factors (CFA)", "Do the forbidden arrows stay at zero?")
+for (f in 1:2) for (t in 1:4) {
+  own <- (f == 1 & t <= 2) | (f == 2 & t >= 3)
+  rev_test <- rev_test + rev_link(fx[f], yf, tx[t], yb, col = if (own) rev_blue else "grey55", lw = if (own) 1 else 0.6, lt = if (own) "solid" else "22")
+}
+rev_test <- rev_test +
+  annotate("curve", x = fx[1] + 0.4, xend = fx[2] - 0.4, y = yf + 0.52, yend = yf + 0.52, curvature = -0.35, colour = "grey30", linewidth = 0.6,
+           arrow = grid::arrow(length = grid::unit(0.14, "cm"), type = "closed", ends = "both")) +
+  rev_circle(fx[1], yf, "German") + rev_circle(fx[2], yf, "English")
+for (t in 1:4) rev_test <- rev_test + rev_box(tx[t], yb, names(tx)[t])
+
+# 3 Abilities: one hidden ability, single tasks solved (1) or not (0)
+rev_task <- ggplot() + rev_panel("Item response (IRT, Rasch)", "Each task: solved or not?")
+ix <- seq(0.7, 5.3, length.out = 6); ans <- c(1, 1, 0, 1, 0, 0)
+for (i in 1:6) rev_task <- rev_task + rev_link(3, yf, ix[i], yb, r1 = 0.35)
+rev_task <- rev_task + rev_circle(3, yf, "English")
+for (i in 1:6) rev_task <- rev_task + rev_box(ix[i], yb, ans[i], w = 0.33, fill = if (ans[i] == 1) "#a9c7ea" else "#eef0f2") +
+  annotate("text", x = ix[i], y = yb - 0.6, label = paste0("task ", i), size = 3.4, colour = "grey40")
+
+# 4 Paths: measurement below (as in testing), one arrow between the circles above
+rev_path <- ggplot() + rev_panel("Structural equations (SEM)", "Does one hidden cause drive another?") +
+  annotate("rect", xmin = 0.1, xmax = 5.9, ymin = -0.22, ymax = 2.05, fill = NA, colour = "#9dbbe0", linetype = "22", linewidth = 0.5) +
+  annotate("text", x = 3, y = -0.04, label = "measurement", size = 3.8, colour = rev_blue, fontface = "bold") +
+  annotate("text", x = 3, y = 3.0, label = "structure", size = 3.8, colour = "grey25", fontface = "bold")
+for (t in 1:4) rev_path <- rev_path + rev_link(fx[(t > 2) + 1], yf, tx[t], yb)
+rev_path <- rev_path + rev_circle(fx[1], yf, "German") + rev_circle(fx[2], yf, "English") +
+  annotate("segment", x = fx[1] + 0.64, xend = fx[2] - 0.66, y = yf, yend = yf, colour = "grey35", linewidth = 1.2, arrow = rev_arr(0.3))
+for (t in 1:4) rev_path <- rev_path + rev_box(tx[t], yb, names(tx)[t])
+
+(rev_find + rev_test) / (rev_task + rev_path)
+```
+
+**Exploratory factor analysis** in Section \@ref(exploratory-factors) starts without a plan. Every hidden cause may send an arrow to every test, and the data decide which arrows are strong. **Confirmatory factor analysis** in Section \@ref(confirmatory-factors) writes the arrows down in advance and checks whether the forbidden ones really stay at zero. **Item response theory** in Section \@ref(items), with its simplest member, the Rasch model, goes inside the test: instead of a score per test it uses every single task, solved or not, and places children and tasks on one scale.
+
+**Structural equation modelling** in Section \@ref(structural-equations) finally draws an arrow from one circle to another. Such diagrams can look like a tangle of arrows, but they are always made of two layers that you will know by then. The **measurement** below, inside the dashed frame, is the tested factor model: which boxes show which circle. The **structure** above is a regression as in Chapter \@ref(model), grey as in the first figure, only between circles instead of columns. Read the two layers one after the other, and the tangle comes apart. One warning travels with every such arrow: it is an assumption that we write into the model, not a proof that German causes English.
 
 One distinction is worth carrying from the start. Components and clusters **sum up** what is there. A factor **explains** it, and an explanation can be wrong. In practice the methods work hand in hand: the index for schools in Section \@ref(efa-social-index) needs a regression, a component and a cluster analysis, one after the other.
 
